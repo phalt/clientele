@@ -119,7 +119,7 @@ class GraphQLClient(APIClient):
         kwargs: dict[str, typing.Any],
     ) -> typing.Any:
         """Execute a synchronous GraphQL request."""
-        bound = self._bind_arguments(context, args, kwargs)
+        bound, headers = self._bind_arguments(context, args, kwargs)
 
         payload = {
             "query": graphql_string,
@@ -131,7 +131,7 @@ class GraphQLClient(APIClient):
             url=context.path_template,
             query_params=None,
             data_payload=payload,
-            headers_override=kwargs.get("headers") if "headers" not in context.signature.parameters else None,
+            headers_override=headers,
             response_map=context.response_map,
         )
 
@@ -158,7 +158,7 @@ class GraphQLClient(APIClient):
         kwargs: dict[str, typing.Any],
     ) -> typing.Any:
         """Execute an asynchronous GraphQL request."""
-        bound = self._bind_arguments(context, args, kwargs)
+        bound, headers = self._bind_arguments(context, args, kwargs)
 
         payload = {
             "query": graphql_string,
@@ -170,7 +170,7 @@ class GraphQLClient(APIClient):
             url=context.path_template,
             query_params=None,
             data_payload=payload,
-            headers_override=kwargs.get("headers") if "headers" not in context.signature.parameters else None,
+            headers_override=headers,
             response_map=context.response_map,
         )
 
@@ -192,11 +192,19 @@ class GraphQLClient(APIClient):
     @staticmethod
     def _bind_arguments(
         context: request_context.RequestContext, args: tuple[typing.Any, ...], kwargs: dict[str, typing.Any]
-    ) -> inspect.BoundArguments:
-        """Match the caller's arguments to the function's parameters."""
+    ) -> tuple[inspect.BoundArguments, dict[str, str] | None]:
+        """
+        Match the caller's arguments to the function's parameters.
+
+        Returns them with the `headers` for this request, unless the function has its own `headers` parameter.
+        """
+        headers = None
+        if "headers" not in context.signature.parameters:
+            kwargs = dict(kwargs)
+            headers = kwargs.pop("headers", None)
         bound = public_signature(context.signature).bind_partial(*args, **kwargs)
         bound.apply_defaults()
-        return bound
+        return bound, headers
 
     @staticmethod
     def _extract_variables(bound: inspect.BoundArguments) -> dict[str, typing.Any]:
