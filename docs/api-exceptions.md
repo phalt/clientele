@@ -85,3 +85,7 @@ except exceptions.StreamError as e:
 ```
 
 The stream is closed after each of these exceptions. The items before it are valid.
+
+## Exceptions from WebSockets
+
+`WebSocketClosed`, `WebSocketConnectionError` and `WebSocketValidationError` are subclasses of `WebSocketError`, which is an `APIException`. See [WebSockets](api-websocket.md#errors).

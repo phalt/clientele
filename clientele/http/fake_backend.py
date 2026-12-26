@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import json
 import os
 import sys
 import typing
 import warnings
+
+import pydantic
 
 from clientele.http import backends, response
 
@@ -33,6 +36,77 @@ class _QueuedStream:
     chunks: tuple[bytes, ...]
     status_code: int
     headers: dict[str, str]
+
+
+@dataclasses.dataclass(slots=True)
+class FakeWebSocket:
+    """A WebSocket of FakeHTTPBackend.queue_websocket, with what the client did.
+
+    Attributes:
+        sent: The messages that the client sent, as they would be on the network
+        close_code: The code that the client closed the socket with, or None if it is open or the
+            server closed it first
+    """
+
+    sent: list[str | bytes] = dataclasses.field(default_factory=list)
+    close_code: int | None = None
+
+
+class _FakeConnection:
+    """Implements backends.WebSocketConnection."""
+
+    def __init__(
+        self, messages: typing.Iterable[str | bytes | Exception], end: backends.CloseFrame, record: FakeWebSocket
+    ) -> None:
+        self._messages = iter(messages)
+        self._end = end
+        self._ended = False
+        self._record = record
+
+    def send(self, data: str | bytes) -> None:
+        self._record.sent.append(data)
+
+    def receive(self, timeout: float | None = None) -> str | bytes | backends.CloseFrame:
+        message = next(self._messages, self._end)
+        if isinstance(message, Exception):
+            self._ended = True
+            raise message
+        self._ended = isinstance(message, backends.CloseFrame)
+        return message
+
+    def close(self, code: int, reason: str) -> None:
+        if not self._ended:
+            self._record.close_code = code
+
+
+class _AsyncFakeConnection:
+    """Implements backends.AsyncWebSocketConnection."""
+
+    def __init__(self, connection: _FakeConnection) -> None:
+        self._connection = connection
+
+    async def send(self, data: str | bytes) -> None:
+        self._connection.send(data)
+
+    async def receive(self) -> str | bytes | backends.CloseFrame:
+        return self._connection.receive()
+
+    async def close(self, code: int, reason: str) -> None:
+        self._connection.close(code, reason)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _QueuedWebSocket:
+    connection: _FakeConnection
+    subprotocol: str | None
+
+
+def _message_data(message: typing.Any) -> str | bytes | Exception:
+    if isinstance(message, (str, bytes, Exception)):
+        return message
+    if isinstance(message, pydantic.BaseModel):
+        return message.model_dump_json(by_alias=True)
+    return json.dumps(message)
 
 
 def _most_specific_first(paths: typing.Iterable[str]) -> list[str]:
@@ -90,6 +164,9 @@ class FakeHTTPBackend(backends.HTTPBackend):
 
         # Map request paths to queued streaming responses (FIFO queue per path)
         self._stream_map: dict[str, list[_QueuedStream]] = {}
+
+        # Map request paths to queued WebSockets (FIFO queue per path)
+        self._websocket_map: dict[str, list[_QueuedWebSocket]] = {}
 
         # Map request paths to lists of Exceptions (FIFO queue per path)
         self._error_map: dict[str, list[Exception]] = {}
@@ -176,6 +253,38 @@ class FakeHTTPBackend(backends.HTTPBackend):
         if path not in self._error_map:
             self._error_map[path] = []
         self._error_map[path].append(error)
+
+    def queue_websocket(
+        self,
+        path: str,
+        messages: typing.Sequence[str | bytes | dict[str, typing.Any] | pydantic.BaseModel | Exception] = (),
+        *,
+        close_code: int = 1000,
+        close_reason: str = "",
+        subprotocol: str | None = None,
+    ) -> FakeWebSocket:
+        """Queue a WebSocket for a request path.
+
+        The client receives the messages, and then the server closes the socket. To refuse the
+        handshake, use `queue_response` with an error status. For a handshake that can't connect, use
+        `queue_error`. WebSockets are consumed in FIFO order for each path.
+
+        Args:
+            path: The request path (e.g., "/rooms/general")
+            messages: What the server sends. A dict or a model is sent as JSON, a str as text, and bytes
+                as a binary message. An exception is raised, as if the connection failed there.
+            close_code: The code that the server closes the socket with
+            close_reason: The text that comes with the code
+            subprotocol: The subprotocol that the server chooses
+
+        Returns:
+            A record of what the client sent, and how it closed the socket
+        """
+        record = FakeWebSocket()
+        end = backends.CloseFrame(close_code, close_reason)
+        connection = _FakeConnection([_message_data(message) for message in messages], end, record)
+        self._websocket_map.setdefault(path, []).append(_QueuedWebSocket(connection, subprotocol))
+        return record
 
     def _get_next_error(self, url: str) -> Exception | None:
         """Get next queued error for URL, or None."""
@@ -317,6 +426,7 @@ class FakeHTTPBackend(backends.HTTPBackend):
         self.requests.clear()
         self._response_map.clear()
         self._stream_map.clear()
+        self._websocket_map.clear()
         self._error_map.clear()
 
     def _get_next_stream(self, url: str) -> _QueuedStream:
@@ -401,3 +511,56 @@ class FakeHTTPBackend(backends.HTTPBackend):
             request_url=url,
             chunks=chunks(),
         )
+
+    def _next_websocket(self, url: str, kwargs: dict[str, typing.Any]) -> _QueuedWebSocket | response.Response:
+        """The next queued WebSocket or refusal for the URL, or a socket that closes at once."""
+        request_details: dict[str, typing.Any] = {"method": "GET", "url": url, "kwargs": kwargs, "websocket": True}
+        self.requests.append(request_details)
+        error = self._get_next_error(url)
+        if error is not None:
+            request_details["error"] = error
+            raise error
+        for path in _most_specific_first(self._websocket_map):
+            if path in url and self._websocket_map[path]:
+                return self._websocket_map[path].pop(0)
+        if (refusal := self._get_next_response(url)) is not None:
+            return refusal
+        return _QueuedWebSocket(_FakeConnection((), backends.CloseFrame(1000), FakeWebSocket()), None)
+
+    @contextlib.contextmanager
+    def open_sync_websocket(
+        self,
+        url: str,
+        **kwargs: typing.Any,
+    ) -> typing.Generator[backends.WebSocketResponse, None, None]:
+        """Open a fake synchronous WebSocket from the next queued one for the URL."""
+        queued = self._next_websocket(url, kwargs)
+        yield backends.WebSocketResponse(
+            **_handshake_answer(queued, url),
+            connection=queued.connection if isinstance(queued, _QueuedWebSocket) else None,
+        )
+
+    @contextlib.asynccontextmanager
+    async def open_async_websocket(
+        self,
+        url: str,
+        **kwargs: typing.Any,
+    ) -> typing.AsyncGenerator[backends.AsyncWebSocketResponse, None]:
+        """Open a fake asynchronous WebSocket from the next queued one for the URL."""
+        queued = self._next_websocket(url, kwargs)
+        yield backends.AsyncWebSocketResponse(
+            **_handshake_answer(queued, url),
+            connection=_AsyncFakeConnection(queued.connection) if isinstance(queued, _QueuedWebSocket) else None,
+        )
+
+
+def _handshake_answer(queued: _QueuedWebSocket | response.Response, url: str) -> dict[str, typing.Any]:
+    answer: dict[str, typing.Any] = {"request_method": "GET", "request_url": url}
+    if isinstance(queued, _QueuedWebSocket):
+        return {**answer, "status_code": 101, "headers": {}, "subprotocol": queued.subprotocol}
+    return {
+        **answer,
+        "status_code": queued.status_code,
+        "headers": queued.headers,
+        "content": queued.content or queued.text.encode(),
+    }

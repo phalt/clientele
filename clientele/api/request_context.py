@@ -6,7 +6,7 @@ import typing
 
 import pydantic
 
-from clientele.api import stream, type_utils
+from clientele.api import stream, type_utils, websocket
 from clientele.api.params import Query
 from clientele.http import response as http_response
 from clientele.http import status_codes
@@ -61,6 +61,9 @@ class RequestContext(pydantic.BaseModel):
     # Set if streaming is true
     stream_parser: stream.ParserFactory | None = None
     sse: stream.SSE | None = None
+    # Set for a WebSocket. `streaming` is then true, but the fields for streams are not set.
+    websocket_codec: websocket.Codec | None = None
+    websocket_options: websocket.Options | None = None
     # How the body is encoded. None is JSON.
     content_type: str | None = None
     query_alias_map: dict[str, str] = {}
@@ -156,6 +159,18 @@ def _extract_query_alias_map(type_hints: dict[str, typing.Any]) -> dict[str, str
     return alias_map
 
 
+def _resolve_type_hints(func: typing.Callable[..., typing.Any]) -> dict[str, typing.Any]:
+    """
+    Get type hints with proper handling of forward references.
+    This follows the pattern used in FastAPI and other server frameworks.
+    """
+    try:
+        return typing.get_type_hints(func, include_extras=True)
+    except NameError:
+        # Forward references that can't be resolved - use raw annotations
+        return func.__annotations__.copy()
+
+
 def build_request_context(
     method: str,
     path: str,
@@ -178,13 +193,7 @@ def build_request_context(
     streaming = bool(streaming)
 
     signature = inspect.signature(func)
-    # Get type hints with proper handling of forward references
-    # This follows the pattern used in FastAPI and other server frameworks
-    try:
-        type_hints = typing.get_type_hints(func, include_extras=True)
-    except NameError:
-        # Forward references that can't be resolved - use raw annotations
-        type_hints = func.__annotations__.copy()
+    type_hints = _resolve_type_hints(func)
 
     # Validate that the function has a 'result' parameter with a type annotation
     validate_result_parameter(func, signature, type_hints, expect_streaming=streaming)
@@ -226,6 +235,50 @@ def build_request_context(
         stream_parser=stream_parser,
         sse=mode if isinstance(mode, stream.SSE) else None,
         content_type=content_type,
+        query_alias_map=_extract_query_alias_map(type_hints),
+    )
+
+
+def build_websocket_context(
+    path: str,
+    func: typing.Callable[..., typing.Any],
+    options: websocket.Options,
+    *,
+    ignore_unknown: bool,
+) -> RequestContext:
+    """The context of a function that opens a WebSocket.
+
+    Raises:
+        TypeError: If the signature can't be used for a WebSocket.
+    """
+    func_name = getattr(func, "__name__", "<function>")
+    signature = inspect.signature(func)
+    type_hints = _resolve_type_hints(func)
+    validate_result_parameter(func, signature, type_hints)
+    if "data" in signature.parameters:
+        raise TypeError(
+            f"Function '{func_name}' can't have a 'data' parameter: a WebSocket request has no body. "
+            "Send messages with the send() method of the socket."
+        )
+
+    expected = websocket.AsyncWebSocket if inspect.iscoroutinefunction(func) else websocket.WebSocket
+    message_types = typing.get_args(type_hints["result"])
+    if typing.get_origin(type_hints["result"]) is not expected or len(message_types) != 2:
+        raise TypeError(
+            f"The 'result' parameter of function '{func_name}' must be "
+            f"{expected.__name__}[ReceivedType, SentType], but it is {type_hints['result']}."
+        )
+    receive_type, send_type = message_types
+
+    return RequestContext(
+        method="GET",
+        path_template=path,
+        func=func,
+        signature=signature,
+        type_hints=type_hints,
+        streaming=True,
+        websocket_codec=websocket.Codec(receive_type, send_type, ignore_unknown=ignore_unknown),
+        websocket_options=options,
         query_alias_map=_extract_query_alias_map(type_hints),
     )
 
