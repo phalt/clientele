@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: {title: Component names, version: "1"}
+paths:
+  /page:
+    get:
+      operationId: get_page
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Page.Item-1_0"}}}}}
+components:
+  schemas:
+    Page.Item-1_0: {type: object, properties: {none: {$ref: "#/components/schemas/None"}, digit: {$ref: "#/components/schemas/3dModel"}, response: {$ref: "#/components/schemas/ListResponse"}, item: {$ref: "#/components/schemas/item"}}}
+    None: {type: object, properties: {a: {type: string}}}
+    3dModel: {type: object, properties: {b: {type: string}}}
+    ListResponse: {type: object, properties: {c: {type: string}}}
+    item: {type: object, properties: {d: {type: string}}}
+    List: {type: array, items: {$ref: "#/components/schemas/item"}}

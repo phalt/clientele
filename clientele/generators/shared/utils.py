@@ -29,8 +29,9 @@ def default_env_prefix(output_dir: str) -> str:
     return f"{name}_" if name else ""
 
 
-# Names that generated modules already use. An operation with one of these names would
-# replace the import or the client that the rest of the module needs.
+# Names that generated modules already use. A component, or an operation, with one of
+# these names would replace the import or the client that the rest of the module needs.
+RESERVED_CLASS_NAMES = frozenset([*keyword.kwlist, "ListResponse"])
 RESERVED_FUNCTION_NAMES = frozenset(
     [*keyword.kwlist, "client", "clientele_api", "datetime", "decimal", "schemas", "typing", "uuid"]
 )
@@ -109,8 +110,11 @@ def class_name_titled(input_str: str) -> str:
     if " " in input_str:
         # Capitalize all the spaces
         input_str = input_str.title()
-    # Remove all the spaces!
-    return input_str.replace(" ", "")
+    # Remove all the spaces, and anything else that can't be in a Python name
+    name = "".join(c for c in input_str if f"_{c}".isidentifier())
+    if name[:1].isdigit():
+        name = f"_{name}"
+    return f"{name}_" if name in RESERVED_CLASS_NAMES else name
 
 
 @functools.lru_cache(maxsize=256)
