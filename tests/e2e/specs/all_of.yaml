@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info: {title: allOf, version: "1"}
+paths:
+  /things:
+    post:
+      operationId: post_thing
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Child"}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Child"}}}}}
+components:
+  schemas:
+    # Defined before the schemas it uses
+    Child:
+      allOf:
+        - {$ref: "#/components/schemas/Middle"}
+        - {properties: {no_type: {type: string}}}
+      properties: {sibling: {type: integer}}
+      required: [baseName]
+    Middle:
+      allOf:
+        - {$ref: "#/components/schemas/Base"}
+        - {type: object, properties: {middleName: {type: string}, single: {allOf: [{$ref: "#/components/schemas/Leaf"}]}}}
+    Base: {type: object, properties: {baseName: {type: string}}}
+    Leaf: {type: object, required: [leaf], properties: {leaf: {type: string}}}
