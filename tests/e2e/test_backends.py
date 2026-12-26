@@ -213,7 +213,7 @@ def test_graphql_request(harness, arguments):
 
         async def call() -> dict:
             try:
-                return await get_user_async(*args, **kwargs)
+                return await get_user_async(*args, **kwargs, headers={"X-Test": "yes"})
             finally:
                 await client.aclose()
 
@@ -224,8 +224,9 @@ def test_graphql_request(harness, arguments):
         def get_user(result: dict, owner: str) -> dict:
             return result
 
-        received = get_user(*args, **kwargs)
+        received = get_user(*args, **kwargs, headers={"X-Test": "yes"})
         client.close()
 
     assert received["path"] == "/graphql"
+    assert received["header"] == "yes"
     assert received["body"] == {"query": query, "variables": {"owner": "phalt"}}

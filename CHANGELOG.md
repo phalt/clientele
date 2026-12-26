@@ -27,6 +27,7 @@
 - `FakeHTTPBackend` uses the most specific path that has a response in its queue.
 - The default backend no longer adds a slash to the GraphQL URL.
 - GraphQL functions accept positional arguments.
+- GraphQL functions accept `headers=`, as other functions do.
 
 ## 3.0.0
 
