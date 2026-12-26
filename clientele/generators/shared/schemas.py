@@ -156,6 +156,8 @@ class SchemasGenerator:
         # Dotted path (`my_pkg.models.Base`) of a user-supplied base class for generated models.
         # schemas_py.jinja2 imports it as `_ClienteleBase` so it can't clash with a component name.
         self.base_class = base_class
+        # Class names that aren't models, so a response_map can't have them
+        self.plain_types: set[str] = set()
         self._discriminator_tags = self._collect_discriminator_tags()
 
     def _collect_discriminator_tags(self) -> dict[str, dict[str, list[str]]]:
@@ -239,6 +241,10 @@ class SchemasGenerator:
             {str(v): {"type": utils.string_literal(v) if isinstance(v, str) else repr(v)} for v in values}
         )
         self._write_class(class_name, properties, base=base)
+        self.plain_types.add(class_name)
+
+    def write_root_model(self, class_name: str, root_type: str) -> None:
+        self._write_class(class_name, "", base=f"pydantic.RootModel[{root_type}]")
 
     def _write_class(self, class_name: str, properties: str, base: str) -> None:
         self.schemas[class_name] = properties

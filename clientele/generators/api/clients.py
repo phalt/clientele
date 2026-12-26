@@ -226,6 +226,8 @@ class ClientsGenerator:
                     status_code_map[status_code] = class_name
                 response_classes.append(class_name)
         self.function_and_status_codes_bundle[func_name] = status_code_map
+        if self.get_response_map(func_name):
+            self._wrap_plain_types(status_code_map, response_classes, func_name)
         # Use set to deduplicate, then sorted for consistent ordering
         return sorted(set(response_classes))
 
@@ -249,6 +251,19 @@ class ClientsGenerator:
             if code.isdigit() or code == "2XX":
                 typed[code] = details
         return typed
+
+    def _wrap_plain_types(self, status_code_map: dict[str, str], response_classes: list[str], func_name: str) -> None:
+        """
+        A response_map needs a model for each status code, so wrap enums in a `RootModel`.
+        """
+        for status_code, class_name in status_code_map.items():
+            if class_name in self.schemas_generator.plain_types:
+                wrapper = utils.class_name_titled(func_name + status_code + "Response")
+                if wrapper == class_name:
+                    wrapper = f"{class_name}Model"
+                self.schemas_generator.write_root_model(wrapper, class_name)
+                status_code_map[status_code] = wrapper
+                response_classes[:] = [wrapper if name == class_name else name for name in response_classes]
 
     def get_input_class_names(self, inputs: dict, func_name: str) -> list[str]:
         """
