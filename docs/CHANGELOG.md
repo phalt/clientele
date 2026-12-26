@@ -48,6 +48,7 @@
 - Fix `allOf` losing properties from nested `allOf`, from parts without a `type`, and next to `allOf`.
 - Fix clients that couldn't be imported because of a discriminator that isn't snake_case, or is a reserved word (e.g. `petType`, `type`).
 - Fix clients that couldn't be imported because of a discriminator that is a plain `string`, or isn't in `required`.
+- Fix clients that couldn't be imported because of an enum in a `response_map`.
 
 **Requests and responses**
 
