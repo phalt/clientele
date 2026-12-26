@@ -5,6 +5,8 @@ Clientele can build a project template for an API Client.
 
 It can also generate functions and models from an OpenAPI schema.
 
+The schema must be OpenAPI 3.0 or later. For Swagger 2.0, convert the schema to OpenAPI 3 first, or `start-api` stops with exit code 1.
+
 ## Basic project template
 
 To create a new clientele API client project just use the `start-api` command:

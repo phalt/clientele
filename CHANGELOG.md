@@ -73,6 +73,7 @@
 - Fix shared responses and request bodies that refer to another one.
 - Send form, file and raw request bodies as the document says, not as JSON. A `format: binary` property is now `bytes`, and a body that is neither JSON nor a form (e.g. `image/png`) is `str | bytes`.
 - Send a `type: number, format: decimal` property as a JSON number, not as a string. Its type is now `clientele.schemas.DecimalNumber`: a `decimal.Decimal` that is a number in JSON. JSON numbers are sent with the precision of a `float`.
+- **Behaviour change:** `start-api` refuses a Swagger 2.0 document. It wrote a client without models, whose functions returned `None`. For this, and for any other version before 3.0, the exit code is now 1.
 
 **Requests and responses**
 
@@ -94,6 +95,13 @@
 - `response_map` accepts a union of models.
 - On Python 3.10, an optional query parameter with `Query(alias=...)` is sent with its alias.
 - Requests can send form, file and raw bodies: set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Custom HTTP backends get these bodies as `data` (bytes), not `json`.
+- `@retries.retry` keeps the types of the function, so type checkers find wrong calls to it.
+
+**Documentation**
+
+- The examples put `result` first, so type checkers accept calls to the decorated functions.
+- The reconfiguration example calls `configure(config=...)`. Without the name, it raised a `TypeError`.
+- The httpx2 and fake backend examples work. They used a missing `base_url`, a module that does not exist and old arguments.
 
 ## 3.0.0
 
