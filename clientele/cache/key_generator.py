@@ -135,8 +135,9 @@ def serialize_value(value: typing.Any) -> str:
     elif isinstance(value, str):
         return value
     elif hasattr(value, "model_dump"):  # Pydantic model
-        return json.dumps(value.model_dump(), sort_keys=True, separators=(",", ":"))
+        return json.dumps(value.model_dump(), sort_keys=True, separators=(",", ":"), default=serialize_value)
     elif isinstance(value, (dict, list)):
-        return json.dumps(value, sort_keys=True, separators=(",", ":"))
+        # `default` covers values JSON doesn't have, such as a datetime
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), default=serialize_value)
     else:
         return repr(value)
