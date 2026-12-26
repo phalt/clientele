@@ -67,3 +67,15 @@ def test_unquoted_yaml_version(version, tmp_path):
     package = harness.generate_client(spec, tmp_path)
 
     assert f"API VERSION: {version}" in (package / "MANIFEST.md").read_text()
+
+
+def test_document_is_read_as_utf_8(tmp_path):
+    spec = tmp_path / "spec.yaml"
+    spec.write_text('openapi: 3.0.3\ninfo: {title: Café, version: "1"}\npaths: {}\n', encoding="utf-8")
+
+    # A locale whose encoding isn't UTF-8, as on many Windows computers
+    ascii_locale = {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8"}
+    command = [sys.executable, "-m", "clientele.cli", "start-api", "-f", str(spec), "-o", "client"]
+    completed = harness.run(command, cwd=tmp_path, **ascii_locale)
+
+    assert completed.returncode == 0, completed.stderr
