@@ -26,6 +26,7 @@
 - Read unquoted response codes (`200:`) in YAML.
 - Read an unquoted API version (`version: 1.0`) in YAML.
 - Read OpenAPI documents as UTF-8 on every platform.
+- Read OpenAPI 3.1 types in shared parameters, shared responses and the parameters of a path.
 
 **Requests and responses**
 

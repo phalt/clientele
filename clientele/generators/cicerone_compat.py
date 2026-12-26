@@ -106,44 +106,24 @@ def normalize_openapi_31_spec(spec_dict: dict) -> dict:
                 k: normalize_openapi_31_schema(v) for k, v in normalized["components"]["schemas"].items()
             }
 
-    # Normalize schemas in paths
-    if "paths" in normalized and isinstance(normalized["paths"], dict):
-        for path, path_item in normalized["paths"].items():
-            if not isinstance(path_item, dict):
-                continue
-
-            for method, operation in path_item.items():
-                if not isinstance(operation, dict) or method.startswith("$"):
-                    continue
-
-                # Normalize request body schemas
-                if "requestBody" in operation and isinstance(operation["requestBody"], dict):
-                    if "content" in operation["requestBody"]:
-                        for content_type, content in operation["requestBody"]["content"].items():
-                            if "schema" in content:
-                                operation["requestBody"]["content"][content_type]["schema"] = (
-                                    normalize_openapi_31_schema(content["schema"])
-                                )
-
-                # Normalize response schemas
-                if "responses" in operation and isinstance(operation["responses"], dict):
-                    for status, response in operation["responses"].items():
-                        if not isinstance(response, dict):
-                            continue
-                        if "content" in response:
-                            for content_type, content in response["content"].items():
-                                if "schema" in content:
-                                    operation["responses"][status]["content"][content_type]["schema"] = (
-                                        normalize_openapi_31_schema(content["schema"])
-                                    )
-
-                # Normalize parameter schemas
-                if "parameters" in operation and isinstance(operation["parameters"], list):
-                    for param in operation["parameters"]:
-                        if isinstance(param, dict) and "schema" in param:
-                            param["schema"] = normalize_openapi_31_schema(param["schema"])
+    # Parameters, headers and media types can be in many places, but they all use the `schema` key
+    for section in ("paths", "components"):
+        if section in normalized:
+            normalized[section] = _normalize_schema_keys(normalized[section])
 
     return normalized
+
+
+def _normalize_schema_keys(node: typing.Any) -> typing.Any:
+    """Return a copy of part of a spec with every `schema` in it normalized."""
+    if isinstance(node, list):
+        return [_normalize_schema_keys(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    return {
+        key: normalize_openapi_31_schema(value) if key == "schema" else _normalize_schema_keys(value)
+        for key, value in node.items()
+    }
 
 
 def schema_to_dict(schema) -> dict:
