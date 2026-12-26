@@ -34,6 +34,10 @@ class EventTooLarge(StreamError):
     """An event is larger than SSE(max_event_size=...)."""
 
 
+class LineTooLarge(StreamError):
+    """A line is larger than Lines(max_line_size=...)."""
+
+
 class StreamIncomplete(StreamError):
     """The body ended before the sentinel that SSE(sentinel=...) sets."""
 
