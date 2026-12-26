@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from clientele import http
 from tests.e2e import harness
 from tests.e2e.openapi import Document
 
@@ -79,3 +80,21 @@ def test_document_is_read_as_utf_8(tmp_path):
     completed = harness.run(command, cwd=tmp_path, **ascii_locale)
 
     assert completed.returncode == 0, completed.stderr
+
+
+def test_undocumented_and_default_errors_raise(httpserver, tmp_path):
+    package = harness.generate_client(REPO_ROOT / "tests/e2e/specs/default_response.yaml", tmp_path)
+    httpserver.expect_request("/default-error").respond_with_json({"message": "broken"}, status=500)
+    httpserver.expect_oneshot_request("/range-errors").respond_with_json({"resource": "pet"}, status=404)
+    httpserver.expect_oneshot_request("/range-errors").respond_with_json({"message": "busy"}, status=503)
+
+    with harness.import_client(package) as module:
+        module.client.configure(config=type(module.client.config)(base_url=httpserver.url_for("")))
+
+        with pytest.raises(http.HTTPStatusError) as caught:
+            module.default_error()
+        assert caught.value.response.json() == {"message": "broken"}
+
+        assert module.range_errors() == module.schemas.Missing(resource="pet")
+        with pytest.raises(http.APIException, match="Unexpected status code 503"):
+            module.range_errors()
