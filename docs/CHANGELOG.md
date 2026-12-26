@@ -24,6 +24,7 @@
 - The debug log and the message of `HTTPStatusError` and `APIException` no longer have the values of headers, query parameters and JSON fields with the name of a secret, e.g. `Authorization`, `X-API-Key` or `password`. The log has the size of a form or a file, not its content.
 - `MANIFEST.md` no longer has the user, password or keys of the `--url` that the client was generated from. If yours has them, change them: the file is usually committed.
 - The title and version of an OpenAPI document can no longer add lines to `MANIFEST.md`, or send control characters to the terminal.
+- A response with a charset that is not for text (e.g. `idna`) no longer raises a `UnicodeError` or `LookupError` in place of `HTTPStatusError`, for streams and the `aiohttp` backend.
 
 **Caching**
 

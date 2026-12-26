@@ -117,3 +117,15 @@ class TestVerify:
     def test_aiohttp_accepts_a_ca_directory(self, tmp_path: pathlib.Path):
         backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL, verify=str(tmp_path))
         assert isinstance(backend._ssl, ssl.SSLContext)
+
+
+@pytest.mark.parametrize("charset", ["zlib", "idna", "undefined", "no-such-charset"])
+def test_a_charset_from_the_server_cannot_break_an_error_response(charset: str):
+    stream = backends.StreamResponse(
+        status_code=500,
+        headers={"Content-Type": f"text/plain; charset={charset}"},
+        request_method="GET",
+        request_url=BASE_URL,
+        chunks=iter([]),
+    )
+    assert stream.to_response(b"failed").text == "failed"

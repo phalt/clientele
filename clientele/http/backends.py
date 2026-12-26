@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import abc
-import codecs
 import dataclasses
 import decimal
 import email.message
@@ -60,26 +59,30 @@ def _buffered_response(stream_response: StreamResponse | AsyncStreamResponse, co
         status_code=stream_response.status_code,
         headers=dict(stream_response.headers),
         content=content,
-        text=content.decode(_charset(stream_response.headers), errors="replace"),
+        text=decode_body(content, _charset(stream_response.headers)),
         request_method=stream_response.request_method,
         request_url=stream_response.request_url,
     )
 
 
+def decode_body(content: bytes, charset: str) -> str:
+    """
+    Decode a body with the charset that the server gave, or as UTF-8 if Python can't use it. That can be an
+    unknown name, or a codec that isn't for text or has no replacement of errors (e.g. `zlib` or `idna`).
+    """
+    try:
+        return content.decode(charset, errors="replace")
+    except (LookupError, UnicodeError):
+        return content.decode("utf-8", errors="replace")
+
+
 def _charset(headers: typing.Mapping[str, str]) -> str:
-    """Return the charset declared in Content-Type, or utf-8 if missing or unknown."""
+    """Return the charset declared in Content-Type, or utf-8 if missing."""
     for name, value in headers.items():
         if name.lower() == "content-type":
             message = email.message.Message()
             message["content-type"] = value
-            charset = message.get_content_charset()
-            if charset:
-                try:
-                    codecs.lookup(charset)
-                except LookupError:
-                    break
-                return charset
-            break
+            return message.get_content_charset() or "utf-8"
     return "utf-8"
 
 
