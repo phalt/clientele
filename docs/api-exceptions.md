@@ -40,6 +40,38 @@ except http.APIException as e:
     print(f"Body: {e.response.text}")
 ```
 
+## Exceptions from streams
+
+These exceptions are in `clientele.api.exceptions`. All of them are subclasses of `APIException`, and `response` has the status and headers of the stream.
+
+| Exception | Raised | Meaning |
+|---|---|---|
+| `HTTPStatusError` | by the call | The status is 3xx, 4xx or 5xx |
+| `StreamError` | | The base class of the exceptions below |
+| `UnexpectedContentType` | by the call | The response of an `SSE()` function is not `text/event-stream`. `response` has the first 4 KiB of the body |
+| `StreamValidationError` | while you read | An event does not match the item type. The event is in `.event`, and the `pydantic.ValidationError` in `.__cause__` |
+| `EventTooLarge` | while you read | An event is larger than `SSE(max_event_size=...)` |
+| `StreamIncomplete` | while you read | The body ended before the sentinel of `SSE(sentinel=...)` |
+| `StreamConnectionError` | while you read | The connection failed. The exception from the HTTP library is in `.__cause__` |
+| `StreamTimeout` | while you read | Nothing arrived within the read timeout. A subclass of `StreamConnectionError` |
+
+A failure to connect, before the response starts, raises the exception of the HTTP library from the call. A line that does not match the item type of a stream without `SSE()` raises `pydantic.ValidationError`.
+
+```python
+from clientele.api import exceptions
+
+try:
+    with build_events(build_id=42) as events:
+        for event in events:
+            print(event)
+except exceptions.StreamConnectionError:
+    print("The connection was lost")
+except exceptions.StreamError as e:
+    print(e.reason)
+```
+
+The stream is closed after each of these exceptions. The items before it are valid.
+
 ## Common Scenarios
 
 ### Server Error (500)
