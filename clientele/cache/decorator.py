@@ -165,35 +165,29 @@ def _extract_request_context(func: typing.Callable) -> tuple[typing.Optional[str
         >>> _extract_request_context(regular_function)
         (None, None)
     """
-    try:
-        closure = getattr(func, "__closure__", None)
-        if closure is None:
-            return (None, None)
+    for item in _closure_contents(func):
+        item_dict = getattr(item, "__dict__", {})
+        path_template, method = item_dict.get("path_template"), item_dict.get("method")
+        if isinstance(path_template, str) and isinstance(method, str):
+            return (path_template, method.upper())
+    return (None, None)
 
-        for cell in closure:
-            cell_contents = cell.cell_contents
-            if hasattr(cell_contents, "__dict__"):
-                cell_dict = getattr(cell_contents, "__dict__", {})
-                if "method" in cell_dict and "path_template" in cell_dict:
-                    path_template = cell_dict.get("path_template")
-                    method = cell_dict.get("method")
-                    if isinstance(path_template, str) and isinstance(method, str):
-                        return (path_template, method.upper())
 
-        return (None, None)
-    except (AttributeError, TypeError):
-        return (None, None)
+def _closure_contents(func: typing.Callable) -> typing.Iterator[typing.Any]:
+    """What a decorated function holds in its closure, including decorators between it and `@memoize`."""
+    seen: typing.Optional[typing.Callable] = func
+    while seen is not None:
+        for cell in getattr(seen, "__closure__", None) or ():
+            try:
+                yield cell.cell_contents
+            except ValueError:  # an empty cell
+                continue
+        seen = getattr(seen, "__wrapped__", None)
 
 
 def _extract_client(func: typing.Callable) -> typing.Optional[api.APIClient]:
     """The APIClient that a decorated function sends its requests with, if there is one."""
-    for cell in getattr(func, "__closure__", None) or ():
-        try:
-            if isinstance(cell.cell_contents, api.APIClient):
-                return cell.cell_contents
-        except ValueError:  # an empty cell
-            continue
-    return None
+    return next((item for item in _closure_contents(func) if isinstance(item, api.APIClient)), None)
 
 
 def _client_scope(client: api.APIClient, headers: typing.Any) -> str:
