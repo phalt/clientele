@@ -39,6 +39,7 @@
 - Fix properties that replaced each other, e.g. `fooBar` and `foo_bar`. The second is now `foo_bar_2`.
 - Fix clients that couldn't be imported because of a property with a character that Python names can't have, e.g. `m²`, or a digit after a dash.
 - Fix clients that couldn't be imported because of a property named after a module or type that the class uses, e.g. `uuid`.
+- Fix clients that couldn't be used because of a query parameter with the format `decimal`.
 
 **Requests and responses**
 
