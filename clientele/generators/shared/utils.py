@@ -4,6 +4,7 @@ import keyword
 import os
 import pathlib
 import re
+import typing
 
 import pydantic
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
@@ -36,6 +37,14 @@ def string_literal(value: str) -> str:
 def docstring_text(text: str) -> str:
     """Escape text so that it can't end, or put an invalid escape in, a triple-quoted docstring."""
     return text.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+
+
+def unique_name(name: str, taken: typing.Container[str]) -> str:
+    """Return `name`, or `name_2`, `name_3`, ... if it's taken."""
+    candidate, suffix = name, 2
+    while candidate in taken:
+        candidate, suffix = f"{name}_{suffix}", suffix + 1
+    return candidate
 
 
 def get_client_project_directory_path(output_dir: str) -> str:

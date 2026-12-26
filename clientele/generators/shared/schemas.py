@@ -171,9 +171,7 @@ class SchemasGenerator:
                 base = f"VALUE{base}"
             # Values that differ only by dropped characters (e.g. "AAA" and "AA|A") get the
             # same base name, so add a numeric suffix to keep every member unique.
-            name, suffix = base, 2
-            while name in taken:
-                name, suffix = f"{base}_{suffix}", suffix + 1
+            name = utils.unique_name(base, taken)
             taken.add(name)
             lines.append(f"    {name} = {utils.get_type(arg_details)}\n")
         return "".join(lines)
@@ -207,7 +205,19 @@ class SchemasGenerator:
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
         return f"typing.Optional[schemas.{utils.class_name_titled(func_name)}Headers]"
 
+    @staticmethod
+    def _field_names(properties: dict) -> dict[str, str]:
+        """Map each API property to a unique field name. A property that needs no change keeps its name."""
+        names = {arg: arg for arg in properties if utils.model_field_name(arg) == arg}
+        taken = set(names)
+        for arg in properties:
+            if arg not in names:
+                names[arg] = utils.unique_name(utils.model_field_name(arg), taken)
+                taken.add(names[arg])
+        return names
+
     def generate_class_properties(self, properties: dict, required: typing.Optional[list] = None) -> str:
+        names = self._field_names(properties)
         lines = []
         has_aliases = False
 
@@ -227,7 +237,7 @@ class SchemasGenerator:
             elif arg_type.startswith("typing.Optional["):
                 default = "None"
 
-            name = utils.model_field_name(arg)
+            name = names[arg]
             if name != arg:
                 has_aliases = True
                 alias = f"alias={utils.string_literal(arg)}"
