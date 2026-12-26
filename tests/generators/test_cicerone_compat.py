@@ -397,3 +397,9 @@ def test_normalize_openapi_31_spec_shared_components():
         "responses": {"Thing": {"content": {"application/json": normalized}}},
         "requestBodies": {"Thing": {"content": {"application/json": normalized}}},
     }
+
+
+def test_normalize_openapi_31_schema_several_types():
+    """Several types are a union, not just the first one."""
+    result = normalize_openapi_31_schema({"type": ["string", "integer", "null"], "title": "Id"})
+    assert result == {"anyOf": [{"type": "string"}, {"type": "integer"}], "nullable": True, "title": "Id"}
