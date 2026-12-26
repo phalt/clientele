@@ -3,7 +3,9 @@
 import ast
 import pathlib
 import re
+import sys
 import textwrap
+import types
 
 import pytest
 
@@ -47,3 +49,25 @@ def test_injected_parameters_are_first(page):
                 if names[: len(injected)] != injected:
                     wrong.append(node.name)
     assert wrong == []
+
+
+def example(page: str, text: str, base_url: str) -> str:
+    """The one block of a page that has `text`, changed to call a local server."""
+    [code] = [code for code in python_blocks(REPO_ROOT / "docs" / page) if text in code]
+    return code.replace("https://api.example.com", base_url)
+
+
+def test_reconfiguration_example(httpserver, monkeypatch):
+    httpserver.expect_request("/users/123", headers={"Authorization": "Bearer secret"}).respond_with_json(
+        {"id": 123, "name": "Ada"}
+    )
+    # The user's own settings, which the example imports
+    settings = types.ModuleType("application.config")
+    setattr(settings, "app_config", types.SimpleNamespace(url=httpserver.url_for(""), token="secret"))
+    monkeypatch.setitem(sys.modules, "application", types.ModuleType("application"))
+    monkeypatch.setitem(sys.modules, "application.config", settings)
+
+    exec(example("api-configuration.md", "app.run()", "http://localhost:1"), {"__name__": "__main__"})
+
+    httpserver.check_assertions()
+    assert len(httpserver.log) == 1

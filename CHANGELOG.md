@@ -85,6 +85,7 @@
 **Documentation**
 
 - The examples put `result` first, so type checkers accept calls to the decorated functions.
+- The reconfiguration example calls `configure(config=...)`. Without the name, it raised a `TypeError`.
 
 ## 3.0.0
 
