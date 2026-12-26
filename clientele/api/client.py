@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import enum
 import functools
 import inspect
 import re
@@ -31,8 +32,11 @@ def _serialise_param(value: typing.Any) -> typing.Any:
     Serialise date/time/duration/UUID values the way pydantic does in JSON (ISO 8601), so
     a `datetime` is sent as `2026-01-02T03:04:05Z` rather than `str()`'s
     `2026-01-02 03:04:05+00:00` and a `timedelta` as `P1D` rather than `1 day, 0:00:00`.
+    An enum member is sent as its value, not as `str()`'s `Colour.RED`.
     Lists (repeated query params) are serialised item by item; other values are unchanged.
     """
+    if isinstance(value, enum.Enum):
+        return _serialise_param(value.value)
     if isinstance(value, _ISO_TYPES):
         return pydantic_core.to_jsonable_python(value)
     if isinstance(value, (list, tuple)):

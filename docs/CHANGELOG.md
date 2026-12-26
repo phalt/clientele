@@ -15,6 +15,7 @@
 **Requests and responses**
 
 - `client.request()` and `client.arequest()` serialise query values as decorated functions do.
+- An enum member in a query or a path is sent as its value.
 
 ## 3.0.0
 
