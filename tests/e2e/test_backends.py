@@ -157,6 +157,11 @@ def test_text_responses(harness, charset):
     assert harness.request("GET", "/text") == "café"
 
 
+def test_text_that_looks_like_json_is_still_text(harness):
+    harness.server.expect_request("/text").respond_with_data("123", content_type="text/plain")
+    assert harness.request("GET", "/text") == "123"
+
+
 def test_streamed_lines(harness):
     harness.server.expect_request("/lines").respond_with_data(b'{"n": 1}\n\n{"n": 2}\n', content_type="text/plain")
     client = harness.client()

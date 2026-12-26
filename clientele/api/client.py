@@ -740,7 +740,9 @@ class APIClient:
             payload = None
         else:
             # Default to JSON for API responses
-            content_type = response.headers.get("content-type", "").lower()
+            # (backends differ in the case of the header names they return)
+            headers = {name.lower(): value for name, value in response.headers.items()}
+            content_type = headers.get("content-type", "").lower()
             if "json" in content_type or not content_type:
                 # JSON content or no content-type specified - assume JSON
                 try:

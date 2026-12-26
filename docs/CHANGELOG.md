@@ -21,6 +21,7 @@
 - Every HTTP backend joins the base URL and the path with one slash.
 - The default backend keeps a query that is in the path when the call has more query arguments.
 - Request bodies can be, or contain, lists of models, dates and UUIDs.
+- Text responses that look like JSON are no longer parsed with the `requests`, `niquests` and `aiohttp` backends.
 
 ## 3.0.0
 
