@@ -12,6 +12,10 @@
 - `typing_extensions.TypedDict` classes are now treated as TypedDicts, so they work in `response_map` and get the same "Expected dict" `TypeError` as `typing.TypedDict`. On Python 3.11, use them for TypedDicts nested in other types, such as `list[UserDict]`. `typing-extensions` is now a declared dependency; it was already installed with pydantic.
 - Generated clients get the same field names whichever Python runs `clientele generate`: a property named `type` is now `type_` on 3.11 too, as it already was on 3.12 and later.
 
+**Requests and responses**
+
+- `client.request()` and `client.arequest()` serialise query values as decorated functions do.
+
 ## 3.0.0
 
 A major release: entries marked **Breaking**, **Behaviour change** or **Typing change** need attention when upgrading. Regenerate your clients and review the diff; an existing `config.py` is never overwritten.

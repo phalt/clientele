@@ -40,6 +40,13 @@ def _serialise_param(value: typing.Any) -> typing.Any:
     return value
 
 
+def _serialise_query(query: dict[str, typing.Any] | None) -> dict[str, typing.Any] | None:
+    """Serialise query values, and leave out the None ones so they don't add empty parameters to the URL."""
+    if not query:
+        return query
+    return {k: _serialise_param(v) for k, v in query.items() if v is not None}
+
+
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
 
@@ -140,7 +147,7 @@ class APIClient:
         response = self._send_request(
             method=method,
             url=url_path,
-            query_params=query,
+            query_params=_serialise_query(query),
             data_payload=data_payload,
             headers_override=headers,
             response_map=response_map,
@@ -181,7 +188,7 @@ class APIClient:
         response = await self._send_request_async(
             method=method,
             url=url_path,
-            query_params=query,
+            query_params=_serialise_query(query),
             data_payload=data_payload,
             headers_override=headers,
             response_map=response_map,
@@ -402,9 +409,7 @@ class APIClient:
             if context.query_alias_map:
                 query_params = {context.query_alias_map.get(k, k): v for k, v in query_params.items()}
 
-        # Filter out None values from query params to avoid adding empty parameters to the URL
-        if query_params:
-            query_params = {k: _serialise_param(v) for k, v in query_params.items() if v is not None}
+        query_params = _serialise_query(query_params)
 
         data_payload: dict[str, typing.Any] | None = None
         if context.method in {"POST", "PUT", "PATCH", "DELETE"}:

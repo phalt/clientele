@@ -8,6 +8,7 @@ import asyncio
 import datetime
 import json
 import typing
+import uuid
 from urllib import parse
 
 import pydantic
@@ -86,7 +87,10 @@ def harness(request, httpserver) -> Harness:
     ("value", "expected"),
     [
         ([1, 2], "q=1&q=2"),
+        (NOON, "q=2026-01-02T12:00:00Z"),
+        (uuid.UUID(int=1), "q=00000000-0000-0000-0000-000000000001"),
         ("a b&c", "q=a b&c"),
+        (None, ""),
     ],
     ids=str,
 )
