@@ -70,15 +70,15 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 - [x] Attribution present in the file header and `LICENSE`
 
 ### Phase 4: SSE API (PR 4)
-- [ ] Task 10: `Stream` / `AsyncStream` returned from line mode
-- [ ] Task 11: SSE raw mode (`str` and `ServerSentEvent` items), content-type check, read timeout
-- [ ] Task 12: Typed SSE items, `SSEEvent`, sentinel and `ignore_unknown`
-- [ ] Task 13: `response_parser` in SSE mode; `None` skips in both modes
-- [ ] Task 14: mypy plugin tests for `Stream[T]` and `SSE`
+- [x] Task 10: `Stream` / `AsyncStream` returned from line mode
+- [x] Task 11: SSE raw mode (`str` and `ServerSentEvent` items), content-type check, read timeout
+- [x] Task 12: Typed SSE items, `SSEEvent`, sentinel and `ignore_unknown`
+- [x] Task 13: `response_parser` in SSE mode; `None` skips in both modes
+- [x] Task 14: mypy plugin tests for `Stream[T]` and `SSE`
 
 ### Checkpoint C: SSE API
-- [ ] Same SSE scenario green on all five backends, sync and async where supported
-- [ ] `ResourceWarning` only on leaked streams
+- [x] Same SSE scenario green on all five backends, sync and async where supported
+- [x] `ResourceWarning` only on leaked streams
 - [ ] Human review before PR 4 merges
 
 ### Phase 5: Helpers and docs (PR 5)

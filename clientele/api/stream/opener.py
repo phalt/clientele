@@ -1,89 +1,153 @@
 """
 Open a backend stream when the decorated function is called.
 
-The request is sent and its status checked immediately, so HTTP errors are
-raised by the call itself rather than on first iteration. The returned
-generator owns the open response and closes it when it is exhausted, closed
-or garbage collected, even if nothing was read from it.
+The request is sent, and its status and content type are checked, immediately. So these
+errors are raised by the call itself rather than on first iteration.
 """
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
+import logging
+import time
 import typing
 
-from clientele.api.stream import lines
-from clientele.http import backends
+from clientele.api.stream import errors, stream
+from clientele.api.stream import sse as sse_types
+from clientele.http import backends, redact
 from clientele.http import response as http_response
 
+# Limits for the body of an error, which can be a stream that never ends
+_STATUS_ERROR_BYTES = 1024 * 1024
+_CONTENT_TYPE_ERROR_BYTES = 4 * 1024
+_ERROR_BODY_SECONDS = 5.0
 
-def open_sync_lines(
-    backend: backends.HTTPBackend, method: str, url: str, **kwargs: typing.Any
-) -> typing.Generator[str, None, None]:
-    """Send a streaming request now and return a generator over its lines.
+
+def open_sync_stream(
+    backend: backends.HTTPBackend,
+    method: str,
+    url: str,
+    *,
+    new_parser: stream.ParserFactory,
+    sse: sse_types.SSE | None = None,
+    logger: logging.Logger | None = None,
+    **kwargs: typing.Any,
+) -> stream.Stream[typing.Any]:
+    """Send a streaming request now, and return a Stream over its items.
 
     Raises:
-        HTTPStatusError: If the response status is 4xx or 5xx. The error
-            carries the fully read body.
+        HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
+        UnexpectedContentType: If sse is set and the response is not text/event-stream.
     """
+    started = time.perf_counter()
     with contextlib.ExitStack() as stack:
-        stream_response = stack.enter_context(backend.open_sync_stream(method=method, url=url, **kwargs))
-        if _is_error(stream_response.status_code):
-            raise _status_error(stream_response, b"".join(stream_response.chunks))
-        owned = stack.pop_all()
-    owner = _close_after(owned, lines.iter_lines(stream_response.chunks))
-    next(owner)
-    return owner
+        response = stack.enter_context(backend.open_sync_stream(method, url, **_with_read_timeout(kwargs, sse)))
+        _log_response(logger, method, url, response, started)
+        if (problem := _find_problem(response, sse)) is not None:
+            raise problem.error(response, _read_error_body(response.chunks, problem.max_bytes))
+        return stream.Stream(stack.pop_all(), backend, response, new_parser)
 
 
-async def open_async_lines(
-    backend: backends.HTTPBackend, method: str, url: str, **kwargs: typing.Any
-) -> typing.AsyncGenerator[str, None]:
-    """Send a streaming request now and return an async generator over its lines.
+async def open_async_stream(
+    backend: backends.HTTPBackend,
+    method: str,
+    url: str,
+    *,
+    new_parser: stream.ParserFactory,
+    sse: sse_types.SSE | None = None,
+    logger: logging.Logger | None = None,
+    **kwargs: typing.Any,
+) -> stream.AsyncStream[typing.Any]:
+    """Send a streaming request now, and return an AsyncStream over its items.
 
     Raises:
-        HTTPStatusError: If the response status is 4xx or 5xx. The error
-            carries the fully read body.
+        HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
+        UnexpectedContentType: If sse is set and the response is not text/event-stream.
     """
+    started = time.perf_counter()
     async with contextlib.AsyncExitStack() as stack:
-        stream_response = await stack.enter_async_context(backend.open_async_stream(method=method, url=url, **kwargs))
-        if _is_error(stream_response.status_code):
-            body = b"".join([chunk async for chunk in stream_response.chunks])
-            raise _status_error(stream_response, body)
-        owned = stack.pop_all()
-    owner = _aclose_after(owned, lines.aiter_lines(stream_response.chunks))
-    await anext(owner)
-    return owner
+        response = await stack.enter_async_context(
+            backend.open_async_stream(method, url, **_with_read_timeout(kwargs, sse))
+        )
+        _log_response(logger, method, url, response, started)
+        if (problem := _find_problem(response, sse)) is not None:
+            raise problem.error(response, await _aread_error_body(response.chunks, problem.max_bytes))
+        return stream.AsyncStream(stack.pop_all(), backend, response, new_parser)
 
 
-def _is_error(status_code: int) -> bool:
-    return 400 <= status_code < 600
+def _with_read_timeout(kwargs: dict[str, typing.Any], sse: sse_types.SSE | None) -> dict[str, typing.Any]:
+    if sse is None or sse.read_timeout is backends.UNSET:
+        return kwargs
+    return {**kwargs, "read_timeout": sse.read_timeout}
 
 
-def _status_error(
-    stream_response: backends.StreamResponse | backends.AsyncStreamResponse, body: bytes
-) -> http_response.HTTPStatusError:
-    return http_response.HTTPStatusError(
-        response=stream_response.to_response(body),
-        reason=f"HTTP {stream_response.status_code}",
+def _log_response(
+    logger: logging.Logger | None,
+    method: str,
+    url: str,
+    response: backends.StreamResponse | backends.AsyncStreamResponse,
+    started: float,
+) -> None:
+    if logger is not None:
+        elapsed = time.perf_counter() - started
+        logger.debug(f"HTTP Streaming Response: {method} {url} -> {response.status_code} ({elapsed:.3f}s)")
+        logger.debug(f"Response Headers: {redact.redact(dict(response.headers))}")
+
+
+class _Problem(typing.NamedTuple):
+    exception: type[http_response.APIException]
+    reason: str
+    max_bytes: int
+
+    def error(
+        self, response: backends.StreamResponse | backends.AsyncStreamResponse, body: bytes
+    ) -> http_response.APIException:
+        return self.exception(response.to_response(body), self.reason)
+
+
+def _find_problem(
+    response: backends.StreamResponse | backends.AsyncStreamResponse, sse: sse_types.SSE | None
+) -> _Problem | None:
+    if 300 <= response.status_code < 600:
+        return _Problem(http_response.HTTPStatusError, f"HTTP {response.status_code}", _STATUS_ERROR_BYTES)
+    if sse is None or response.status_code == 204:
+        return None
+    content_type = response.headers.get("content-type", "")
+    if content_type.partition(";")[0].strip().lower() == "text/event-stream":
+        return None
+    return _Problem(
+        errors.UnexpectedContentType,
+        f"Expected a text/event-stream response, but the content type is {content_type!r}",
+        _CONTENT_TYPE_ERROR_BYTES,
     )
 
 
-# Closing a generator that has not started runs none of its code, so it would leave the
-# response open. Both generators below yield once for the opener to consume, which puts
-# them inside the with block before anyone else can close them.
+# If reading the body of an error fails, the error is still the thing to report, with what arrived.
 
 
-def _close_after(stack: contextlib.ExitStack, items: typing.Iterator[str]) -> typing.Generator[str, None, None]:
-    with stack:
-        yield ""
-        yield from items
+def _read_error_body(chunks: typing.Iterator[bytes], max_bytes: int) -> bytes:
+    """Read until max_bytes or the time limit. One read can take as long as the read timeout of the backend."""
+    body = bytearray()
+    deadline = time.monotonic() + _ERROR_BODY_SECONDS
+    with contextlib.suppress(Exception):
+        for chunk in chunks:
+            body += chunk
+            if len(body) >= max_bytes or time.monotonic() > deadline:
+                break
+    return bytes(body[:max_bytes])
 
 
-async def _aclose_after(
-    stack: contextlib.AsyncExitStack, items: typing.AsyncIterator[str]
-) -> typing.AsyncGenerator[str, None]:
-    async with stack:
-        yield ""
-        async for item in items:
-            yield item
+async def _aread_error_body(chunks: typing.AsyncIterator[bytes], max_bytes: int) -> bytes:
+    """Read until max_bytes or the time limit."""
+    body = bytearray()
+    deadline = time.monotonic() + _ERROR_BODY_SECONDS
+    # asyncio.timeout needs an asyncio task, which trio doesn't have
+    limit = asyncio.timeout(_ERROR_BODY_SECONDS) if stream.current_task() else contextlib.nullcontext()
+    with contextlib.suppress(Exception):
+        async with limit:
+            async for chunk in chunks:
+                body += chunk
+                if len(body) >= max_bytes or time.monotonic() > deadline:
+                    break
+    return bytes(body[:max_bytes])

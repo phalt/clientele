@@ -93,6 +93,9 @@ class HTTPBackend(abc.ABC):
     @abc.abstractmethod
     async def aclose(self) -> None:
         """Close async resources"""
+
+    def is_timeout(self, error: Exception) -> bool:
+        """Optional. True if an error from reading a stream is a timeout. The default checks for TimeoutError."""
 ```
 
 ## Built-in Backends

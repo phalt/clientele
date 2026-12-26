@@ -292,3 +292,11 @@ class HTTPBackend(abc.ABC):
                 limits, such as connecting, always use the backend's own timeout.
             **kwargs: Additional request parameters (headers, params, json, data, etc.)
         """
+
+    def is_timeout(self, error: Exception) -> bool:
+        """True if an error from reading a stream means that nothing arrived within the read timeout.
+
+        clientele.api raises StreamTimeout for these, and StreamConnectionError for all others.
+        Override it if the HTTP library's timeout is not a TimeoutError.
+        """
+        return isinstance(error, TimeoutError)

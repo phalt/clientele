@@ -202,6 +202,12 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             await self._async_client.close()
             self._async_client = None
 
+    def is_timeout(self, error: Exception) -> bool:
+        # A read timeout in the body is a ConnectionError that holds urllib3's ReadTimeoutError.
+        return isinstance(error, niquests_lib.exceptions.Timeout) or any(
+            type(arg).__name__ == "ReadTimeoutError" for arg in error.args
+        )
+
 
 def _str_headers(headers: typing.Any) -> dict[str, str]:
     """Return headers as str values; niquests may expose raw bytes values."""

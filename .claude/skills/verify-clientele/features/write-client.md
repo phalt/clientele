@@ -22,7 +22,7 @@ Preconditions: the baseline.
 
 - **Call the server.** `sandbox exec $RUN write -- python decorated_client.py`. It prints `sync: Alice`, the created `User`, `read back: True`, and `error: HTTP 404 (GET http://.../missing)`.
 - **Check the wire.** `tail -4 $RUN/evidence/requests.jsonl`. It has `GET /users/1`, a `POST /users` with Carol's name and email, `GET /users` and `GET /missing`.
-- **Correct calls.** `sandbox exec $RUN types-correct -- mypy decorated_client.py streaming.py`, then the same files with `ty check --output-format concise`. Neither finds an error.
+- **Correct calls.** `sandbox exec $RUN types-correct -- mypy decorated_client.py streaming.py server_sent_events.py`, then the same files with `ty check --output-format concise`. Neither finds an error.
 - **Mistakes.** `sandbox exec $RUN types-mistakes -- mypy typed_usage.py`, then `sandbox exec $RUN types-mistakes -- ty check --output-format concise typed_usage.py`. Each finds exactly 3 errors, on the lines with `EXPECT`, and exits with 1. No error is on a line with `assert_type`.
 - **README example.** Copy the example, call it, and check it:
 
