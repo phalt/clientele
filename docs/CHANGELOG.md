@@ -38,6 +38,7 @@
 - Fix clients that couldn't be imported because of a property that pydantic doesn't accept as a field name, e.g. `2fa` or `model_config`.
 - Fix properties that replaced each other, e.g. `fooBar` and `foo_bar`. The second is now `foo_bar_2`.
 - Fix clients that couldn't be imported because of a property with a character that Python names can't have, e.g. `m²`, or a digit after a dash.
+- Fix clients that couldn't be imported because of a property named after a module or type that the class uses, e.g. `uuid`.
 
 **Requests and responses**
 

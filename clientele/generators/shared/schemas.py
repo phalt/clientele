@@ -1,4 +1,5 @@
 import heapq
+import re
 import typing
 
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
@@ -218,11 +219,18 @@ class SchemasGenerator:
 
     def generate_class_properties(self, properties: dict, required: typing.Optional[list] = None) -> str:
         names = self._field_names(properties)
+        types = {arg: utils.get_type(arg_details) for arg, arg_details in properties.items()}
+        # Names the class body needs to keep their meaning, e.g. `uuid` in `uuid: uuid.UUID | None = None`.
+        # A field with a default is a class attribute, so it would hide the module of the same name.
+        type_names = {"pydantic", "typing"}
+        for arg_type in types.values():
+            type_names.update(re.findall(r"(?<![\w.])[A-Za-z_]\w*", re.sub(r"'[^']*'", "", arg_type)))
+
         lines = []
         has_aliases = False
 
         for arg, arg_details in properties.items():
-            arg_type = utils.get_type(arg_details)
+            arg_type = types[arg]
             # Per OpenAPI, a property is required only if it is listed in `required`.
             # A missing or empty `required` array means every property is optional.
             is_optional = arg not in (required or [])
@@ -238,6 +246,9 @@ class SchemasGenerator:
                 default = "None"
 
             name = names[arg]
+            if name in type_names and (default is not None or name != arg):
+                name = utils.unique_name(f"{name}_", set(names.values()))
+
             if name != arg:
                 has_aliases = True
                 alias = f"alias={utils.string_literal(arg)}"

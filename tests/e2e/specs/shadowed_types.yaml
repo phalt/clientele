@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info: {title: Properties named after the modules their types come from, version: "1"}
+paths:
+  /events:
+    post:
+      operationId: create_event
+      parameters:
+        - {name: uuid, in: query, schema: {type: string, format: uuid}}
+        - {name: datetime, in: query, required: true, schema: {type: string, format: date-time}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Event"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Event"}}}}
+components:
+  schemas:
+    Event:
+      type: object
+      required: [name]
+      properties:
+        uuid: {type: string, format: uuid}
+        parent: {type: string, format: uuid}
+        datetime: {type: string, format: date-time}
+        date: {type: string, format: date}
+        typing: {type: string}
+        name: {type: string}
+        str: {type: string}
+        int: {type: integer}
+        list: {type: array, items: {type: string}}
+        tags: {type: array, items: {type: string}}
+        count: {type: integer}
