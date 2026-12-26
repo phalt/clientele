@@ -40,6 +40,9 @@ client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com",
 
 `auth` also accepts an [`httpx2.Auth`](https://www.python-httpx.org/advanced/authentication/) object, for other types of authentication. A backend that you make yourself does not read `BaseConfig`, so put the timeout and other options in `client_options` too.
 
+!!! warning "Clients generated before 2.0.0"
+    Their `config.py` still declares `auth`, `limits`, `proxies`, `transport` and `cookies`. Clientele has ignored these since 2.0.0. Set them in `client_options`, as above. httpx2 calls the proxy option `proxy`.
+
 ## Different credentials for one call
 
 Pass `headers` when you call the function. They replace headers of the client that have the same name. Type checkers report this argument, because it is not in the signature:
