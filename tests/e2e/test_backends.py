@@ -17,7 +17,7 @@ import pydantic
 import pytest
 from werkzeug import Request, Response
 
-from clientele import api, http
+from clientele import api, graphql, http
 from clientele.http import aiohttp_backend, httpx_backend, niquests_backend, requests_backend
 
 BACKENDS = {
@@ -86,6 +86,7 @@ def echo(request: Request) -> Response:
 @pytest.fixture(params=BACKENDS)
 def harness(request, httpserver) -> Harness:
     httpserver.expect_request("/api/echo").respond_with_handler(echo)
+    httpserver.expect_request("/graphql").respond_with_handler(echo)
     return Harness(request.param, httpserver)
 
 
@@ -196,3 +197,33 @@ def test_streamed_lines(harness):
         client.close()
 
     assert items == [{"n": 1}, {"n": 2}]
+
+
+def test_graphql_request(harness):
+    client = harness.client("/graphql", graphql.GraphQLClient)
+    query = "query($owner: String!) { user(login: $owner) { name } }"
+
+    if harness.is_async:
+
+        @client.query(query)
+        async def get_user_async(result: dict, owner: str) -> dict:
+            return result
+
+        async def call() -> dict:
+            try:
+                return await get_user_async(owner="phalt")
+            finally:
+                await client.aclose()
+
+        received = asyncio.run(call())
+    else:
+
+        @client.query(query)
+        def get_user(result: dict, owner: str) -> dict:
+            return result
+
+        received = get_user(owner="phalt")
+        client.close()
+
+    assert received["path"] == "/graphql"
+    assert received["body"] == {"query": query, "variables": {"owner": "phalt"}}
