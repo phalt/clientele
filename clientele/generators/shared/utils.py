@@ -29,6 +29,13 @@ def default_env_prefix(output_dir: str) -> str:
     return f"{name}_" if name else ""
 
 
+# Names that generated modules already use. An operation with one of these names would
+# replace the import or the client that the rest of the module needs.
+RESERVED_FUNCTION_NAMES = frozenset(
+    [*keyword.kwlist, "client", "clientele_api", "datetime", "decimal", "schemas", "typing", "uuid"]
+)
+
+
 def string_literal(value: str) -> str:
     """Python source for a string, in double quotes, with anything special escaped."""
     return json.dumps(value, ensure_ascii=False)
@@ -160,6 +167,8 @@ def model_field_name(property_name: str) -> str:
 
 
 def _split_upper(s):
+    if not s:
+        return ""
     res = re.findall(".[^A-Z]*", s)
     if len(res) > 1:
         return "_".join(res)
@@ -176,8 +185,14 @@ def _snake_case(s):
 
 def get_func_name(operation: dict, path: str) -> str:
     if operation.get("operationId"):
-        return _snake_case(operation["operationId"].split("__")[0])
-    return _snake_case(path)
+        name = _snake_case(operation["operationId"].split("__")[0])
+    else:
+        name = _snake_case(path)
+    # Anything else that can't be in a Python name, such as the ":" of "jobs:list"
+    name = re.sub(r"\W", "_", name) or "root"
+    if name[0].isdigit():
+        name = f"_{name}"
+    return f"{name}_" if name in RESERVED_FUNCTION_NAMES else name
 
 
 def get_type(t):

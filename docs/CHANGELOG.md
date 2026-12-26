@@ -43,6 +43,7 @@
 - Fix query parameters that replaced each other, e.g. `created` and `created<`, or a path and a query parameter with one name. The second is now `created_2`.
 - Fix parameters named like one of clientele's own arguments, e.g. `result`, `data` or `query`. They now end with an underscore.
 - Fix operations that replaced each other, e.g. `GET` and `POST` of one path without an `operationId`. The second is now `users_post`.
+- Fix clients that couldn't be imported because of an operation name that isn't valid in Python, or that hides a name the module needs, e.g. `import`, `jobs:list` or `client`.
 
 **Requests and responses**
 
