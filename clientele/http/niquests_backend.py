@@ -54,6 +54,10 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             verify=config.verify,
         )
 
+    def _stream_timeout(self, read_timeout: float | None | backends.Unset) -> typing.Any:
+        # niquests accepts None inside the tuple, but its types don't say so.
+        return self.timeout if read_timeout is backends.UNSET else (self.timeout, read_timeout)
+
     def _full_url(self, url: str) -> str:
         return backends.join_url(self.base_url, url)
 
@@ -123,6 +127,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         session = self.build_client()
@@ -131,7 +137,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             method,
             self._full_url(url),
             stream=True,
-            timeout=self.timeout,
+            timeout=self._stream_timeout(read_timeout),
             allow_redirects=self.follow_redirects,
             **kwargs,
         )
@@ -153,6 +159,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         session = self.build_async_client()
@@ -162,7 +170,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             method,
             self._full_url(url),
             stream=True,
-            timeout=self.timeout,
+            timeout=self._stream_timeout(read_timeout),
             allow_redirects=self.follow_redirects,
             **kwargs,
         )
