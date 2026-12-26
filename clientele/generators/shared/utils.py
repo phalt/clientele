@@ -371,6 +371,14 @@ def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> 
     return cicerone_compat.response_to_dict(response_obj)
 
 
+def get_request_body_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
+    """Get a `#/components/requestBodies/...` request body and convert to dict using centralized compat layer."""
+    request_body_obj = spec.components.request_bodies.get(ref.replace("#/components/requestBodies/", ""))
+    if request_body_obj is None:
+        return {}
+    return cicerone_compat.request_body_to_dict(request_body_obj)
+
+
 def get_schema_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
     """Get schema from reference and convert to dict using centralized compat layer."""
     stripped_name = schema_ref(ref)

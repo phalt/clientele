@@ -390,10 +390,11 @@ class ClientsGenerator:
         }
         api_url = utils.replace_path_parameters(url, path_names)
 
-        if method in ["post", "put", "patch"] and not operation.get("requestBody"):
-            data_class_name = None
-        elif method in ["post", "put", "patch"]:
-            data_class_name = self.generate_input_types(operation.get("requestBody", {}), func_name=func_name)
+        request_body = operation.get("requestBody") or {}
+        if ref := request_body.get("$ref"):
+            request_body = utils.get_request_body_from_ref(spec=self.spec, ref=ref)
+        if method in ["post", "put", "patch"] and request_body:
+            data_class_name = self.generate_input_types(request_body, func_name=func_name)
         else:
             data_class_name = None
         self.results[method] += 1
