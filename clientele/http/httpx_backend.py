@@ -79,11 +79,14 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             request_url=request_url,
         )
 
-    def _request_url(self, url: str, kwargs: dict[str, typing.Any]) -> str:
+    def _adapt_request(self, url: str, kwargs: dict[str, typing.Any]) -> str:
         """
-        Work around two ways that httpx2 changes a URL: it adds a slash to the base URL when the
-        path is empty (as for GraphQL), and `params` replace a query that the URL has already.
+        Return the URL to use, and change `kwargs`, for the ways that httpx2 isn't like the others:
+        it adds a slash to the base URL when the path is empty (as for GraphQL), `params` replace a
+        query that the URL has already, and an encoded body is `content`, not `data`.
         """
+        if "data" in kwargs:
+            kwargs["content"] = kwargs.pop("data")
         if not url:
             return str(self.client_options.get("base_url") or "")
         if "?" in url and kwargs.get("params"):
@@ -107,7 +110,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             A generic clientele.http.Response object
         """
         client = self.build_client()
-        url = self._request_url(url, kwargs)
+        url = self._adapt_request(url, kwargs)
         httpx_response = client.request(method, url, **kwargs)
         return self.convert_to_response(httpx_response)
 
@@ -128,7 +131,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             A generic clientele.http.Response object
         """
         client = self.build_async_client()
-        url = self._request_url(url, kwargs)
+        url = self._adapt_request(url, kwargs)
         httpx_response = await client.request(method, url, **kwargs)
         return self.convert_to_response(httpx_response)
 
@@ -153,7 +156,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         """Open a synchronous streaming request with httpx2.Client.stream()."""
         client = self.build_client()
-        url = self._request_url(url, kwargs)
+        url = self._adapt_request(url, kwargs)
         with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.StreamResponse(
                 status_code=httpx_response.status_code,
@@ -172,7 +175,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         """Open an asynchronous streaming request with httpx2.AsyncClient.stream()."""
         client = self.build_async_client()
-        url = self._request_url(url, kwargs)
+        url = self._adapt_request(url, kwargs)
         async with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.AsyncStreamResponse(
                 status_code=httpx_response.status_code,

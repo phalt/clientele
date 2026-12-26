@@ -157,7 +157,7 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
-            **kwargs: Additional request parameters (headers, params, json, etc.)
+            **kwargs: Additional request parameters (headers, params, json, data, etc.)
 
         Returns:
             A generic clientele.http.Response object
@@ -175,7 +175,7 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
-            **kwargs: Additional request parameters (headers, params, json, etc.)
+            **kwargs: Additional request parameters (headers, params, json, data, etc.)
 
         Returns:
             A generic clientele.http.Response object
@@ -213,7 +213,7 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
-            **kwargs: Additional request parameters (headers, params, json, etc.)
+            **kwargs: Additional request parameters (headers, params, json, data, etc.)
         """
 
     @abc.abstractmethod
@@ -234,5 +234,5 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
-            **kwargs: Additional request parameters (headers, params, json, etc.)
+            **kwargs: Additional request parameters (headers, params, json, data, etc.)
         """

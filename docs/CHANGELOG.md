@@ -73,6 +73,7 @@
 - GraphQL functions accept `headers=`, as other functions do.
 - GraphQL variables can be, or contain, models, dates and UUIDs.
 - `response_map` accepts a union of models.
+- Requests can send form, file and raw bodies: set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Custom HTTP backends get these bodies as `data` (bytes), not `json`.
 
 ## 3.0.0
 
