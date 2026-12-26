@@ -117,8 +117,9 @@ markers = ["install: builds and installs the wheel. Needs uv and network access.
 
 [tool.ty.src]
 # Exclude the mypy-specific test directory (intentional type errors for mypy plugin
-# verification) and server_examples (Django ORM patterns ty cannot resolve).
-exclude = ["tests/mypy", "server_examples"]
+# verification), server_examples (Django ORM patterns ty cannot resolve) and the journeys of the
+# verify-clientele skill (they import generated clients, and have intentional type errors).
+exclude = ["tests/mypy", "server_examples", ".claude/skills/verify-clientele/journeys"]
 
 # ---------------------------------------------------------------------------
 # Import Linter: architectural contracts. Run with `make lint-imports`.
