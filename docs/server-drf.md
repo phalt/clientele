@@ -1,8 +1,8 @@
-# 🦄 Using Clientele with Django REST Framework
+# Using Clientele with Django REST Framework
 
-This guide shows you how to scaffold a Python client for a Django REST Framework (DRF) API using Clientele and **drf-spectacular**.
+Generate a Python client for a Django REST Framework (DRF) API with Clientele and drf-spectacular.
 
-> **💡 Working Example**: See a real Django REST Framework application with code examples from this guide in [`server_examples/django_rest_framework/`](https://github.com/phalt/clientele/tree/main/server_examples/django_rest_framework)
+A working Django REST Framework application with the code from this guide is in [`server_examples/django_rest_framework/`](https://github.com/phalt/clientele/tree/main/server_examples/django_rest_framework).
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ This guide shows you how to scaffold a Python client for a Django REST Framework
 
 ## Why drf-spectacular?
 
-Django REST Framework doesn't include built-in OpenAPI schema generation. **drf-spectacular** is the recommended solution for generating OpenAPI 3.0 schemas from DRF applications. It's actively maintained and provides excellent OpenAPI support.
+Clientele needs an OpenAPI 3 schema, and Django REST Framework does not generate one. drf-spectacular does.
 
 ## Step 1: Install and Configure drf-spectacular
 
@@ -78,29 +78,27 @@ http://localhost:8000/api/schema/
 
 ### Downloading the Schema
 
-You can either:
-
-**Option A: Use the URL directly** (if the API is accessible):
+Use the URL if you can open it from your computer:
 
 ```sh
 clientele start-api -u http://localhost:8000/api/schema/ -o my_client/
 ```
 
-**Option B: Download the schema file first**:
+Or download the schema first:
 
 ```sh
 curl http://localhost:8000/api/schema/ > openapi.json
 clientele start-api -f openapi.json -o my_client/
 ```
 
-**Option C: Generate schema file with Django management command**:
+Or write the schema with the Django management command:
 
 ```sh
 python manage.py spectacular --file openapi.json
 clientele start-api -f openapi.json -o my_client/
 ```
 
-## Step 3: Scaffold the Client
+## Step 3: Generate the client
 
 ```sh
 clientele start-api -u http://localhost:8000/api/schema/ -o my_client/
@@ -114,9 +112,9 @@ If you want an async client (note: DRF itself is synchronous, but the client can
 clientele start-api -u http://localhost:8000/api/schema/ -o my_client/ --asyncio
 ```
 
-## Step 4: Use the scaffolded Client
+## Step 4: Use the client
 
-### Usage Example
+### Example
 
 ```python
 from my_client import client, schemas
@@ -139,7 +137,7 @@ match response:
         print(f"Validation failed: {response.detail}")
 ```
 
-### Async usage Example
+### Async example
 
 ```python
 from my_async_client import client, schemas
@@ -180,11 +178,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return super().retrieve(request, pk)
 ```
 
-This generates:
-
-- `client.list_users()` instead of a generic operation ID
-- `client.create_user()` instead of verbose auto-generated names
-- `client.get_user()` for clean, readable function names
+The client then has `client.list_users()`, `client.create_user()` and `client.get_user()`.
 
 ### For Function-Based Views
 
@@ -245,9 +239,9 @@ print(response.username)
 
 ## Path and Query Parameters
 
-Query parameters are automatically converted to function arguments:
+Query parameters become function arguments:
 
-**DRF View with Filtering**
+DRF view with filters:
 
 ```python
 class UserViewSet(viewsets.ModelViewSet):
@@ -256,7 +250,7 @@ class UserViewSet(viewsets.ModelViewSet):
     filterset_fields = ['is_active', 'username']
 ```
 
-**Client Usage**
+Client:
 
 ```python
 # Query parameters become function arguments
@@ -270,7 +264,7 @@ response = client.list_users_api_users_get(
 
 DRF's serializers become response models in the client:
 
-**DRF ViewSet**
+DRF viewset:
 
 ```python
 from rest_framework import serializers, viewsets
@@ -285,7 +279,7 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = User
 ```
 
-**Generated Client Usage**
+Client:
 
 ```python
 response = client.get_user_api_users_id_get(id=123)
@@ -293,13 +287,9 @@ response = client.get_user_api_users_id_get(id=123)
 print(response.username)
 ```
 
-## Best Practices
+## Keep the client up to date
 
-1. **Use `@extend_schema`** to provide clear operation IDs and response types
-2. **Keep schemas in sync** by regenerating after API changes
-3. **Version your generated client** in git to track changes
-4. **Test thoroughly** after regenerating
-5. **Document your serializers** - drf-spectacular uses docstrings in schema generation
+Commit the generated client to git. When the API changes, run `start-api` again with `--regen` and review the diff.
 
 ## Next Steps
 

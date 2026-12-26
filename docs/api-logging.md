@@ -1,6 +1,6 @@
-# 🪵 Logging
+# Logging
 
-Clientele supports debug logging.
+Set a `logger` in the config to log each request and response at the debug level.
 
 ## Example
 
@@ -26,8 +26,7 @@ def send_post_data(result: dict, data: InputData) -> str:
     return result["json"]
 ```
 
-- With the logger set you will see debug information about the prepared request and the response.
-- The time it took for a request to return will also be printed.
+- The log has the time that each request took.
 - Values of headers, query parameters and JSON fields with the name of a secret (e.g. `Authorization`, `X-API-Key`, `password`) are printed as `[redacted]`. A form or a file is printed as its size.
 - **Response bodies are printed in full**, and a secret with another name is not found. Don't use the logger in production if these can hold private data.
 

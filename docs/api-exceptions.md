@@ -1,44 +1,57 @@
-# 🚨 Exception Handling
+# Exception handling
 
-Clientele will handle unexpected API responses by raising an `APIException`.
+A function raises an exception when the API returns a status code that you did not give a type:
 
-## When APIException is Raised
+| Exception | When |
+|---|---|
+| `APIException` | The function has a `response_map`, and the status code is not in it |
+| `HTTPStatusError` | The function has no `response_map`, and the status code is 4xx or 5xx |
 
-The `APIException` is raised when the API returns a response code that doesn't match any of the expected response codes defined in the OpenAPI schema for that endpoint.
-
-Each API function has a mapping of expected response codes to response types. If the actual response code isn't in this mapping, Clientele raises an `APIException` instead of trying to parse the response.
-
-## Catching APIException
-
-Import `APIException` from your client's `http` module:
+`HTTPStatusError` is a subclass of `APIException`, so you can catch both with one `except`:
 
 ```python
-from my_client import client, http
+from clientele.http import APIException
+
+from my_client import client
 
 try:
     user = client.get_user(user_id=999)
-except http.APIException as e:
-    # Handle unexpected response
-    print(f"Unexpected status: {e.response.status_code}")
-    print(f"Response body: {e.response.text}")
+except APIException as e:
+    print(e.reason)
+    print(e.response.status_code)
+    print(e.response.headers)
+    print(e.response.text)
 ```
 
-## Exception Attributes
+- `reason` is a text that says why the exception was raised.
+- `response` is the `clientele.http.Response`.
 
-The `APIException` provides access to:
+A body that does not match the type of `result` raises `pydantic.ValidationError`. A failure to connect, or a timeout, raises the exception of the HTTP library.
 
-- `response`: The raw `httpx.Response` object for debugging
-- `reason`: A string explaining why the exception was raised
+## Expected errors
+
+If you know the body of an error, give it a type in [`response_map`](api-overview.md#handling-multiple-response-bodies-and-status-codes). The function then returns it, and type checkers know about it.
+
+If a generated client raises `APIException` for a status code that the API often returns, the OpenAPI schema does not have that status code. Add it to the schema and generate the client again.
+
+## Handle some status codes
 
 ```python
+from clientele.http import APIException
+
 try:
-    user = client.get_user(user_id=999)
-except http.APIException as e:
-    print(f"Reason: {e.reason}")
-    print(f"Status: {e.response.status_code}")
-    print(f"Headers: {e.response.headers}")
-    print(f"Body: {e.response.text}")
+    result = client.delete_user(user_id=123)
+except APIException as e:
+    match e.response.status_code:
+        case 404:
+            print("User not found")
+        case 403:
+            print("Permission denied")
+        case _:
+            raise
 ```
+
+To send a request again after a 5xx response, use [retries](api-retries.md).
 
 ## Exceptions from streams
 
@@ -72,53 +85,3 @@ except exceptions.StreamError as e:
 ```
 
 The stream is closed after each of these exceptions. The items before it are valid.
-
-## Common Scenarios
-
-### Server Error (500)
-
-If the API returns a 500 error and it's not defined in the schema:
-
-```python
-try:
-    result = client.create_user(data=user_data)
-except http.APIException as e:
-    if e.response.status_code >= 500:
-        # Server error - retry logic
-        logger.error(f"Server error: {e.response.status_code}")
-```
-
-### Unexpected Client Error
-
-If the API returns an error code you didn't expect:
-
-```python
-try:
-    result = client.delete_user(user_id=123)
-except http.APIException as e:
-    if e.response.status_code == 403:
-        # Not defined in schema, but API returned it
-        logger.warning("Permission denied")
-    elif e.response.status_code == 404:
-        logger.info("User not found")
-```
-
-## Best Practices
-
-1. **Always catch APIException** when calling API functions that might return unexpected responses
-2. **Log the full response** for debugging - it contains valuable information
-3. **Check the OpenAPI schema** if you consistently get `APIException` for a specific endpoint - the schema might be incomplete
-4. **Use pattern matching** for clean error handling:
-
-```python
-try:
-    result = client.get_user(user_id=999)
-except http.APIException as e:
-    match e.response.status_code:
-        case 404:
-            print("User not found")
-        case 500:
-            print("Server error")
-        case _:
-            print(f"Unexpected error: {e.response.status_code}")
-```

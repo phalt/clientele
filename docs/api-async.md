@@ -1,48 +1,38 @@
-# 🔀 Async support
+# Async support
 
-Clientele API supports both async and sync functions.
-
-They can even be mixed in together if you prefer.
-
-## Async and sync example
+Use `async def` for an async request. One client can have both sync and async functions:
 
 ```python
-from clientele import api as clientele_api
-from .my_config import Config
-from .my_models import BookResponse, CreateBookResponse, CreateBookRequest
+from clientele import api
+from pydantic import BaseModel
 
-client = clientele_api.APIClient(config=Config())
+client = api.APIClient(base_url="https://api.example.com")
+
+
+class NewBook(BaseModel):
+    title: str
+
+
+class Book(BaseModel):
+    id: int
+    title: str
+
 
 @client.post("/books")
-def create_user(
-    result: CreateBookResponse,
-    data: CreateBookResponse,
-) -> CreateBookResponse:
+def create_book(result: Book, data: NewBook) -> Book:
     return result
 
 
-# Mix sync and async functions in the same client
-@client.get("/book/{book_id}")
-async def get_book(result: BookResponse, book_id: int) -> BookResponse:
+@client.get("/books/{book_id}")
+async def get_book(result: Book, book_id: int) -> Book:
     return result
 ```
 
-## Async and sync usage
+Await the call to the async function:
 
 ```python
-from my_clientele_client import client, schemas
-
-# handle sync requests
-response = client.create_book(
-    data=schemas.CreateBookRequest(title="My awesome book")
-)
-
-match response:
-    case schemas.CreateBookResponse():
-        # handle valid response
-    case schemas.ValidationError():
-        # handle errors
-
-# Handle async requests
-book_response = await client.get_book(book_id=123)
+book = create_book(data=NewBook(title="My awesome book"))
+same_book = await get_book(book_id=book.id)
 ```
+
+To send many requests at the same time, see [this example](api-examples.md#make-multiple-requests-in-parallel).

@@ -1,6 +1,6 @@
-# 🧬 GraphQL Client
+# GraphQL client
 
-Clientele provides a specialized `GraphQLClient` for building GraphQL integrations following the same decorator pattern as the standard `APIClient`.
+`GraphQLClient` works like `APIClient`, with decorators for queries and mutations.
 
 ## Basic Query
 
@@ -38,10 +38,9 @@ print(repo.stargazerCount)  # 100
 
 How it works:
 
-- The GraphQL query string is passed to the `@client.query()` decorator.
-- Function parameters (excluding `result` and `response`) become GraphQL variables.
-- The `result` parameter is auto-hydrated to the specified Pydantic model matching GraphQL's response structure.
-- GraphQL wraps all responses in `{"data": {...}}`, so your models should reflect this nested structure.
+- The arguments of the function become GraphQL variables.
+- The response is validated against the type of `result`.
+- GraphQL puts all results in `{"data": {...}}`, so your models need the same structure.
 
 ## Basic Mutation
 
@@ -84,7 +83,7 @@ print(issue.title)  # "Bug report"
 
 ## Optional Parameters
 
-GraphQL variables that are optional (nullable) should use Python's `| None` type annotation. When a parameter is `None`, it will be omitted from the variables object following GraphQL best practices.
+For an optional variable, use `| None = None`. A variable with the value `None` is left out of the request. It is not sent as `null`.
 
 ```python
 from pydantic import BaseModel
@@ -110,7 +109,7 @@ class RepositoriesQueryResponse(BaseModel):
         }
     }
 """)
-def search_repos(result: RepositoriesQueryResponse, owner: str, language: str | None) -> list[Repository]:
+def search_repos(result: RepositoriesQueryResponse, owner: str, language: str | None = None) -> list[Repository]:
     return result.data.repositories
 
 # Call without optional parameter - language is omitted from variables
@@ -120,11 +119,9 @@ repos = search_repos(owner="phalt")
 python_repos = search_repos(owner="phalt", language="Python")
 ```
 
-**Note**: Passing `None` omits the variable entirely rather than sending `null`, which is the recommended GraphQL pattern for optional variables.
-
 ## Async Support
 
-Both queries and mutations support async operations. Simply define your decorated function as `async def`:
+Use `async def` for queries and mutations:
 
 ```python
 from pydantic import BaseModel
@@ -197,7 +194,7 @@ issue = await create_issue(title="Bug report", body=None)
 
 ## Inspecting the Response
 
-You can access the raw HTTP response by adding a `response` parameter:
+Declare a `response` parameter after `result` to get the HTTP response:
 
 ```python
 from pydantic import BaseModel
@@ -232,7 +229,7 @@ repo = get_repo(owner="phalt", name="clientele")
 
 ## Working with Raw Dicts
 
-If you prefer not to use Pydantic models for the response structure, you can still use `result: dict` and work with raw dictionaries:
+Use `result: dict` to get the JSON without validation:
 
 ```python
 from clientele.graphql import GraphQLClient
@@ -255,11 +252,9 @@ print(repo["name"])  # "clientele"
 print(repo["stargazerCount"])  # 100
 ```
 
-However, using Pydantic models for the `result` parameter provides type safety and auto-hydration, which is the recommended approach.
-
 ## Configuration
 
-The `GraphQLClient` inherits from `APIClient` and supports all the same configuration options:
+`GraphQLClient` has the same [options](api-configuration.md) as `APIClient`:
 
 ```python
 from clientele.graphql import GraphQLClient
@@ -273,7 +268,7 @@ config = BaseConfig(
 client = GraphQLClient(config=config)
 ```
 
-You can also close clients when done:
+Close the client when you are done:
 
 ```python
 # Sync
