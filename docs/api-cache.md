@@ -135,7 +135,7 @@ Cache keys are automatically generated from:
 2. **Function** - The module and name of the decorated function, because two functions can call one path and return different types
 3. **Headers** - A digest of the client's and the request's headers, if there are any, so users with different credentials never share a response
 4. **Base URL and path template** - The API endpoint
-5. **Function parameters** - Sorted alphabetically for consistency
+5. **Function parameters** - Sorted alphabetically for consistency. `%`, `:` and `=` in text are escaped (`%25`, `%3A` and `%3D`)
 
 Example cache keys:
 
@@ -157,6 +157,16 @@ The following parameters are **automatically excluded** from cache keys because 
 - `result` - The parsed response object
 - `response` - The raw HTTP response
 - `data` - The request body
+
+### Credentials that are not in the key
+
+The default key has the headers of the client, the request and the HTTP backend, and the `auth`, `cookies` and `params` in the `client_options` of `HttpxHTTPBackend`. It can't have credentials that your own HTTP backend adds when it sends a request.
+
+A custom `key=` function replaces the whole default key, so it has no headers and no base URL. If the response depends on the user, put the user in the key:
+
+```python
+@cache.memoize(ttl=300, key=lambda user_id: f"me:{user_id}")
+```
 
 ## Writing a Custom Backend
 
@@ -208,6 +218,8 @@ class RedisBackend(cache.CacheBackend):
         """Check if a key exists in Redis."""
         return bool(self.redis.exists(key))
 ```
+
+Unpickling runs code. Use `pickle` only with a Redis server that nobody else can write to. If others can, store JSON instead.
 
 ### Using Your Custom Backend
 

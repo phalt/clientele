@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import datetime
+
+import pytest
+
 from clientele.cache.key_generator import (
     extract_path_params,
     generate_cache_key,
@@ -211,3 +215,31 @@ class TestGenerateCacheKey:
 
         # All should be identical despite different kwarg order
         assert key1 == key2 == key3
+
+
+class TestDifferentCallsHaveDifferentKeys:
+    """Users can choose values. A value must not give the key of another call."""
+
+    @pytest.mark.parametrize(
+        "one, other",
+        [
+            ({"q": "a:tenant=b", "tenant": "c"}, {"q": "a", "tenant": "b:tenant=c"}),
+            ({"q": None}, {"q": "null"}),
+            ({"q": True}, {"q": "True"}),
+            ({"q": ["a"]}, {"q": '["a"]'}),
+            ({"q": datetime.date(2026, 1, 2)}, {"q": "datetime.date(2026, 1, 2)"}),
+            ({"q": '"null"'}, {"q": "null"}),
+            ({"q": "a%3Ab"}, {"q": "a:b"}),
+        ],
+    )
+    def test_values(self, one, other):
+        def search(q=None, tenant=None):
+            pass
+
+        assert generate_cache_key(search, (), one, "/search") != generate_cache_key(search, (), other, "/search")
+
+    def test_a_parameter_called_headers_is_in_the_key(self):
+        def table(headers: str):
+            pass
+
+        assert generate_cache_key(table, ("on",), {}, "/table") == "/table:headers=on"

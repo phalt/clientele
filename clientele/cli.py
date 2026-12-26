@@ -100,8 +100,11 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
 
 
 def _prepare_spec(console, url: str | None = None, file: str | None = None):
+    from clientele.generators.shared import utils
+
     spec = _load_openapi_spec(url=url, file=file)
-    console.log(f"Found API specification: {spec.info.title} | version {spec.info.version}")
+    title, api_version = utils.terminal_text(spec.info.title), utils.terminal_text(spec.info.version)
+    console.log(f"Found API specification: {title} | version {api_version}")
     major, _, _ = str(spec.version).partition(".")
     if major and int(major) < 3:
         console.log(f"[red]Clientele only supports OpenAPI version 3.0.0 and up, and you have {spec.version}")
