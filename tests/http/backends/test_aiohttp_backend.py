@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock
 import aiohttp
 import pytest
 import werkzeug
-from aioresponses import aioresponses
+from pytest_httpserver import HTTPServer
 
 from clientele.api import client as api_client
 from clientele.api import config as api_config
@@ -18,6 +18,10 @@ from clientele.api import exceptions as api_exceptions
 from clientele.http import aiohttp_backend
 
 BASE_URL = "https://api.example.com"
+
+
+def server_url(httpserver: HTTPServer) -> str:
+    return httpserver.url_for("").rstrip("/")
 
 
 class TestAiohttpHTTPBackend:
@@ -144,135 +148,130 @@ class TestAiohttpHTTPBackend:
     # --- convert_to_response ---
 
     @pytest.mark.asyncio
-    async def test_convert_to_response(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/get", body=b"hello", status=201)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            session = backend.build_async_client()
-            async with session.request("GET", f"{BASE_URL}/get") as resp:
-                await resp.read()
-                result = aiohttp_backend.AiohttpHTTPBackend.convert_to_response(resp)
-            await backend.aclose()
+    async def test_convert_to_response(self, httpserver):
+        httpserver.expect_request("/get").respond_with_data(b"hello", status=201)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        session = backend.build_async_client()
+        async with session.request("GET", f"{server_url(httpserver)}/get") as resp:
+            await resp.read()
+            result = aiohttp_backend.AiohttpHTTPBackend.convert_to_response(resp)
+        await backend.aclose()
 
         assert result.status_code == 201
         assert result.content == b"hello"
         assert result.request_method == "GET"
-        assert result.request_url == f"{BASE_URL}/get"
+        assert result.request_url == f"{server_url(httpserver)}/get"
 
     @pytest.mark.asyncio
-    async def test_convert_to_response_empty_body(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/empty", body=b"", status=200)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            session = backend.build_async_client()
-            async with session.request("GET", f"{BASE_URL}/empty") as resp:
-                await resp.read()
-                result = aiohttp_backend.AiohttpHTTPBackend.convert_to_response(resp)
-            await backend.aclose()
+    async def test_convert_to_response_empty_body(self, httpserver):
+        httpserver.expect_request("/empty").respond_with_data(b"", status=200)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        session = backend.build_async_client()
+        async with session.request("GET", f"{server_url(httpserver)}/empty") as resp:
+            await resp.read()
+            result = aiohttp_backend.AiohttpHTTPBackend.convert_to_response(resp)
+        await backend.aclose()
 
         assert result.content == b""
 
     # --- Async request/streaming ---
 
     @pytest.mark.asyncio
-    async def test_send_async_request(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/users/1", payload={"id": 1, "name": "Alice"}, status=200)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            result = await backend.send_async_request("GET", "/users/1")
-            await backend.aclose()
+    async def test_send_async_request(self, httpserver):
+        httpserver.expect_request("/users/1").respond_with_json({"id": 1, "name": "Alice"}, status=200)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        result = await backend.send_async_request("GET", "/users/1")
+        await backend.aclose()
 
         assert result.status_code == 200
         assert result.json() == {"id": 1, "name": "Alice"}
         assert result.request_method == "GET"
-        assert result.request_url == f"{BASE_URL}/users/1"
+        assert result.request_url == f"{server_url(httpserver)}/users/1"
 
     @pytest.mark.asyncio
-    async def test_send_async_request_post(self):
-        with aioresponses() as m:
-            m.post(f"{BASE_URL}/items", payload={"id": 99}, status=201)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            result = await backend.send_async_request("POST", "/items", json={"name": "foo"})
-            await backend.aclose()
+    async def test_send_async_request_post(self, httpserver):
+        httpserver.expect_request("/items", method="POST").respond_with_json({"id": 99}, status=201)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        result = await backend.send_async_request("POST", "/items", json={"name": "foo"})
+        await backend.aclose()
 
         assert result.status_code == 201
 
     @pytest.mark.asyncio
-    async def test_open_async_stream_reports_status_headers_and_raw_chunks(self):
+    async def test_open_async_stream_reports_status_headers_and_raw_chunks(self, httpserver):
         body = b"data: one\n\ndata: two\r\n\r\n"
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/stream", body=body, status=201, headers={"x-id": "7"})
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            async with backend.open_async_stream("GET", "/stream") as stream_response:
-                assert stream_response.status_code == 201
-                assert stream_response.headers["x-id"] == "7"
-                assert stream_response.request_method == "GET"
-                assert stream_response.request_url == f"{BASE_URL}/stream"
-                assert b"".join([chunk async for chunk in stream_response.chunks]) == body
-            await backend.aclose()
+        httpserver.expect_request("/stream").respond_with_data(body, status=201, headers={"x-id": "7"})
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        async with backend.open_async_stream("GET", "/stream") as stream_response:
+            assert stream_response.status_code == 201
+            assert stream_response.headers["x-id"] == "7"
+            assert stream_response.request_method == "GET"
+            assert stream_response.request_url == f"{server_url(httpserver)}/stream"
+            assert b"".join([chunk async for chunk in stream_response.chunks]) == body
+        await backend.aclose()
 
     @pytest.mark.asyncio
-    async def test_open_async_stream_does_not_raise_on_error_status(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/missing", payload={"error": "not found"}, status=404)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            async with backend.open_async_stream("GET", "/missing") as stream_response:
-                assert stream_response.status_code == 404
-                body = b"".join([chunk async for chunk in stream_response.chunks])
-                assert json.loads(body) == {"error": "not found"}
-            await backend.aclose()
+    async def test_open_async_stream_does_not_raise_on_error_status(self, httpserver):
+        httpserver.expect_request("/missing").respond_with_json({"error": "not found"}, status=404)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        async with backend.open_async_stream("GET", "/missing") as stream_response:
+            assert stream_response.status_code == 404
+            body = b"".join([chunk async for chunk in stream_response.chunks])
+            assert json.loads(body) == {"error": "not found"}
+        await backend.aclose()
 
     @pytest.mark.asyncio
-    async def test_stream_error_raises_when_awaited(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/missing", payload={"error": "not found"}, status=404)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            client = api_client.APIClient(config=api_config.BaseConfig(base_url=BASE_URL, http_backend=backend))
+    async def test_stream_error_raises_when_awaited(self, httpserver):
+        httpserver.expect_request("/missing").respond_with_json({"error": "not found"}, status=404)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        client = api_client.APIClient(
+            config=api_config.BaseConfig(base_url=server_url(httpserver), http_backend=backend)
+        )
 
-            @client.get("/missing", streaming_response=True)
-            async def stream_lines(result: typing.AsyncIterator[str]) -> typing.AsyncIterator[str]:
-                return result
+        @client.get("/missing", streaming_response=True)
+        async def stream_lines(result: typing.AsyncIterator[str]) -> typing.AsyncIterator[str]:
+            return result
 
-            with pytest.raises(api_exceptions.HTTPStatusError) as exc_info:
-                await stream_lines()
-            assert exc_info.value.response.status_code == 404
-            assert exc_info.value.response.json() == {"error": "not found"}
-            await client.aclose()
+        with pytest.raises(api_exceptions.HTTPStatusError) as exc_info:
+            await stream_lines()
+        assert exc_info.value.response.status_code == 404
+        assert exc_info.value.response.json() == {"error": "not found"}
+        await client.aclose()
 
     @pytest.mark.asyncio
-    async def test_stream_keeps_line_separator_inside_json_record(self):
+    async def test_stream_keeps_line_separator_inside_json_record(self, httpserver):
         body = '{"text": "before\u2028after"}\n{"text": "next"}\n'.encode()
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/stream", body=body, status=200)
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            client = api_client.APIClient(config=api_config.BaseConfig(base_url=BASE_URL, http_backend=backend))
+        httpserver.expect_request("/stream").respond_with_data(body, status=200)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        client = api_client.APIClient(
+            config=api_config.BaseConfig(base_url=server_url(httpserver), http_backend=backend)
+        )
 
-            @client.get("/stream", streaming_response=True)
-            async def stream_records(result: typing.AsyncIterator[dict]) -> typing.AsyncIterator[dict]:
-                return result
+        @client.get("/stream", streaming_response=True)
+        async def stream_records(result: typing.AsyncIterator[dict]) -> typing.AsyncIterator[dict]:
+            return result
 
-            assert [record async for record in await stream_records()] == [
-                {"text": "before\u2028after"},
-                {"text": "next"},
-            ]
-            await client.aclose()
+        assert [record async for record in await stream_records()] == [
+            {"text": "before\u2028after"},
+            {"text": "next"},
+        ]
+        await client.aclose()
 
     @pytest.mark.asyncio
-    async def test_full_clientele_integration(self):
-        with aioresponses() as m:
-            m.get(f"{BASE_URL}/users/1", payload={"id": 1, "name": "Alice"}, status=200)
+    async def test_full_clientele_integration(self, httpserver):
+        httpserver.expect_request("/users/1").respond_with_json({"id": 1, "name": "Alice"}, status=200)
 
-            backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL)
-            config = api_config.BaseConfig(base_url=BASE_URL, http_backend=backend)
-            client = api_client.APIClient(config=config)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
+        config = api_config.BaseConfig(base_url=server_url(httpserver), http_backend=backend)
+        client = api_client.APIClient(config=config)
 
-            @client.get("/users/{user_id}")
-            async def get_user(result: dict, user_id: int) -> dict:
-                return result
+        @client.get("/users/{user_id}")
+        async def get_user(result: dict, user_id: int) -> dict:
+            return result
 
-            result = await get_user(1)
-            assert result == {"id": 1, "name": "Alice"}
-            await client.aclose()
+        result = await get_user(1)
+        assert result == {"id": 1, "name": "Alice"}
+        await client.aclose()
 
 
 def paced_handler(lines: int, every: float, released: threading.Event | None = None):
@@ -302,7 +301,7 @@ class TestAiohttpStreamingOverSocket:
     async def test_chunks_arrive_as_sent(self, httpserver):
         released = threading.Event()
         httpserver.expect_request("/slow").respond_with_handler(paced_handler(2, 0, released))
-        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=httpserver.url_for("").rstrip("/"))
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver))
         try:
             async with backend.open_async_stream("GET", "/slow") as stream_response:
                 chunks = aiter(stream_response.chunks)
@@ -320,7 +319,7 @@ class TestAiohttpStreamingOverSocket:
     async def test_stream_longer_than_timeout_completes_while_data_flows(self, httpserver):
         """6 lines 0.25 s apart take about 1.5 s, three times the 0.5 s timeout."""
         httpserver.expect_request("/long").respond_with_handler(paced_handler(6, 0.25))
-        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=httpserver.url_for("").rstrip("/"), timeout=0.5)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver), timeout=0.5)
         started = time.monotonic()
         async with backend.open_async_stream("GET", "/long") as stream_response:
             body = b"".join([chunk async for chunk in stream_response.chunks])
@@ -332,7 +331,7 @@ class TestAiohttpStreamingOverSocket:
     async def test_quiet_stream_times_out(self, httpserver):
         released = threading.Event()
         httpserver.expect_request("/quiet").respond_with_handler(paced_handler(2, 0, released))
-        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=httpserver.url_for("").rstrip("/"), timeout=0.5)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver), timeout=0.5)
         try:
             async with backend.open_async_stream("GET", "/quiet") as stream_response:
                 chunks = aiter(stream_response.chunks)
@@ -348,7 +347,7 @@ class TestAiohttpStreamingOverSocket:
         """Only streams switch to a read timeout: a buffered request whose data keeps flowing
         (6 lines 0.25 s apart) still fails once the 0.5 s total timeout passes."""
         httpserver.expect_request("/long").respond_with_handler(paced_handler(6, 0.25))
-        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=httpserver.url_for("").rstrip("/"), timeout=0.5)
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=server_url(httpserver), timeout=0.5)
         with pytest.raises((asyncio.TimeoutError, aiohttp.ServerTimeoutError)):
             await backend.send_async_request("GET", "/long")
         await backend.aclose()
