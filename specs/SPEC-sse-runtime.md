@@ -31,7 +31,7 @@ Non-goals: reconnection, WebSockets, generator support (separate spec), cicerone
 - Python `>=3.11` after this release (3.10 dropped in its own PR). Internal code uses `typing.Generic[T]` and `typing.Self`; PEP 695 syntax waits for a 3.12 floor. Docs and examples show 3.14-style user code.
 - Runtime dependencies unchanged: `httpx2`, `pydantic`, `pydantic-settings`, `stamina`.
 - Backends: httpx2 (default, sync and async), requests (sync), aiohttp (async), niquests (sync and async), `FakeHTTPBackend`.
-- Vendored code: httpx2's SSE decoder (`httpx2/_sse.py`, MIT, derived from httpx-sse) at a pinned upstream commit.
+- Vendored code: httpx2's SSE decoder (`httpx2/_sse.py`, BSD-3-Clause, derived from httpx-sse, MIT) from release 2.18.2.
 - Dev and test: uv, ruff, ty, import-linter, pytest, pytest-httpx2, aioresponses, responses, pytest-httpserver, FastAPI (already a dev dependency).
 
 ## Commands

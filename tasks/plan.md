@@ -62,12 +62,12 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 - [x] Task 7a: Contract changes from the gap review
 
 ### Phase 3: Decoder (PR 3)
-- [ ] Task 8: Vendor httpx2's SSE decoder and port its tests
-- [ ] Task 9: Byte-offset fuzz and httpx2 oracle tests
+- [x] Task 8: Vendor httpx2's SSE decoder and port its tests
+- [x] Task 9: Byte-offset fuzz and httpx2 oracle tests
 
 ### Checkpoint B: Decoder
-- [ ] Decoder suite, fuzz and oracle green
-- [ ] Attribution present in the file header and `LICENSE`
+- [x] Decoder suite, fuzz and oracle green
+- [x] Attribution present in the file header and `LICENSE`
 
 ### Phase 4: SSE API (PR 4)
 - [ ] Task 10: `Stream` / `AsyncStream` returned from line mode
