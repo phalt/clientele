@@ -16,6 +16,7 @@ import pydantic_core
 from clientele.api import config as api_config
 from clientele.api import exceptions as api_exceptions
 from clientele.api import request_context, stream, type_utils
+from clientele.api import websocket as websocket_api
 from clientele.http import backends as http_backends
 from clientele.http import body as http_body
 from clientele.http import httpx_backend, redact
@@ -362,6 +363,76 @@ class APIClient:
             content_type=content_type,
         )
 
+    def websocket(
+        self,
+        path: str,
+        *,
+        subprotocols: typing.Sequence[str] = (),
+        ignore_unknown: bool = False,
+        max_message_size: int | None = 1024 * 1024,
+        ping_interval: float | None = 20.0,
+    ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
+        """
+        Open a WebSocket when the decorated function is called.
+
+        The type of `result` says what is received and what is sent: `AsyncWebSocket[Received, Sent]` for an
+        async function, and `WebSocket[Received, Sent]` for others.
+
+        ```python
+        @client.websocket("/rooms/{room}")
+        async def join_room(result: AsyncWebSocket[Said, Say], room: str) -> AsyncWebSocket[Said, Say]:
+            return result
+
+        async with await join_room("general") as socket:
+            await socket.send(Say(text="hi"))
+            async for message in socket:
+                print(message)
+        ```
+
+        Args:
+            path: URL path (appended to base_url)
+            subprotocols: The subprotocols to offer to the server, with the preferred one first
+            ignore_unknown: Skip the messages that no member of the discriminated union accepts, except
+                those with the tag "error". Other invalid messages still raise.
+            max_message_size: The most bytes in one received message. None means no limit.
+            ping_interval: Send a ping if nothing arrives for this number of seconds while you receive. If
+                nothing arrives in the same time again, the connection is lost. None sends no pings.
+        """
+        if isinstance(subprotocols, str):
+            raise TypeError("subprotocols must be a list of names, not a str.")
+        options = websocket_api.Options(
+            subprotocols=tuple(subprotocols), max_message_size=max_message_size, ping_interval=ping_interval
+        )
+
+        def decorator(func: typing.Any) -> typing.Any:
+            context = request_context.build_websocket_context(path, func, options, ignore_unknown=ignore_unknown)
+
+            if inspect.iscoroutinefunction(func):
+
+                @functools.wraps(func)
+                async def async_wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
+                    prepared = self._prepare_call(context, args, kwargs)
+                    http_backend, websocket_kwargs = self._prepare_websocket(prepared)
+                    result = await websocket_api.open_async_websocket(
+                        http_backend, prepared.url_path, **websocket_kwargs
+                    )
+                    return await self._call_with_async_result(prepared, result)
+
+                setattr(async_wrapper, "__signature__", public_signature(context.signature))
+                return async_wrapper
+
+            @functools.wraps(func)
+            def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
+                prepared = self._prepare_call(context, args, kwargs)
+                http_backend, websocket_kwargs = self._prepare_websocket(prepared)
+                result = websocket_api.open_sync_websocket(http_backend, prepared.url_path, **websocket_kwargs)
+                return self._call_with_result(prepared, result)
+
+            setattr(wrapper, "__signature__", public_signature(context.signature))
+            return wrapper
+
+        return decorator
+
     def _create_decorator(
         self,
         method: str,
@@ -541,13 +612,21 @@ class APIClient:
         prepared = self._prepare_call(context, args, kwargs)
         http_backend, stream_kwargs = self._prepare_stream(prepared)
         result = await stream.open_async_stream(http_backend, context.method, prepared.url_path, **stream_kwargs)
+        return await self._call_with_async_result(prepared, result)
+
+    @staticmethod
+    async def _call_with_async_result(
+        prepared: request_context.PreparedCall,
+        result: stream.AsyncStream[typing.Any] | websocket_api.AsyncWebSocket[typing.Any, typing.Any],
+    ) -> typing.Any:
+        """Call the decorated function with an open stream or WebSocket."""
         prepared.call_arguments["result"] = result
         try:
-            returned = context.func(**prepared.call_arguments)
+            returned = prepared.context.func(**prepared.call_arguments)
             if inspect.isawaitable(returned):
                 returned = await returned
         except BaseException:
-            # The caller never gets the stream, so nobody else can close it.
+            # The caller never gets the result, so nobody else can close it.
             await result.aclose()
             raise
         return returned
@@ -559,13 +638,38 @@ class APIClient:
         prepared = self._prepare_call(context, args, kwargs)
         http_backend, stream_kwargs = self._prepare_stream(prepared)
         result = stream.open_sync_stream(http_backend, context.method, prepared.url_path, **stream_kwargs)
+        return self._call_with_result(prepared, result)
+
+    @staticmethod
+    def _call_with_result(
+        prepared: request_context.PreparedCall,
+        result: stream.Stream[typing.Any] | websocket_api.WebSocket[typing.Any, typing.Any],
+    ) -> typing.Any:
+        """Call the decorated function with an open stream or WebSocket."""
         prepared.call_arguments["result"] = result
         try:
-            return context.func(**prepared.call_arguments)
+            return prepared.context.func(**prepared.call_arguments)
         except BaseException:
-            # The caller never gets the stream, so nobody else can close it.
+            # The caller never gets the result, so nobody else can close it.
             result.close()
             raise
+
+    def _prepare_websocket(
+        self, prepared: request_context.PreparedCall
+    ) -> tuple[http_backends.HTTPBackend, dict[str, typing.Any]]:
+        """The HTTP backend and the arguments to open a WebSocket with."""
+        if self.config.http_backend is None:
+            raise RuntimeError("HTTP backend is not configured.")
+        if self.config.logger is not None:
+            self.config.logger.debug(f"WebSocket Request: {prepared.url_path}")
+        return self.config.http_backend, {
+            "params": prepared.query_params,
+            "headers": _merge_headers(self.config.headers, prepared.headers_override),
+            "options": prepared.context.websocket_options,
+            "codec": prepared.context.websocket_codec,
+            "to_jsonable": self._prepare_data_payload,
+            "logger": self.config.logger,
+        }
 
     def _prepare_stream(
         self, prepared: request_context.PreparedCall
