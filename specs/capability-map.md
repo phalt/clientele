@@ -16,6 +16,6 @@ Specs:
 - [SPEC-sse-runtime.md](SPEC-sse-runtime.md): drafted 20 October 2026
 - `SPEC-cicerone-oas32.md`: not written; lives in phalt/cicerone
 - `SPEC-sse-generator.md`: not written
-- [SPEC-websocket-runtime.md](SPEC-websocket-runtime.md): draft, 26 December 2026
+- [SPEC-websocket-runtime.md](SPEC-websocket-runtime.md): approved 26 December 2026
 
 WebSockets were out of scope for the SSE work. They have their own spec, `websocket-runtime`.

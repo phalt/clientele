@@ -1,5 +1,11 @@
 # Change log
 
+## 4.1.0 UNRELEASED
+
+- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the aiohttp backend. With other backends, the call raises `NotImplementedError`. See [WebSockets](https://docs.clientele.dev/api-websocket/).
+- **Testing:** `FakeHTTPBackend.queue_websocket(path, messages)` queues a WebSocket, and returns what the client sent.
+- **Custom HTTP backends:** the new methods `open_sync_websocket` and `open_async_websocket` are optional.
+
 ## 4.0.0 UNRELEASED
 
 - **Security:** the minimum `httpx2` version is now 2.12.0. Earlier versions have [a known problem](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m): a small compressed response can expand to use a lot of memory.

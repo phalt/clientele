@@ -1,11 +1,12 @@
 # 🚀 Install
 
-Clientele has two installation options:
+Clientele has these installation options:
 
 | Extra | What's included | Use when |
 |---|---|---|
 | `clientele` or `clientele[core]` | `httpx`, `pydantic`, `pydantic-settings`, `stamina` | Writing API clients in your own code |
 | `clientele[cli]` | everything above + `click`, `rich`, `cicerone`, `jinja2`, `ruff`, `pyyaml` | Generating clients from OpenAPI schemas |
+| `clientele[ws]` | core + `wsproto` | Using [WebSockets](api-websocket.md) with the default HTTP backend |
 
 ## Core install (default)
 

@@ -1,6 +1,6 @@
 # Spec: WebSocket runtime (`websocket-runtime`)
 
-Status: draft, 26 December 2026, waiting for Paul's review. Target release: 4.1.0. No code goes to main before 4.0.0 is released.
+Status: approved 26 December 2026, and built the same day. "Amendments" wins over the text before it. Target release: 4.1.0. No code goes to main before 4.0.0 is released.
 
 ## Objective
 
@@ -348,10 +348,28 @@ Proposed. Approval of this spec approves them.
 | Pings | Only while receiving, no background work | A background task (async) and thread (sync) |
 | Invalid message | Raise, socket stays open | Raise and close |
 
-## Not tested yet
+## Open when this was approved
 
 The prototype ran over plain `ws://` on Python 3.12. These need a test in PR 1: TLS, proxies, trio, and the HTTP/1.1 client for `http2=True`. The body of a refused handshake is not available on aiohttp, and aiohttp follows redirects of the handshake whatever `follow_redirects` says; PR 1 must find a way to stop this or document it.
 
 ## Open Questions
 
 - [ ] Reconnection. A WebSocket has no `Last-Event-ID`, so Clientele can't know what was missed or what to send again. Proposal: not in 4.1.0. You call the function again in your own loop. If SSE reconnection gets an API that also fits here, add it later.
+
+## Amendments
+
+Found while building.
+
+| Subject | Rule |
+|---|---|
+| Timeouts | The timeout of the backend limits the handshake and each write. There is still no limit for the wait for a message. |
+| Close without a code | Code 1005 ends the loop, as 1000 and 1001 do. |
+| Server breaks the protocol | `WebSocketClosed` with the code that the client closes with, such as 1002 or 1007. |
+| `send()` after the server closed | `WebSocketClosed` once `receive()` has seen the close. Before that, it can work or raise `WebSocketConnectionError`. |
+| A cancelled `send()` | The message can be on the network in part, so the socket can't send again. |
+| Closing | Waits up to 5 seconds for the server's answer, so that the last messages are not lost. |
+| `data` parameter | `TypeError` at decoration: the request has no body. |
+| `queue_websocket` | An exception in the messages is raised there, as a lost connection. |
+| Redirects on aiohttp | Refused, unless the backend has `follow_redirects`. A trace of the session stops them. |
+| `http2=True` | Works, with a second client that uses HTTP/1.1. |
+| Tested | TLS, a CONNECT proxy, trio, and sending during a receive over TLS from threads. The aiohttp backend has no proxy setting. |

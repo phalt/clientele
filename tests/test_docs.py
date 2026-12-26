@@ -28,7 +28,7 @@ def is_client_call(decorator: ast.expr) -> bool:
     return (
         isinstance(decorator, ast.Call)
         and isinstance(decorator.func, ast.Attribute)
-        and decorator.func.attr in {"get", "post", "put", "patch", "delete", "query", "mutation"}
+        and decorator.func.attr in {"get", "post", "put", "patch", "delete", "query", "mutation", "websocket"}
     )
 
 
@@ -154,3 +154,21 @@ def test_sse_examples():
     assert [chunk.text for chunk in asyncio.run(read_chat())] == ["hi"]
     token, done = names["build_events"](build_id=1)
     assert (token.data.text, done.event) == ("ok", "done")
+
+
+def test_websocket_examples():
+    names: dict[str, typing.Any] = {}
+    exec(example("api-websocket.md", "async def join_room(", "http://localhost:1"), names)
+    fake = testing.configure_client_for_testing(names["client"])
+    record = fake.queue_websocket("/rooms/general", [{"type": "joined", "author": "Ada"}])
+    assert asyncio.run(names["talk"]()) == ["Ada"]
+    assert record.sent == ['{"type":"say","text":"hi"}']
+
+    exec(example("api-websocket.md", "def shout(", "http://localhost:1"), names)
+    fake = testing.configure_client_for_testing(names["client"])
+    record = fake.queue_websocket("/echo", ["HI"])
+    assert names["shout"]("hi") == "HI"
+    assert record.sent == ["HI"]
+
+    exec(example("api-websocket.md", "def test_numbers(", "http://localhost:1"), names)
+    names["test_numbers"]()
