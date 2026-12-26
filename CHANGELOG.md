@@ -49,6 +49,7 @@
 - Fix clients that couldn't be imported because of a discriminator that isn't snake_case, or is a reserved word (e.g. `petType`, `type`).
 - Fix clients that couldn't be imported because of a discriminator that is a plain `string`, or isn't in `required`.
 - Fix clients that couldn't be imported because of an enum in a `response_map`.
+- Fix responses that are a string, a number or a map, which were generated as empty models.
 
 **Requests and responses**
 

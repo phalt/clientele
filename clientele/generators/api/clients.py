@@ -211,7 +211,7 @@ class ClientsGenerator:
                     # This usually means we have an object that isn't
                     # $ref so we need to create the schema class here
                     class_name = utils.class_name_titled(title)
-                    self.schemas_generator.make_schema_class(class_name, schema=content["schema"])
+                    self.schemas_generator.make_schema_class(class_name, schema=content["schema"], inline=True)
                 else:
                     # At this point we're just making things up!
                     # It is likely it isn't an object it is just a simple response.
@@ -221,6 +221,7 @@ class ClientsGenerator:
                     self.schemas_generator.make_schema_class(
                         func_name + status_code + "Response",
                         schema=content["schema"],
+                        inline=True,
                     )
                 if "json" in media_type or status_code not in status_code_map:
                     status_code_map[status_code] = class_name
