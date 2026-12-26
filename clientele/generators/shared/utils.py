@@ -170,6 +170,30 @@ def model_field_name(property_name: str) -> str:
     return name
 
 
+def discriminated_components(members: list[dict]) -> list[str]:
+    """
+    The components in a union that pydantic can select by a discriminator.
+
+    It needs at least two members, and each one must be a model. If not, the list is empty.
+    """
+    refs = {member.get("$ref") for member in members}
+    if None in refs or len(refs) < 2:
+        return []
+    return [schema_ref(member["$ref"]) for member in members]
+
+
+def discriminated_union(union_type: str, members: list[dict], property_name: str) -> str:
+    """
+    Annotate a union with its discriminator.
+
+    Without one that pydantic can use, return the union as it is: pydantic picks the member
+    that fits best.
+    """
+    if not discriminated_components(members):
+        return union_type
+    return f'typing.Annotated[{union_type}, pydantic.Field(discriminator="{model_field_name(property_name)}")]'
+
+
 def _split_upper(s):
     if not s:
         return ""
@@ -225,9 +249,7 @@ def get_type(t):
         # Check for discriminator and wrap with Annotated if present
         if discriminator := t.get("discriminator"):
             if property_name := discriminator.get("propertyName"):
-                result = (
-                    f'typing.Annotated[{result}, pydantic.Field(discriminator="{model_field_name(property_name)}")]'
-                )
+                result = discriminated_union(result, one_of, property_name)
 
         # Apply nullable wrapper if needed
         if t_nullable:
