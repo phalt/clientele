@@ -102,6 +102,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> response.Response:
         session = self.build_async_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         async with session.request(
             method,
             self._full_url(url),
@@ -129,6 +130,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         session = self.build_async_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         async with session.request(
             method,
             self._full_url(url),

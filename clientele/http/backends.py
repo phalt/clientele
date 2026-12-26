@@ -3,6 +3,7 @@ from __future__ import annotations
 import abc
 import codecs
 import dataclasses
+import decimal
 import email.message
 import typing
 
@@ -80,6 +81,24 @@ def _charset(headers: typing.Mapping[str, str]) -> str:
                 return charset
             break
     return "utf-8"
+
+
+def plain_params(params: typing.Any) -> typing.Any:
+    """
+    Convert query values that the HTTP libraries don't agree on to text, so every backend sends the
+    same URL: a bool is `true` or `false`, and a `Decimal` keeps all its digits.
+    """
+
+    def plain(value: typing.Any) -> typing.Any:
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, decimal.Decimal):
+            return str(value)
+        if isinstance(value, (list, tuple)):
+            return [plain(item) for item in value]
+        return value
+
+    return {name: plain(value) for name, value in params.items()} if isinstance(params, dict) else params
 
 
 class HTTPBackend(abc.ABC):

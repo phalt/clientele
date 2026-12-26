@@ -88,6 +88,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> response.Response:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         requests_response = session.request(
             method,
             self._full_url(url),
@@ -113,6 +114,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         requests_response = session.request(
             method,
             self._full_url(url),
