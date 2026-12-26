@@ -1,15 +1,13 @@
 
 # 🏗️ Client creator
 
-Clientele can build a project template for an API Client.
-
-It can also generate functions and models from an OpenAPI schema.
+`clientele start-api` generates an API client from an OpenAPI schema, or an empty project to fill in yourself. It needs the `cli` extra: `uv add "clientele[cli]"`.
 
 The schema must be OpenAPI 3.0 or later. For Swagger 2.0, convert the schema to OpenAPI 3 first, or `start-api` stops with exit code 1.
 
 ## Basic project template
 
-To create a new clientele API client project just use the `start-api` command:
+Without a schema, `start-api` creates an empty project:
 
 ```sh
 uv run clientele start-api -o path/to/my_client
@@ -17,26 +15,24 @@ uv run clientele start-api -o path/to/my_client
 
 ![clientele start-api creating a basic API client project](clientele_start_api_basic.svg)
 
-This will create a new directory with the following file stucture:
+The new directory has these files:
 
 ```sh
 my_client/
-    config.py.  # Client configuration
+    config.py   # Client configuration
     client.py   # API client functions
     schemas.py  # API models
     MANIFEST.md # Information about the project
 ```
 
-The only code within these files will be a simple configuration set up and some basic imports.
+The files have only the configuration and some imports.
 
 ## OpenAPI project template
 
-The `start-api` command can also be used to scaffold an entire API client integration using an OpenAPI schema.
+With a schema, the project also has:
 
-If you provide a schema then the `start-api` command will generate the same project structure and it will also include:
-
-- All available operations in the `operations` of the OpenAPI spec as fully typed, decorated functions.
-- All available models in the `schemas` of the OpenAPI spec as Pyantic models.
+- a typed, decorated function for each operation
+- a Pydantic model for each schema
 
 ```sh
 clientele start-api -u https://raw.githubusercontent.com/phalt/clientele/main/example_openapi_specs/best.json -o my_client/
@@ -56,15 +52,15 @@ clientele start-api -u https://raw.githubusercontent.com/phalt/clientele/main/ex
 
 ### From a file
 
-Alternatively you can provide a local file using the `-f` or `--file` argument.
+Use the `-f` or `--file` argument.
 
 ```sh
 clientele start-api -f path/to/file.json -o my_client/
 ```
 
-### Async.io
+### Async
 
-If you prefer an [asyncio](https://docs.python.org/3/library/asyncio.html) client, just pass `--asyncio` to your command.
+Add `--asyncio` to generate `async def` functions.
 
 ```sh
 clientele start-api -f path/to/file.json -o my_client/ --asyncio

@@ -1,16 +1,12 @@
-# 🧪 Testing
+# Testing
 
-Clientele comes with everything you need for testing api integrations.
+`configure_client_for_testing` replaces the HTTP backend of a client with a fake one. The fake backend returns the responses that you queue and records each request, so your tests need no network.
 
 ## FakeHTTPBackend
 
-The `FakeHTTPBackend` allows you to test your API client without making real HTTP requests.
+### Example
 
-Instead of making real network calls, the fake backend captures all requests and returns configurable responses.
-
-### Basic Example
-
-Assuming you have a pre-written client:
+This test uses a client from your own code:
 
 ```python
 from my_api_client import client, get_user
@@ -19,10 +15,10 @@ from clientele.testing import ResponseFactory, configure_client_for_testing
 
 
 def test_my_api():
-    # Configure a fake backend with default response
+    # Replace the HTTP backend
     fake_backend: FakeHTTPBackend = configure_client_for_testing(client)
 
-    # Configure the HTTP response itself
+    # Queue a response for a path
     fake_backend.queue_response(
         path="/users/1",
         response_obj=ResponseFactory.ok(
@@ -31,7 +27,7 @@ def test_my_api():
     )
 
     # Call your API method
-    user = get_user(user_id=123)
+    user = get_user(user_id=1)
 
     # Verify the response
     assert user.id == 1
@@ -43,9 +39,9 @@ def test_my_api():
     assert "/users/1" in fake_backend.requests[0]["url"]
 ```
 
-### Queuing Different Responses
+### More than one response
 
-You can queue different responses for specific request paths:
+Queue a response for each path. If you queue more than one for a path, they are returned in order:
 
 ```python
 from my_api_client import client, create_user, get_user
@@ -58,29 +54,25 @@ fake_backend: FakeHTTPBackend = configure_client_for_testing(client)
 # Queue responses for a specific path
 fake_backend.queue_response(
     path="/users",
-    response_obj=ResponseFactory.created(
-            data={"id": 10, "name": "Bob"},
-        ),
+    response_obj=ResponseFactory.created(data={"id": 10, "name": "Bob"}),
 )
 fake_backend.queue_response(
     path="/users/10",
-    response_obj=ResponseFactory.ok(
-            data={"id": 10, "name": "Bob"},
-        ),
+    response_obj=ResponseFactory.ok(data={"id": 10, "name": "Bob"}),
 )
 
 # First request gets the /users response
 created = create_user(data={"name": "Bob", "email": "bob@example.com"})
-assert created.id == 11
+assert created.id == 10
 
 # Second request gets the /users/10 response
 fetched = get_user(user_id=10)
 assert fetched.name == "Bob"
 ```
 
-### Error Responses
+### Error responses
 
-You can also simulate error responses:
+Queue an error in the same way. This `get_user` has a model for 404 in its `response_map`:
 
 ```python
 from my_api_client import client, get_user
@@ -93,7 +85,7 @@ fake_backend: FakeHTTPBackend = configure_client_for_testing(client)
 # Queue a 404 error response
 fake_backend.queue_response(
     path="/users/999",
-    reponse_obj=ResponseFactory.not_found(
+    response_obj=ResponseFactory.not_found(
         data={"error": "User not found"},
     ),
 )
@@ -102,7 +94,9 @@ error = get_user(user_id=999)
 assert error.error == "User not found"
 ```
 
-### Streaming Responses
+Without a `response_map`, the call raises `clientele.http.HTTPStatusError`.
+
+### Streaming responses
 
 Use `queue_stream` for functions with `streaming_response=True`. Each chunk is delivered separately, so a test can control where the body is split:
 
@@ -156,7 +150,7 @@ Each event is a dict with `event`, `data`, `id` and `retry`, a `ServerSentEvent`
 
 ## ResponseFactory
 
-Use `clientele.testing.ResponseFactory` to build common HTTP Responses quickly:
+`ResponseFactory` makes the common responses:
 
 ```python
 from clientele.testing import ResponseFactory
@@ -167,10 +161,10 @@ backend.queue_response("/users/99", ResponseFactory.not_found())
 
 ## NetworkErrorFactory
 
-Use `clientele.testing.NetworkErrorFactory` to build common Network errors quickly:
+`NetworkErrorFactory` makes network errors. The call raises the error that you queue:
 
 ```python
-
 from clientele.testing import NetworkErrorFactory
+
 backend.queue_error("/users", NetworkErrorFactory.timeout())
 ```
