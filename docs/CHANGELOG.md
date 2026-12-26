@@ -33,6 +33,7 @@
 - Fix clients that couldn't be imported because of quotes or backslashes in enum values, property names and paths.
 - Fix clients that couldn't be imported because of quotes or backslashes in descriptions.
 - Fix integer enums, which were generated as strings.
+- Fix enums that allow `null`, which had a member with the text `None`.
 
 **Requests and responses**
 

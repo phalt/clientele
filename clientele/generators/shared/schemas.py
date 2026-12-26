@@ -176,6 +176,8 @@ class SchemasGenerator:
         return "".join(lines)
 
     def _write_enum_class(self, class_name: str, values: list) -> None:
+        # null can't be a member. A property that allows it is `Optional` instead.
+        values = [value for value in values if value is not None]
         base = "enum.Enum"
         for value_class in (str, int):
             if all(type(value) is value_class for value in values):
