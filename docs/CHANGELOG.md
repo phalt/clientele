@@ -37,6 +37,7 @@
 - GraphQL functions accept positional arguments.
 - GraphQL functions accept `headers=`, as other functions do.
 - GraphQL variables can be, or contain, models, dates and UUIDs.
+- `response_map` accepts a union of models.
 
 ## 3.0.0
 

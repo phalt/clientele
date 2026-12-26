@@ -49,7 +49,8 @@ class RequestContext(pydantic.BaseModel):
     func: typing.Callable[..., typing.Any]
     signature: inspect.Signature
     type_hints: dict[str, typing.Any]
-    response_map: typing.Mapping[int, type[typing.Any] | None] | None = None
+    # Values are checked by _validate_response_map. They can be a union, which isn't a `type`.
+    response_map: typing.Mapping[int, typing.Any] | None = None
     response_parser: (
         typing.Callable[[http_response.Response], typing.Any] | typing.Callable[[str], typing.Any] | None
     ) = None
@@ -199,8 +200,28 @@ def build_request_context(
     )
 
 
+def _union_members(annotation: typing.Any) -> list[typing.Any]:
+    """The members of a union, with or without `Annotated[..., Field(discriminator=...)]`, or an empty list."""
+    if typing.get_origin(annotation) is typing.Annotated:
+        annotation = typing.get_args(annotation)[0]
+    if typing.get_origin(annotation) in (typing.Union, types.UnionType):
+        return list(typing.get_args(annotation))
+    return []
+
+
+def _is_response_model(annotation: typing.Any) -> bool:
+    """True for a Pydantic model, a TypedDict, a list of models, or a union of these."""
+    if members := _union_members(annotation):
+        return all(_is_response_model(member) for member in members)
+    return (
+        type_utils.is_pydantic_model(annotation)
+        or type_utils.is_typeddict(annotation)
+        or type_utils.is_list_of_pydantic_model(annotation)
+    )
+
+
 def _validate_response_map(
-    response_map: typing.Mapping[int, type[typing.Any] | None],
+    response_map: typing.Mapping[int, typing.Any],
     func: typing.Callable[..., typing.Any],
     type_hints: dict[str, typing.Any],
 ) -> None:
@@ -218,11 +239,7 @@ def _validate_response_map(
     for status_code, model_class in response_map.items():
         if model_class is None:
             continue
-        if not (
-            type_utils.is_pydantic_model(model_class)
-            or type_utils.is_typeddict(model_class)
-            or type_utils.is_list_of_pydantic_model(model_class)
-        ):
+        if not _is_response_model(model_class):
             raise ValueError(
                 f"response_map value for status code {status_code} must be a Pydantic BaseModel subclass or TypedDict"
             )
@@ -242,8 +259,10 @@ def _validate_response_map(
                     f"Please add 'None' to the 'result' parameter type of '{func_name}'."
                 )
             continue
-        if model_class not in result_types:
-            missing_model = model_class.__name__
+        # `(A | B) | C` is the same type as `A | B | C`, so look for a union's members too
+        members = _union_members(model_class)
+        if model_class not in result_types and not (members and all(m in result_types for m in members)):
+            missing_model = getattr(model_class, "__name__", str(model_class))
             func_name = getattr(func, "__name__", "<function>")
             raise ValueError(
                 f"Response model '{missing_model}' for status code {status_code} "
