@@ -22,7 +22,7 @@ Goals:
 1. One backend stream contract that carries status, headers and raw bytes, implemented by all five backends.
 2. A WHATWG-conformant SSE decoder in core, shared by every backend and by `FakeHTTPBackend`.
 3. Typed SSE through the existing verb decorators: discriminated unions, sentinels, a closeable stream object, sync and async.
-4. Line mode keeps its public behaviour, apart from the breaking changes listed under Delivery.
+4. Line mode keeps its public behaviour, apart from the breaking changes listed under Delivery and the validation of unions (amendment 9).
 
 Non-goals: reconnection, WebSockets, generator support (separate spec), cicerone changes (separate spec).
 
@@ -104,14 +104,16 @@ class AsyncStreamResponse:
 class HTTPBackend(abc.ABC):
     @abc.abstractmethod
     def open_sync_stream(
-        self, method: str, url: str, **kwargs: typing.Any
+        self, method: str, url: str, *, read_timeout: float | None | Unset = UNSET, **kwargs: typing.Any
     ) -> AbstractContextManager[StreamResponse]: ...
 
     @abc.abstractmethod
     def open_async_stream(
-        self, method: str, url: str, **kwargs: typing.Any
+        self, method: str, url: str, *, read_timeout: float | None | Unset = UNSET, **kwargs: typing.Any
     ) -> AbstractAsyncContextManager[AsyncStreamResponse]: ...
 ```
+
+`headers` is stored as `Headers`, a read-only mapping that ignores case on lookup, whatever mapping the backend passes. `read_timeout` limits the wait for the response headers and for each read: `UNSET` means the backend's own timeout, and `None` means no limit.
 
 | Backend | Sync chunks | Async chunks |
 |---|---|---|
@@ -143,7 +145,7 @@ class SSE:
     sentinel: str | None = None                  # compared to raw data before validation; ends iteration
     ignore_unknown: bool = False                 # skip only union_tag_invalid failures
     max_event_size: int | None = 1024 * 1024     # bytes; EventTooLarge when exceeded
-    read_timeout: float | None | Unset = UNSET   # UNSET inherits BaseConfig.timeout; None disables
+    read_timeout: float | None | Unset = UNSET   # UNSET means the backend's own timeout; None disables
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,7 +266,10 @@ APIException                     # clientele/http/response.py (unchanged)
 └── StreamError                  # new base, clientele/api/exceptions.py
     ├── UnexpectedContentType    # call time: SSE mode got a non text/event-stream response
     ├── StreamValidationError    # mid-stream: .event: ServerSentEvent, __cause__ = ValidationError
-    └── EventTooLarge            # an event exceeded SSE.max_event_size
+    ├── EventTooLarge            # an event exceeded SSE.max_event_size
+    ├── StreamIncomplete         # the body ended before the sentinel that SSE(sentinel=...) sets
+    └── StreamConnectionError    # the connection failed while reading, in both modes; __cause__ = the library's error
+        └── StreamTimeout        # nothing arrived within the read timeout
 ```
 
 `APIException` needs a buffered `Response`, so one is built from the stream's status and headers: the first 4 KiB of body for `UnexpectedContentType`, empty for mid-stream errors.
@@ -338,7 +343,7 @@ def test_build_events_stops_on_done() -> None:
 - Ask first:
   - Changing `BaseConfig` defaults, including the 5 s timeout.
   - Any change to non-stream request paths.
-  - Diverging from the vendored decoder's behaviour, other than bug fixes reported upstream.
+  - Diverging from the vendored decoder's behaviour, other than bug fixes reported upstream and the rules in amendment 1.
 - Never:
   - Import `httpx2.websockets` or `wsproto` from core (import-linter treats `httpx2` as one node and would not catch it).
   - Retry a stream from inside iteration.
@@ -401,7 +406,7 @@ Settled 20 October 2026.
 | `ServerSentEvent` | Clientele's own type |
 | Sentinel | Plain `str` |
 | `ignore_unknown` | Skips `union_tag_invalid` only, default off |
-| Mid-stream errors | `StreamValidationError` carrying the raw event, then close |
+| Mid-stream errors | `StreamValidationError` carrying the raw event, then close; connection failures per amendment 3 |
 | Content type | Checked at call time, no opt-out |
 | Timeouts | 5 s default kept; `BaseConfig(timeout=...)` globally, `SSE(read_timeout=...)` per endpoint; aiohttp streams use `sock_read` |
 | Line mode | Core splitter, blank lines still dropped |
@@ -412,11 +417,38 @@ Settled 20 October 2026.
 | Cicerone | Separate spec, no compat shim |
 | WebSockets | Not built; escape hatch documented |
 
+## Amendments
+
+From the [gap review](https://claude.ai/artifact/LTkabNS3g7QpXcSGEyY6jd) of 26 December 2026. Where these differ from the text above, these win. Paul delegated the choices in 1, 2, 3 and 9 to Claude; they can change until 4.0.0 is released. Tasks are in [tasks/todo.md](../tasks/todo.md).
+
+| # | Rule | Task |
+|---|---|---|
+| 1 | The decoder follows the WHATWG standard where httpx2 does not. It dispatches only if a `data` field was seen (an empty `data:` counts), takes ASCII digits only for `retry`, strips one leading BOM, and ends a line on a lone CR at once and then ignores a following LF. It always decodes UTF-8, keeps `last_event_id` up to date for blocks that do not dispatch, and reports whether the body ended inside an event. The oracle test lists each body where the two differ, with both results. | 8, 9 |
+| 2 | If `SSE(sentinel=...)` is set and the body ends without it, raise `StreamIncomplete`. Without a sentinel, end normally. | 12 |
+| 3 | A connection failure while reading raises `StreamConnectionError`, or its subclass `StreamTimeout`, with the original error as `__cause__`. This is true for line mode and every backend. | 10 |
+| 4 | SSE mode sends `Accept: text/event-stream` and `Cache-Control: no-store`. The user can override both; header names are compared without case. Document `application/json, text/event-stream` for MCP servers. | 11 |
+| 5 | `StreamResponse.headers` ignores case on every backend. | 7a, done |
+| 6 | `ignore_unknown` skips only when the tag error is at the top level of the item, and never when the event name or the payload tag is `error`. It raises `TypeError` at decoration time if the item type is not a discriminated union. | 12 |
+| 7 | `open_*_stream` takes `read_timeout`. `UNSET` means the backend's own timeout, not `BaseConfig.timeout`. | 7a, done |
+| 8 | Reads of a body for an error (`UnexpectedContentType`, 4xx, 5xx) are limited in size and time, and raise the intended error with what arrived. A 204 gives an empty stream. | 11 |
+| 9 | Line mode validates union item types with a `TypeAdapter`, so `Iterator[A \| B]` yields models, not dicts (a breaking change). A line that matches no member raises `pydantic.ValidationError`, as a single model does. `Annotated` and type aliases are unwrapped first. `dict`, `str`, `TypedDict` and single models do not change. | 10 |
+| 9 | SSE mode validates every item type that the table above does not list as JSON, and rejects a union that mixes `SSEEvent` with other types at decoration time. Document that FastAPI sends a yielded `str` with JSON quotes, and that payload models do not see the event name. | 12, 17 |
+| 10 | The base fields of `SSEEvent` have types that let the examples above pass mypy and ty. | 12, 14 |
+| 11 | `memoize` raises `TypeError` for a streamed function. | 10 |
+| 12 | The function body must return `result`. Task 10 decides whether to enforce this. | 10 |
+| 13 | `aclose()` works from another task, and the reader then stops. Define iteration after `close()`, and what a leaked `AsyncStream` can do. | 10 |
+| 14 | A 3xx response raises in both stream modes. | 10 |
+| 15 | `ResponseFactory.sse` returns a list of chunks. Consider `queue_sse`, which also sets the content type. | 15 |
+| 16 | The examples run as written on Python 3.12 and later. The 3.11 form, `typing_extensions.TypeAliasType`, has its own test. | 12 |
+| 17 | `EventTooLarge` names the setting. SSE mode considers `Accept-Encoding: identity`. The response status of a stream is logged. | 11 |
+
+Endpoints that answer the same request with JSON or SSE, as MCP servers may, are not supported yet.
+
 ## Open Questions
 
 - [x] SSE `read_timeout` default: inherit the 5 s config timeout, overridable via `BaseConfig(timeout=...)` and `SSE(read_timeout=...)` (decided 20 October 2026).
 - [x] mypy plugin: it only strips the injected `result` / `response` parameters, so `Stream[T]` return types should need tests, not plugin code (Task 14).
-- [ ] Per-request read timeout on every backend: httpx2 `Timeout`, requests/niquests `(connect, read)` tuple, aiohttp `ClientTimeout(sock_read=...)`. Confirm each can be set per stream.
+- [x] Per-request read timeout on every backend: each one can set it per stream, through `read_timeout` (amendment 7).
 - [x] U+2028 split: reproduced on httpx2 2.13.1 and fixed by the core splitter. Still to do: report it upstream.
 - [x] Chunk semantics: `iter_any()` (aiohttp) yields data as it arrives. `iter_content(chunk_size=None)` does not, so requests uses `read1()` and niquests `chunk_size=-1`. urllib3-future still delays small compressed chunks.
 - [ ] Demand: check Clientele's issue tracker for SSE or WebSocket requests to shape docs examples.

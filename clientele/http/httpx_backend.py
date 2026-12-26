@@ -152,10 +152,14 @@ class HttpxHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         """Open a synchronous streaming request with httpx2.Client.stream()."""
         client = self.build_client()
+        if read_timeout is not backends.UNSET:
+            kwargs["timeout"] = _with_read_timeout(client.timeout, read_timeout)
         url = self._adapt_request(url, kwargs)
         with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.StreamResponse(
@@ -171,10 +175,14 @@ class HttpxHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         """Open an asynchronous streaming request with httpx2.AsyncClient.stream()."""
         client = self.build_async_client()
+        if read_timeout is not backends.UNSET:
+            kwargs["timeout"] = _with_read_timeout(client.timeout, read_timeout)
         url = self._adapt_request(url, kwargs)
         async with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.AsyncStreamResponse(
@@ -184,3 +192,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
                 request_url=str(httpx_response.request.url),
                 chunks=httpx_response.aiter_bytes(),
             )
+
+
+def _with_read_timeout(timeout: httpx2.Timeout, read_timeout: float | None) -> httpx2.Timeout:
+    return httpx2.Timeout(connect=timeout.connect, read=read_timeout, write=timeout.write, pool=timeout.pool)

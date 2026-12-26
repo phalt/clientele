@@ -7,7 +7,7 @@ license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "httpx2>=2.2.0",
+    "httpx2>=2.12.0",
     "pydantic>=2.12.5",
     "pydantic-settings>=2.12.0",
     "stamina>=25.2.0",

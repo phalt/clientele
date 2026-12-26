@@ -64,6 +64,8 @@ class HTTPBackend(abc.ABC):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | Unset = UNSET,
         **kwargs: typing.Any,
     ) -> typing.ContextManager[StreamResponse]:
         """Send a streaming request; yield its status, headers and raw byte chunks"""
@@ -73,6 +75,8 @@ class HTTPBackend(abc.ABC):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | Unset = UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncContextManager[AsyncStreamResponse]:
         """Async version of open_sync_stream"""
@@ -329,6 +333,10 @@ Both backends support sync and async. Prefer `niquests` if your project already 
 To implement your own backend, subclass `clientele.http.backends.HTTPBackend` and implement all abstract methods. Backends that only support one mode (sync or async) should raise `NotImplementedError` in the unsupported methods — see `RequestsHTTPBackend` (sync-only) and `AiohttpHTTPBackend` (async-only) in the source for reference implementations.
 
 The streaming methods return a context manager that sends the request on entry and yields a `StreamResponse` (or `AsyncStreamResponse`) with the status, headers and the body as raw byte chunks, read as they arrive. Do not raise on 4xx or 5xx statuses or split the body into lines: clientele raises `HTTPStatusError` and splits lines itself. Close the response on exit, even if the body was not fully read.
+
+`read_timeout` is the number of seconds to wait for the response headers and for each read of the body. `None` means no limit, so the call can then wait forever for the headers. If the caller does not set it, its value is `backends.UNSET`: use your backend's own timeout.
+
+You can give `StreamResponse` any mapping of headers. It stores them so that lookup ignores case: `stream.headers["content-type"]` finds `Content-Type`.
 
 ### Default Behavior
 
