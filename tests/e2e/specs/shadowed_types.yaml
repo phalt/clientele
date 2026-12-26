@@ -7,6 +7,7 @@ paths:
       parameters:
         - {name: uuid, in: query, schema: {type: string, format: uuid}}
         - {name: datetime, in: query, required: true, schema: {type: string, format: date-time}}
+        - {name: amount, in: query, required: true, schema: {type: number, format: decimal}}
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Event"}}}}
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Event"}}}}
