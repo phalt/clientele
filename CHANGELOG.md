@@ -41,6 +41,7 @@
 - Fix clients that couldn't be imported because of a property named after a module or type that the class uses, e.g. `uuid`.
 - Fix clients that couldn't be used because of a query parameter with the format `decimal`.
 - Fix query parameters that replaced each other, e.g. `created` and `created<`, or a path and a query parameter with one name. The second is now `created_2`.
+- Fix parameters named like one of clientele's own arguments, e.g. `result`, `data` or `query`. They now end with an underscore.
 
 **Requests and responses**
 

@@ -41,8 +41,8 @@ def test_generated_client_matches_its_document(spec, tmp_path):
 
 
 def test_async_client_matches_its_document(tmp_path):
-    package = harness.generate_client(REPO_ROOT / "server_examples/fastapi/openapi.json", tmp_path, "--asyncio")
-    document = Document.load(REPO_ROOT / "server_examples/fastapi/openapi.json")
+    package = harness.generate_client(REPO_ROOT / "tests/e2e/specs/parameter_names.yaml", tmp_path, "--asyncio")
+    document = Document.load(REPO_ROOT / "tests/e2e/specs/parameter_names.yaml")
 
     with harness.ContractServer(document) as server, harness.import_client(package) as module:
         module.client.configure(config=type(module.client.config)(base_url=server.url))

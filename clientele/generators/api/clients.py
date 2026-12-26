@@ -22,6 +22,11 @@ METHOD_TEMPLATE_MAP = {
     "patch": "api_post_method.jinja2",
 }
 
+# Arguments that the runtime gives a meaning to. A parameter with one of these names gets another
+# name in Python. Path parameters are read before `query` and `data`, so they can use both.
+RESERVED_QUERY_ARGUMENTS = frozenset({"result", "response", "data", "query", "self"})
+RESERVED_PATH_ARGUMENTS = frozenset({"result", "response", "self"})
+
 # A `2XX` response in a response_map with other responses is written out as these codes
 SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
 
@@ -96,7 +101,9 @@ class ClientsGenerator:
         console.log(f"Generated {self.results['patch']} PATCH methods...")
         console.log(f"Generated {self.results['delete']} DELETE methods...")
 
-    def generate_parameters(self, parameters: list[dict], additional_parameters: list[dict]) -> ParametersResponse:
+    def generate_parameters(
+        self, parameters: list[dict], additional_parameters: list[dict], has_body: bool = False
+    ) -> ParametersResponse:
         param_keys = set()
         seen: set[tuple[str, typing.Optional[str]]] = set()
         query_args = {}
@@ -118,6 +125,9 @@ class ClientsGenerator:
             seen.add((original_name, in_))
             clean_key = utils.snake_case_prop(original_name)
             if in_ in ("query", "path"):
+                reserved = RESERVED_QUERY_ARGUMENTS if in_ == "query" else RESERVED_PATH_ARGUMENTS
+                if clean_key in reserved or (has_body and clean_key == "data"):
+                    clean_key = f"{clean_key}_"
                 # Different API names can give the same Python name, e.g. "created" and "created<"
                 clean_key = utils.unique_name(clean_key, param_keys)
                 param_keys.add(clean_key)
@@ -347,6 +357,7 @@ class ClientsGenerator:
         function_arguments = self.generate_parameters(
             parameters=operation.get("parameters", []),
             additional_parameters=additional_parameters,
+            has_body=method in ["post", "put", "patch"] and bool(operation.get("requestBody")),
         )
         # Replace path parameters in URL with sanitized names but DON'T add query args
         # In the clientele api, query args are passed as function parameters, not in the URL
