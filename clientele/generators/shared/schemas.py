@@ -11,6 +11,11 @@ from clientele.generators.shared import utils
 console = rich_console.Console()
 
 
+def _json_type(schema: dict) -> str:
+    """The type of a value inside a JSON body, where a decimal must be a number."""
+    return utils.get_type(schema).replace("decimal.Decimal", "DecimalNumber")
+
+
 def build_union_type_string(
     schema_options: list[typing.Dict[str, typing.Any]],
     discriminator: typing.Optional[str] = None,
@@ -35,7 +40,7 @@ def build_union_type_string(
             union_types.append(ref_name)
         else:
             # Inline schema - convert to type and remove forward ref quotes
-            type_str = utils.get_type(schema_option)
+            type_str = _json_type(schema_option)
             type_str = utils.remove_forward_ref_quotes(type_str)
             union_types.append(type_str)
 
@@ -71,9 +76,9 @@ def value_type(schema: dict) -> typing.Optional[str]:
         # As the body of a response. The runtime reads that as text.
         return "str"
     if "$ref" in schema or "const" in schema or schema.get("type") in SCALAR_TYPES:
-        return utils.remove_forward_ref_quotes(utils.get_type(schema))
+        return utils.remove_forward_ref_quotes(_json_type(schema))
     if values := schema.get("additionalProperties"):
-        item_type = utils.get_type(values) if isinstance(values, dict) else "typing.Any"
+        item_type = _json_type(values) if isinstance(values, dict) else "typing.Any"
         return f"dict[str, {utils.remove_forward_ref_quotes(item_type)}]"
     return "typing.Any" if "type" not in schema else None
 
@@ -307,7 +312,7 @@ class SchemasGenerator:
 
     def generate_class_properties(self, properties: dict, required: typing.Optional[list] = None) -> str:
         names = self._field_names(properties)
-        types = {arg: utils.get_type(arg_details) for arg, arg_details in properties.items()}
+        types = {arg: _json_type(arg_details) for arg, arg_details in properties.items()}
         # Names the class body needs to keep their meaning, e.g. `uuid` in `uuid: uuid.UUID | None = None`.
         # A field with a default is a class attribute, so it would hide the module of the same name.
         type_names = {"pydantic", "typing"}
@@ -427,7 +432,7 @@ class SchemasGenerator:
             # when it appears in response_map: dict[int, type[Any]].  A RootModel
             # subclass is a proper class and satisfies that constraint.
             items_schema = schema.get("items") or {}
-            item_type = utils.get_type(items_schema) if items_schema else "typing.Any"
+            item_type = _json_type(items_schema) if items_schema else "typing.Any"
             item_type = utils.remove_forward_ref_quotes(item_type)
             template = self.writer.templates.get_template("schema_root_model.jinja2")
             content = template.render(class_name=schema_key, inner_type=item_type)

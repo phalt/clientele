@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info: {title: Decimals are numbers in JSON, version: "1"}
+paths:
+  /prices:
+    post:
+      operationId: post_prices
+      parameters: [{name: minimum, in: query, schema: {type: number, format: decimal}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Prices"}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Prices"}}}}}
+components:
+  schemas:
+    Amount: {type: number, format: decimal}
+    Prices:
+      type: object
+      required: [price]
+      properties:
+        price: {type: number, format: decimal}
+        amount: {$ref: "#/components/schemas/Amount"}
+        discount: {type: number, format: decimal, nullable: true}
+        history: {type: array, items: {type: number, format: decimal}}
+        by_country: {type: object, additionalProperties: {type: number, format: decimal}}
+        either: {oneOf: [{type: number, format: decimal}, {type: boolean}]}

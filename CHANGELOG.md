@@ -55,6 +55,7 @@
 - Fix `requestBody` references being ignored.
 - Fix shared responses and request bodies that refer to another one.
 - Send form, file and raw request bodies as the document says, not as JSON. A `format: binary` property is now `bytes`, and a body that is neither JSON nor a form (e.g. `image/png`) is `str | bytes`.
+- Send a `type: number, format: decimal` property as a JSON number, not as a string. Its type is now `clientele.schemas.DecimalNumber`: a `decimal.Decimal` that is a number in JSON. JSON numbers are sent with the precision of a `float`.
 
 **Requests and responses**
 

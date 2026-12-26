@@ -31,7 +31,7 @@ def default_env_prefix(output_dir: str) -> str:
 
 # Names that generated modules already use. A component, or an operation, with one of
 # these names would replace the import or the client that the rest of the module needs.
-RESERVED_CLASS_NAMES = frozenset([*keyword.kwlist, "ListResponse"])
+RESERVED_CLASS_NAMES = frozenset([*keyword.kwlist, "DecimalNumber", "ListResponse"])
 RESERVED_FUNCTION_NAMES = frozenset(
     [*keyword.kwlist, "client", "clientele_api", "datetime", "decimal", "schemas", "typing", "uuid"]
 )

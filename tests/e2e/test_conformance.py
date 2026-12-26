@@ -3,12 +3,8 @@ Every documented operation, called through a generated client against a real HTT
 
 Each document in `specs/` covers one way that a generated client can differ from its document. The
 example and real-world documents check that nothing else does.
-
-`KNOWN_GAPS` lists the operations that clientele doesn't support yet. The test also fails when a gap
-is closed, so the list can't go out of date.
 """
 
-import collections
 import pathlib
 import sys
 
@@ -40,14 +36,6 @@ SPECS = sorted(
     if path.stat().st_size and path.name not in SKIPPED
 )
 
-DECIMAL_AS_TEXT = '"1.5"'
-
-# For each document: how many operations have each problem
-KNOWN_GAPS: dict[str, dict[str, int]] = {
-    # `type: number, format: decimal` is a Decimal, which pydantic writes to JSON as a string
-    "example_openapi_specs/best.json": {DECIMAL_AS_TEXT: 4},
-}
-
 
 def _name(path: pathlib.Path) -> str:
     return path.relative_to(REPO_ROOT).as_posix()
@@ -60,14 +48,7 @@ def test_generated_client_matches_its_document(spec, tmp_path):
 
     with harness.ContractServer(document) as server, harness.import_client(package) as module:
         module.client.configure(config=type(module.client.config)(base_url=server.url))
-        problems = harness.check_client(module, server)
-
-    gaps = KNOWN_GAPS.get(_name(spec), {})
-    found = collections.Counter(
-        next((gap for gap in gaps if gap in problem), f"{operation}: {problem}")
-        for operation, problem in problems.items()
-    )
-    assert found == gaps
+        assert harness.check_client(module, server) == {}
 
 
 def test_async_client_matches_its_document(tmp_path):
