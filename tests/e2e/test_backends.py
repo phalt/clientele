@@ -6,6 +6,7 @@ Each test runs against a real HTTP server, for each backend in each mode (sync o
 
 import asyncio
 import datetime
+import enum
 import json
 import typing
 import uuid
@@ -27,6 +28,10 @@ BACKENDS = {
     "niquests-async": niquests_backend.NiquestsHTTPBackend,
 }
 NOON = datetime.datetime(2026, 1, 2, 12, tzinfo=datetime.timezone.utc)
+
+
+class Colour(str, enum.Enum):
+    RED = "bright-red"
 
 
 class Event(pydantic.BaseModel):
@@ -87,6 +92,8 @@ def harness(request, httpserver) -> Harness:
     ("value", "expected"),
     [
         ([1, 2], "q=1&q=2"),
+        (Colour.RED, "q=bright-red"),
+        ([Colour.RED], "q=bright-red"),
         (NOON, "q=2026-01-02T12:00:00Z"),
         (uuid.UUID(int=1), "q=00000000-0000-0000-0000-000000000001"),
         ("a b&c", "q=a b&c"),
