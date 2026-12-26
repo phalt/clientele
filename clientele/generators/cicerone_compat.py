@@ -77,6 +77,10 @@ def normalize_openapi_31_schema(schema_dict: dict) -> dict:
     if "properties" in normalized and isinstance(normalized["properties"], dict):
         normalized["properties"] = {k: normalize_openapi_31_schema(v) for k, v in normalized["properties"].items()}
 
+    if normalized.get("type") == "string" and "contentMediaType" in normalized and "contentEncoding" not in normalized:
+        # How OpenAPI 3.1 describes a file
+        normalized["format"] = "binary"
+
     if "items" in normalized:
         normalized["items"] = normalize_openapi_31_schema(normalized["items"])
 

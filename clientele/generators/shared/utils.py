@@ -82,6 +82,7 @@ STRING_FORMAT_TYPES = {
     "date": "datetime.date",
     "time": "datetime.time",
     "duration": "datetime.timedelta",
+    "binary": "bytes",
 }
 
 

@@ -14,6 +14,7 @@ import dataclasses
 import http.server
 import importlib
 import inspect
+import io
 import json
 import os
 import pathlib
@@ -26,11 +27,13 @@ import typing
 from urllib import parse
 
 import pydantic
+from werkzeug import formparser
 
 from clientele.cache.decorator import _extract_request_context
 from tests.e2e.openapi import Document, Operation
 
 RESERVED_ARGUMENTS = {"result", "response", "data"}
+FORMS = ("application/x-www-form-urlencoded", "multipart/form-data")
 
 
 def run(command: list[str], cwd: pathlib.Path, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -231,16 +234,53 @@ def _build_arguments(
         query[api_name] = _wire_text(value)
 
     body = None
-    schema = document.json_schema(operation.definition.get("requestBody", {}))
-    if schema is not None and operation.method in ("post", "put", "patch"):
+    documented = document.request_body(operation)
+    if documented is not None and operation.method in ("post", "put", "patch"):
         if "data" not in hints:
             raise _Mismatch("the request body has no `data` argument")
+        media_type, schema = documented
         body = document.sample(schema, optional=optional)
+        if not _is_json(media_type) and media_type not in FORMS:
+            # The caller encodes any other content
+            body = "text"
         arguments["data"] = convert("data", body)
-    elif "data" in hints and hints["data"] is not type(None):
-        # Form and binary bodies are sent as JSON today; only the call itself is checked
-        raise _Mismatch("the request body isn't JSON")
     return arguments, query, body
+
+
+def _is_json(media_type: str) -> bool:
+    return "json" in media_type or "*" in media_type
+
+
+def _form_text(value: typing.Any) -> list[str]:
+    """How a sampled property must look in a form: a list is repeated, and an object is JSON."""
+    if isinstance(value, list):
+        return [text for item in value for text in _form_text(item)]
+    return [value if isinstance(value, str) else json.dumps(value)]
+
+
+def _check_body(request: Request, media_type: str, expected: typing.Any) -> None:
+    sent_type = {name.lower(): value for name, value in request.headers.items()}.get("content-type", "")
+    sent: typing.Any
+    if _is_json(media_type):
+        media_type, sent = "application/json", json.loads(request.body or b"null")
+    elif media_type in FORMS:
+        environ = {
+            "CONTENT_TYPE": sent_type,
+            "CONTENT_LENGTH": str(len(request.body)),
+            "wsgi.input": io.BytesIO(request.body),
+        }
+        _, form, files = formparser.parse_form_data(environ)
+        sent = {**form.to_dict(flat=False), **{name: [f.read().decode() for f in fs] for name, fs in files.lists()}}
+        expected = {name: text for name, value in expected.items() if value is not None and (text := _form_text(value))}
+        # An empty form has no parts, so it has no boundary to check
+        if not expected and not request.body:
+            return
+    else:
+        sent = request.body.decode()
+    if not sent_type.startswith(media_type):
+        raise _Mismatch(f"the content type was {sent_type}, not {media_type}")
+    if not _contains(sent, expected):
+        raise _Mismatch(f"the body was {json.dumps(sent)}, not {json.dumps(expected)}")
 
 
 def _check_call(
@@ -260,8 +300,10 @@ def _check_call(
         raise _Mismatch(f"the request went to {request.method} {request.path}")
     if request.query != query:
         raise _Mismatch(f"the query was {request.query}, not {query}")
-    if body is not None and not _contains(json.loads(request.body or b"null"), body):
-        raise _Mismatch(f"the body was {request.body.decode()}, not {json.dumps(body)}")
+    if body is not None:
+        documented = server.document.request_body(operation)
+        assert documented is not None
+        _check_body(request, documented[0], body)
 
     _, expected, has_body = server.success_body(operation)
     if has_body and _dump(result) != expected:

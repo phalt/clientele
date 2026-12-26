@@ -200,6 +200,7 @@ def put_image(result: dict, data: bytes) -> dict:
 - In a `multipart/form-data` body, `bytes` are sent as a file that has the name of its field.
 - Any other content type takes `str` or `bytes`, and sends it as it is.
 - The whole body is held in memory.
+- Clients generated from an OpenAPI document set `content_type` when an operation doesn't accept JSON.
 
 ## Inspect HTTP responses
 

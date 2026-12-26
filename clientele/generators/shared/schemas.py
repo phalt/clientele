@@ -67,6 +67,9 @@ def value_type(schema: dict) -> typing.Optional[str]:
     """
     if schema.get("enum") or any(schema.get(keyword) for keyword in ("allOf", "oneOf", "anyOf", "properties")):
         return None
+    if schema.get("format") == "binary":
+        # As the body of a response. The runtime reads that as text.
+        return "str"
     if "$ref" in schema or "const" in schema or schema.get("type") in SCALAR_TYPES:
         return utils.remove_forward_ref_quotes(utils.get_type(schema))
     if values := schema.get("additionalProperties"):

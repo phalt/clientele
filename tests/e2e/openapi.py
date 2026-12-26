@@ -92,6 +92,12 @@ class Document:
                 return media["schema"]
         return None
 
+    def request_body(self, operation: Operation) -> tuple[str, dict[str, typing.Any]] | None:
+        """The media type and schema of the body to send: JSON if the operation accepts it, or else the first one."""
+        content = self.resolve(operation.definition.get("requestBody", {})).get("content", {})
+        media_type = next((m for m in content if "json" in m or "*" in m), next(iter(content), None))
+        return None if media_type is None else (media_type, content[media_type].get("schema", {}))
+
     def success_response(self, operation: Operation) -> tuple[int, dict[str, typing.Any]] | None:
         """The status and definition of the lowest 2xx response, if the operation documents one."""
         responses = {str(code): response for code, response in operation.definition.get("responses", {}).items()}
