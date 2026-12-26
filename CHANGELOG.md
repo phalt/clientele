@@ -15,6 +15,7 @@
 **Security**
 
 - Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`. If you generated a client from a document that you do not trust, check its `schemas.py`, `client.py` and `config.py`.
+- **Behaviour change:** a path parameter of `.` or `..` raises a `ValueError`. HTTP libraries remove these from a URL, so an ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
 
 **Caching**
 

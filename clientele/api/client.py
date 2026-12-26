@@ -830,4 +830,10 @@ class APIClient:
                 value = "true" if value else "false"
             return parse.quote(str(value), safe="")
 
-        return _PATH_PARAM_PATTERN.sub(replacer, path_template)
+        path = _PATH_PARAM_PATTERN.sub(replacer, path_template)
+        # Escaping doesn't change `.` and `..`, and HTTP libraries and servers remove them from a path: an id
+        # of `..` in `/users/{id}/keys` would call `/keys`. The values have no slash left, so segments match.
+        for template, segment in zip(path_template.split("/"), path.split("/")):
+            if segment != template and segment.partition("?")[0] in (".", ".."):
+                raise ValueError(f"A path parameter can't make the path segment '{segment}' in '{path_template}'")
+        return path
