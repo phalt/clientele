@@ -135,7 +135,7 @@ Cache keys are automatically generated from:
 2. **Function** - The module and name of the decorated function, because two functions can call one path and return different types
 3. **Headers** - A digest of the client's and the request's headers, if there are any, so users with different credentials never share a response
 4. **Base URL and path template** - The API endpoint
-5. **Function parameters** - Sorted alphabetically for consistency
+5. **Function parameters** - Sorted alphabetically for consistency. `%`, `:` and `=` in text are escaped (`%25`, `%3A` and `%3D`)
 
 Example cache keys:
 

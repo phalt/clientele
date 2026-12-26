@@ -20,6 +20,7 @@
 - **Behaviour change:** the `niquests` and `aiohttp` backends use a CA bundle path in `verify`. They ignored it, and trusted the default certificates.
 - A header of one request replaces the header of the client with the same name in any case. With the default backend, `headers={"authorization": ...}` was sent next to the `Authorization` of the client.
 - `@cache.memoize` no longer returns the response of one user to another when the credentials are in the HTTP backend, e.g. the `headers`, `auth` or `cookies` in the `client_options` of `HttpxHTTPBackend`.
+- `@cache.memoize` no longer uses one cache entry for two different calls when a text argument has `:` or `=` in it, or is `null`, or when a function has a parameter of its own called `headers`. Entries in a persistent cache with `:`, `=` or `%` in a text argument are not used after the upgrade.
 
 **Caching**
 
