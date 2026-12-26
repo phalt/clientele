@@ -1,0 +1,17 @@
+openapi: 3.0.3
+info: {title: Shared definitions that refer to another one, version: "1"}
+paths:
+  /users:
+    post:
+      operationId: create_user
+      requestBody: {$ref: "#/components/requestBodies/NewUser"}
+      responses: {"200": {$ref: "#/components/responses/NewUser"}}
+components:
+  requestBodies:
+    NewUser: {$ref: "#/components/requestBodies/User"}
+    User: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}
+  responses:
+    NewUser: {$ref: "#/components/responses/User"}
+    User: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}
+  schemas:
+    User: {type: object, required: [name], properties: {name: {type: string}}}
