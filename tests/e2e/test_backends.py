@@ -17,7 +17,7 @@ import pydantic
 import pytest
 from werkzeug import Request, Response
 
-from clientele import api
+from clientele import api, http
 from clientele.http import aiohttp_backend, httpx_backend, niquests_backend, requests_backend
 
 BACKENDS = {
@@ -160,6 +160,13 @@ def test_text_responses(harness, charset):
 def test_text_that_looks_like_json_is_still_text(harness):
     harness.server.expect_request("/text").respond_with_data("123", content_type="text/plain")
     assert harness.request("GET", "/text") == "123"
+
+
+def test_error_responses_say_what_failed(harness):
+    harness.server.expect_request("/missing").respond_with_json({"detail": "no"}, status=404)
+    with pytest.raises(http.HTTPStatusError, match=r"HTTP 404 \(GET http://.*/missing\)") as caught:
+        harness.request("GET", "/missing", response_map=None)
+    assert caught.value.response.json() == {"detail": "no"}
 
 
 def test_streamed_lines(harness):
