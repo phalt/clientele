@@ -299,6 +299,30 @@ class TestFakeHTTPBackendStreams:
             async with backend.open_async_stream("GET", "/events") as stream_response:
                 assert b"".join([chunk async for chunk in stream_response.chunks]) == b"x\n"
 
+    def test_queue_response_fallback_streams_a_text_only_response(self):
+        backend = fake_backend.FakeHTTPBackend()
+        backend.queue_response("/events", Response(status_code=200, headers={}, content=b"", text="a\nb\n"))
+        with pytest.warns(DeprecationWarning, match="queue_stream"):
+            with backend.open_sync_stream("GET", "/events") as stream_response:
+                assert b"".join(stream_response.chunks) == b"a\nb\n"
+
+    @pytest.mark.asyncio
+    async def test_queued_error_is_raised_when_a_stream_opens(self):
+        backend = fake_backend.FakeHTTPBackend()
+        error = ConnectionError("refused")
+        backend.queue_stream("/events", ["a\n"])
+        backend.queue_error("/events", error)
+        backend.queue_error("/events", error)
+        with pytest.raises(ConnectionError):
+            with backend.open_sync_stream("GET", "/events"):
+                pass
+        with pytest.raises(ConnectionError):
+            async with backend.open_async_stream("GET", "/events"):
+                pass
+        assert [request["error"] for request in backend.requests] == [error, error]
+        with backend.open_sync_stream("GET", "/events") as stream_response:
+            assert list(stream_response.chunks) == [b"a\n"]
+
     def test_queue_stream_takes_priority_over_queued_response(self):
         backend = fake_backend.FakeHTTPBackend()
         backend.queue_response("/events", ResponseFactory.ok(data="from response\n"))

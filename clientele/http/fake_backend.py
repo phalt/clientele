@@ -329,7 +329,7 @@ class FakeHTTPBackend(backends.HTTPBackend):
         if queued_response is not None:
             _warn_queue_response_stream()
             return _QueuedStream(
-                chunks=(queued_response.content,),
+                chunks=(queued_response.content or queued_response.text.encode("utf-8"),),
                 status_code=queued_response.status_code,
                 headers=dict(queued_response.headers),
             )
@@ -337,7 +337,13 @@ class FakeHTTPBackend(backends.HTTPBackend):
         return _QueuedStream(chunks=(), status_code=200, headers={})
 
     def _record_stream_request(self, method: str, url: str, kwargs: dict[str, typing.Any]) -> _QueuedStream:
-        self.requests.append({"method": method, "url": url, "kwargs": kwargs, "streaming": True})
+        request_details: dict[str, typing.Any] = {"method": method, "url": url, "kwargs": kwargs, "streaming": True}
+        self.requests.append(request_details)
+        # Errors take priority, as they do for requests that don't stream.
+        error = self._get_next_error(url)
+        if error is not None:
+            request_details["error"] = error
+            raise error
         return self._get_next_stream(url)
 
     @contextlib.contextmanager

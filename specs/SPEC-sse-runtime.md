@@ -1,6 +1,6 @@
 # Spec: SSE runtime (`sse-runtime`)
 
-Status: approved 20 October 2026. Target release: 2.4.0. Plan: [tasks/plan.md](../tasks/plan.md).
+Status: approved 20 October 2026. Target release: 4.0.0 (planned as 2.4.0, but 3.0.0 was released first and removing backend methods is a breaking change). Plan: [tasks/plan.md](../tasks/plan.md).
 
 See [capability-map.md](capability-map.md) for the related `cicerone-oas32` and `sse-generator` modules.
 
@@ -116,8 +116,8 @@ class HTTPBackend(abc.ABC):
 | Backend | Sync chunks | Async chunks |
 |---|---|---|
 | httpx2 | `client.stream(...)` + `iter_bytes()` | `client.stream(...)` + `aiter_bytes()` |
-| requests | `stream=True` + `iter_content(chunk_size=None)` | Not supported (sync only today) |
-| niquests | `stream=True` + `iter_content(chunk_size=None)` | Async equivalent |
+| requests | `stream=True` + urllib3 `read1()` (`iter_content(chunk_size=None)` below urllib3 2.3) | Not supported (sync only today) |
+| niquests | `stream=True` + `iter_content(chunk_size=-1)` | Async equivalent |
 | aiohttp | Not supported (async only today) | `resp.content.iter_any()` |
 | Fake | Chunks from `queue_stream` | Same |
 
@@ -358,7 +358,7 @@ Out of scope for this spec: reconnection and `Last-Event-ID` resend, `response_m
 
 ## Delivery
 
-Five PRs, released together as 2.4.0.
+Five PRs, released together as 4.0.0.
 
 | PR | Contents | Depends on |
 |---|---|---|
@@ -375,7 +375,7 @@ Docs:
 - `api-testing.md`: `queue_stream` and `ResponseFactory.sse`.
 - `api-exceptions.md`: the `StreamError` tree.
 
-Breaking changes for the 2.4.0 CHANGELOG:
+Breaking changes for the 4.0.0 CHANGELOG:
 
 - Custom backends: `handle_sync_stream` / `handle_async_stream` replaced by abstract `open_sync_stream` / `open_async_stream`.
 - Sync line streams send the request at call time, so `HTTPStatusError` moves to the call.
@@ -390,13 +390,13 @@ Settled 20 October 2026.
 | Decision | Choice |
 |---|---|
 | Where SSE parsing lives | Core (Option A); httpx2 `client.sse` used only as a test oracle |
-| 2.4.0 release | Held; one breaking change to the backend interface, not two |
+| 4.0.0 release (was 2.4.0) | Held; one breaking change to the backend interface, not two |
 | Old stream methods | Removed; new methods abstract |
 | Status errors | Call time for every stream mode |
 | Entry point | `streaming_response: bool \| SSE` |
 | Return type | Always `Stream[T]` / `AsyncStream[T]` |
 | Parser source | Vendored from httpx2 with attribution |
-| Python 3.10 | Dropped in 2.4.0, own PR |
+| Python 3.10 | Dropped in 4.0.0, own PR |
 | Item types | Four rules; envelope validation only via `SSEEvent` subclasses |
 | `ServerSentEvent` | Clientele's own type |
 | Sentinel | Plain `str` |
@@ -417,7 +417,7 @@ Settled 20 October 2026.
 - [x] SSE `read_timeout` default: inherit the 5 s config timeout, overridable via `BaseConfig(timeout=...)` and `SSE(read_timeout=...)` (decided 20 October 2026).
 - [x] mypy plugin: it only strips the injected `result` / `response` parameters, so `Stream[T]` return types should need tests, not plugin code (Task 14).
 - [ ] Per-request read timeout on every backend: httpx2 `Timeout`, requests/niquests `(connect, read)` tuple, aiohttp `ClientTimeout(sock_read=...)`. Confirm each can be set per stream.
-- [ ] U+2028 split: write the failing test first in PR 1; report upstream to httpx2 if it reproduces.
-- [ ] Chunk semantics: confirm `iter_content(chunk_size=None)` (requests, niquests) and `iter_any()` (aiohttp) yield data as it arrives.
+- [x] U+2028 split: reproduced on httpx2 2.13.1 and fixed by the core splitter. Still to do: report it upstream.
+- [x] Chunk semantics: `iter_any()` (aiohttp) yields data as it arrives. `iter_content(chunk_size=None)` does not, so requests uses `read1()` and niquests `chunk_size=-1`. urllib3-future still delays small compressed chunks.
 - [ ] Demand: check Clientele's issue tracker for SSE or WebSocket requests to shape docs examples.
-- [ ] Deprecation noise: check whether the test suite runs with warnings as errors before deprecating the `queue_response` stream fallback.
+- [x] Deprecation noise: the test suite does not run with warnings as errors.

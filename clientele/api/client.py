@@ -514,12 +514,17 @@ class APIClient:
         # Inject the generator as 'result' and call the user's function
         prepared.call_arguments["result"] = stream_generator
 
-        # The user's function should just return the result
-        result = prepared.context.func(**prepared.call_arguments)
+        try:
+            # The user's function should just return the result
+            result = prepared.context.func(**prepared.call_arguments)
 
-        # The user function should return the generator (or yield from it)
-        if inspect.isawaitable(result):
-            result = await result
+            # The user function should return the generator (or yield from it)
+            if inspect.isawaitable(result):
+                result = await result
+        except BaseException:
+            # The caller never gets the stream, so nobody else can close it.
+            await lines.aclose()
+            raise
 
         return result
 
@@ -575,10 +580,13 @@ class APIClient:
         # Inject the generator as 'result' and call the user's function
         prepared.call_arguments["result"] = stream_generator
 
-        # The user's function should just return the result
-        result = prepared.context.func(**prepared.call_arguments)
-
-        return result
+        try:
+            # The user's function should just return the result
+            return prepared.context.func(**prepared.call_arguments)
+        except BaseException:
+            # The caller never gets the stream, so nobody else can close it.
+            lines.close()
+            raise
 
     def _prepare_body(
         self, call_arguments: dict[str, typing.Any], data_param: inspect.Parameter | None, data_annotation: typing.Any

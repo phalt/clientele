@@ -76,6 +76,23 @@ async for token in await stream_tokens():
     print(token.text, token.id)  # Validated Pydantic model
 ```
 
+## Errors and timeouts
+
+The request is sent when you call the function, before you read the first item. A 4xx or 5xx response raises `clientele.http.HTTPStatusError` from the call, and so does a failure to connect, as an exception from the HTTP library:
+
+```python
+from clientele import http
+
+try:
+    events = await stream_events(n=4)
+except http.HTTPStatusError as e:
+    print(e.response.status_code, e.response.text)
+```
+
+If the connection fails later, the loop raises the HTTP library's exception.
+
+`BaseConfig(timeout=...)` (5 seconds by default) limits the wait for each read, not the length of the whole stream. Set a higher value if the server can be quiet for longer than that.
+
 ## Support methods
 
 Clientele streams support:

@@ -139,7 +139,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Delete `handle_sync_stream` / `handle_async_stream` from the ABC and every backend, remove the transitional default, and mark `open_sync_stream` / `open_async_stream` abstract. Backends that only support one mode raise `NotImplementedError` from the other, as they do today.
 
-**Status:** Done. Also corrected the unreleased 2.4.0 CHANGELOG entry and the `HTTPBackend` interface in `docs/api-http-backends.md`, which described the removed methods; the full docs pass is still Task 17.
+**Status:** Done. Also corrected the unreleased 4.0.0 CHANGELOG entry and the `HTTPBackend` interface in `docs/api-http-backends.md`, which described the removed methods; the full docs pass is still Task 17.
 
 **Acceptance criteria:**
 - [x] `grep -rn "handle_sync_stream\|handle_async_stream" clientele` returns nothing
@@ -160,7 +160,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 ## Checkpoint A: Contract
 - [x] Full suite, ruff, ty and import-linter green on every supported Python. Correction (21 October 2026): CI on 78bba42 ran 3.14 in every job, because uv followed `.python-version`; CI now sets `UV_PYTHON` for 3.11 to 3.13. 3.10 is not fixed (dropped in Task 7) and has the same 2 pre-existing failures as `main`.
-- [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (httpx2, requests and niquests sync; httpx2, niquests and aiohttp async; first item while the server holds the rest; on `main` requests waited 5 s). Exception: requests with urllib3-future (installed by niquests) holds back small gzip/deflate chunks; documented, with `Accept-Encoding: identity` as the workaround.
+- [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (httpx2, requests and niquests sync; httpx2, niquests and aiohttp async; first item while the server holds the rest; on `main` requests waited 5 s). Exception: niquests, and requests with urllib3-future (installed by niquests), hold back small gzip/deflate chunks; documented, with `Accept-Encoding: identity` as the workaround.
 - [ ] Human review before PR 1 merges
 
 ---
@@ -411,9 +411,9 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Estimated scope:** S
 
-## Task 17: Docs and 2.4.0 CHANGELOG
+## Task 17: Docs and 4.0.0 CHANGELOG
 
-**Description:** Rewrite `docs/api-stream.md` (replace the SSE recipe with `SSE()`, both annotation styles, timeouts). Update `docs/api-http-backends.md` (new contract, custom-backend migration guide, WebSocket escape hatch), `docs/api-testing.md` (`queue_stream`, `ResponseFactory.sse`) and `docs/api-exceptions.md` (`StreamError` tree). Add the 2.4.0 CHANGELOG entry listing every breaking change.
+**Description:** Rewrite `docs/api-stream.md` (replace the SSE recipe with `SSE()`, both annotation styles, timeouts). Update `docs/api-http-backends.md` (new contract, custom-backend migration guide, WebSocket escape hatch), `docs/api-testing.md` (`queue_stream`, `ResponseFactory.sse`) and `docs/api-exceptions.md` (`StreamError` tree). Add the 4.0.0 CHANGELOG entry listing every breaking change.
 
 **Acceptance criteria:**
 - [ ] Every code sample in the changed docs runs (or is covered by a test)
@@ -438,4 +438,4 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 ## Checkpoint D: Complete
 - [ ] Every spec success criterion met
 - [ ] `pip install clientele` installs the same packages as 2.3.1
-- [ ] Ready to release 2.4.0
+- [ ] Ready to release 4.0.0

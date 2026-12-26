@@ -102,6 +102,17 @@ error = get_user(user_id=999)
 assert error.error == "User not found"
 ```
 
+### Streaming Responses
+
+Use `queue_stream` for functions with `streaming_response=True`. Each chunk is delivered separately, so a test can control where the body is split:
+
+```python
+fake_backend.queue_stream("/events", ['{"id": 1}\n{"i', 'd": 2}\n'])
+fake_backend.queue_stream("/events", ["Try later"], status_code=503)
+```
+
+`queue_error` also works for streams: the error is raised when the function is called.
+
 ## ResponseFactory
 
 Use `clientele.testing.ResponseFactory` to build common HTTP Responses quickly:

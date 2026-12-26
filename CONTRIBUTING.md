@@ -78,6 +78,12 @@ To make sure you have things set up correctly, please run the tests:
 make test
 ```
 
+The dev dependencies include niquests, which replaces `urllib3` with `urllib3-future`. To test the requests backend with the real `urllib3`, as CI also does:
+
+```sh
+make test-requests-urllib3
+```
+
 You can also test clientele against all schemas from the APIs-guru/openapi-directory repository (4000+ schemas):
 
 ```sh

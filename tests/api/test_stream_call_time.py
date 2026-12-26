@@ -301,3 +301,34 @@ class TestAsyncStreamCallTime:
 
         with pytest.raises(httpx2.ConnectError):
             await stream_lines()
+
+
+class TestClosedWithoutReading:
+    """The exception or the stream is still referenced here, so garbage collection can't be what closes the response."""
+
+    def test_sync_response_is_closed_if_the_function_raises(self):
+        body = ClosingSyncStream([b"a\n"])
+        client = make_client(Recorder(stream=body))
+
+        @client.get("/events", streaming_response=True)
+        def stream_lines(result: Iterator[str]) -> Iterator[str]:
+            raise ValueError
+
+        with pytest.raises(ValueError) as exc_info:
+            stream_lines()
+        assert exc_info.value.__traceback__ is not None
+        assert body.closed is True
+
+    @pytest.mark.asyncio
+    async def test_async_response_is_closed_if_the_function_raises(self):
+        body = ClosingAsyncStream([b"a\n"])
+        client = make_client(Recorder(stream=body))
+
+        @client.get("/events", streaming_response=True)
+        async def stream_lines(result: AsyncIterator[str]) -> AsyncIterator[str]:
+            raise ValueError
+
+        with pytest.raises(ValueError) as exc_info:
+            await stream_lines()
+        assert exc_info.value.__traceback__ is not None
+        assert body.closed is True

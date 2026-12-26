@@ -11,21 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
+        # 3.15 waits for uv.lock to have 3.15 wheels for pydantic-core and the other compiled packages.
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        include:
-          - python-version: "3.10"
-            uv-python: "3.10"
-          - python-version: "3.11"
-            uv-python: "3.11"
-          - python-version: "3.12"
-            uv-python: "3.12"
-          - python-version: "3.13"
-            uv-python: "3.13"
-          - python-version: "3.14"
-            uv-python: "3.14"
     # Without UV_PYTHON, uv uses .python-version (3.14) instead of the matrix interpreter.
     env:
-      UV_PYTHON: ${{ matrix.uv-python }}
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       #----------------------------------------------
       #       check-out repo and set-up python
@@ -76,6 +66,10 @@ jobs:
       - name: Test with pytest
         run: |
           uv run pytest -vv --cov=clientele --cov-branch --cov-report=term-missing --cov-report=xml --cov-config=pyproject.toml
+      - name: Test the requests backend with the real urllib3
+        # niquests, in the dev dependencies, replaces urllib3 with urllib3-future
+        run: |
+          make test-requests-urllib3
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5
         if: matrix.python-version == '3.12'

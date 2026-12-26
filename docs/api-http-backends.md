@@ -316,6 +316,10 @@ async def get_user_async(result: dict, user_id: int) -> dict:
 | `follow_redirects` | `bool` | `False` | Whether to follow HTTP redirects |
 | `verify` | `bool \| str` | `True` | SSL verification. `False` to disable, or path to CA bundle |
 
+#### Limitations
+
+- **Compressed streams can arrive late** — small gzip- or deflate-compressed stream chunks are held back until more data arrives. If the server compresses streams, send `headers={"Accept-Encoding": "identity"}` with the request, or set it in `BaseConfig(headers=...)`
+
 #### When to use niquests vs httpx
 
 Both backends support sync and async. Prefer `niquests` if your project already uses it or if you need `requests`-compatible behaviour. Prefer `HttpxHTTPBackend` (the default) for HTTP/2 with `http2=True` or if you are already in an httpx-based stack.

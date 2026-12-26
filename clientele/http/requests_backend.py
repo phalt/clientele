@@ -159,7 +159,7 @@ def _iter_available(requests_response: requests_lib.Response) -> typing.Generato
     lack read1 and fall back to iter_content, which is incremental only for chunked
     responses.
     """
-    raw = requests_response.raw
+    raw: typing.Any = requests_response.raw
     read1 = getattr(raw, "read1", None)
     if read1 is None:
         yield from requests_response.iter_content(chunk_size=None)
@@ -175,6 +175,10 @@ def _iter_available(requests_response: requests_lib.Response) -> typing.Generato
         # returns early for an unbounded read; a size makes it wait for that many bytes.
         while chunk := read1(decode_content=True):
             yield chunk
+        # urllib3 only checks Content-Length for sized reads, so without this a dropped
+        # connection would look like the end of the body.
+        if remaining := getattr(raw, "length_remaining", None):
+            raise requests_exceptions.ChunkedEncodingError(urllib3_exceptions.IncompleteRead(raw.tell(), remaining))
     except urllib3_exceptions.ProtocolError as exc:
         raise requests_exceptions.ChunkedEncodingError(exc) from exc
     except urllib3_exceptions.DecodeError as exc:

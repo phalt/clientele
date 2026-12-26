@@ -255,6 +255,23 @@ class TestRequestsHTTPBackend:
             released.set()
             backend.close()
 
+    def test_open_sync_stream_raises_if_the_body_is_shorter_than_declared(self, httpserver):
+        import requests
+        import werkzeug
+
+        truncated = werkzeug.Response(b"a\nb\n")
+        truncated.automatically_set_content_length = False
+        truncated.headers["Content-Length"] = "1000"
+        httpserver.expect_request("/stream").respond_with_response(truncated)
+        backend = requests_backend.RequestsHTTPBackend(base_url=httpserver.url_for("").rstrip("/"))
+        received = []
+        with pytest.raises(requests.exceptions.ChunkedEncodingError):
+            with backend.open_sync_stream("GET", "/stream") as stream_response:
+                for chunk in stream_response.chunks:
+                    received.append(chunk)
+        assert b"".join(received) == b"a\nb\n"
+        backend.close()
+
     def test_open_sync_stream_without_read1_falls_back_to_iter_content(self, httpserver, monkeypatch):
         """urllib3 releases before 2.3 have no HTTPResponse.read1."""
         import urllib3.response

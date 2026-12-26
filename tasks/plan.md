@@ -6,12 +6,12 @@ Spec: [specs/SPEC-sse-runtime.md](../specs/SPEC-sse-runtime.md) (approved 20 Oct
 
 ## Overview
 
-Replace the line-based backend stream interface with a byte-chunk contract that carries status and headers, move line splitting and SSE decoding into Clientele core, and expose typed SSE through `streaming_response=SSE(...)` returning `Stream[T]` / `AsyncStream[T]`. Everything ships as 2.4.0 across five PRs. No new runtime dependency.
+Replace the line-based backend stream interface with a byte-chunk contract that carries status and headers, move line splitting and SSE decoding into Clientele core, and expose typed SSE through `streaming_response=SSE(...)` returning `Stream[T]` / `AsyncStream[T]`. Everything ships as 4.0.0 across five PRs. No new runtime dependency.
 
 ## Architecture Decisions
 
 - **Parser in core, vendored from httpx2.** Works on all five backends and the fake; httpx2's `client.sse` becomes a test oracle only.
-- **Transitional shim, then hard break.** Task 2 adds `open_*_stream` with a default implementation that adapts the legacy `handle_*_stream`, so every task leaves the suite green. Task 6 deletes the shim and makes the new methods abstract. Users only ever see the final shape, because nothing ships until 2.4.0.
+- **Transitional shim, then hard break.** Task 2 adds `open_*_stream` with a default implementation that adapts the legacy `handle_*_stream`, so every task leaves the suite green. Task 6 deletes the shim and makes the new methods abstract. Users only ever see the final shape, because nothing ships until 4.0.0.
 - **Status and content-type checks move to `clientele.api`.** Backends just report status, headers and chunks.
 - **Read timeout plumbing is per request.** `BaseConfig.timeout` (5 s) stays the default; `SSE(read_timeout=...)` overrides per endpoint. Each backend maps it to its own read-timeout knob, and aiohttp streams switch from `ClientTimeout(total=...)` to `sock_read`.
 - **`Stream[T]` subclasses `Iterator[T]`.** `type_utils` learns to treat `Stream` / `AsyncStream` annotations as streaming types; existing `Iterator[T]` annotations keep working.
@@ -54,7 +54,7 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 
 ### Checkpoint A: Contract
 - [x] Full suite, ruff, ty and import-linter green on every supported Python (CI on 78bba42 actually ran 3.14 in every job; corrected in [todo.md](todo.md))
-- [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (except compressed streams on requests with urllib3-future; see [todo.md](todo.md))
+- [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (except compressed streams on niquests, and on requests with urllib3-future; see [todo.md](todo.md))
 - [ ] Human review before PR 1 merges
 
 ### Phase 2: Python floor (PR 2, parallel with Phase 1)
@@ -83,12 +83,12 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 ### Phase 5: Helpers and docs (PR 5)
 - [ ] Task 15: `ResponseFactory.sse`
 - [ ] Task 16: FastAPI `EventSourceResponse` round trip and incremental delivery test
-- [ ] Task 17: Docs and 2.4.0 CHANGELOG
+- [ ] Task 17: Docs and 4.0.0 CHANGELOG
 
 ### Checkpoint D: Complete
 - [ ] Every spec success criterion met
 - [ ] `pip install clientele` installs the same packages as 2.3.1
-- [ ] Ready to release 2.4.0
+- [ ] Ready to release 4.0.0
 
 ## Parallelisation
 

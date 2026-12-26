@@ -44,6 +44,10 @@ clean:  ## Clear any cache files and test files
 test:  ## Run tests
 	uv run pytest -vvv -x --cov=clientele --cov-report=term-missing --cov-report=html --cov-config=pyproject.toml
 
+test-requests-urllib3:  ## Run the requests backend tests with the real urllib3, not niquests' replacement
+	uv run --isolated --no-project --with-editable . --with requests --with responses --with pytest --with pytest-asyncio --with pytest-httpserver --with pytest-httpx2 \
+		pytest tests/http/backends/test_requests_backend.py
+
 shell:  ## Run an ipython shell
 	uv run ipython
 
