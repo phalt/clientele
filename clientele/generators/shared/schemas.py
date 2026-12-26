@@ -383,14 +383,7 @@ class SchemasGenerator:
                 if input_class is not None and class_name != input_class:
                     continue
 
-                properties = self.generate_class_properties(
-                    properties=input_schema["schema"].get("properties", {}),
-                    required=input_schema["schema"].get("required", None),
-                )
-                template = self.writer.templates.get_template("schema_class.jinja2")
-                out_content = template.render(class_name=class_name, properties=properties, base=self.model_base)
-                self.writer.write_to_schemas(out_content, output_dir=self.output_dir)
-                self.schemas[class_name] = properties
+                self.make_schema_class(class_name, schema=input_schema["schema"], inline=True)
 
     def _create_union_type_alias(
         self,
@@ -408,7 +401,7 @@ class SchemasGenerator:
         """
         Write the definition of a schema: a model, an enum, a list model or a type alias.
 
-        `inline` marks the body of a response rather than a component.
+        `inline` marks the body of a request or response rather than a component.
         """
         schema_key = utils.class_name_titled(schema_key)
 
