@@ -5,6 +5,7 @@ Each document in `specs/` covers one way that a generated client can differ from
 """
 
 import pathlib
+import sys
 
 import pytest
 
@@ -45,3 +46,14 @@ def test_async_client_matches_its_document(tmp_path):
     with harness.ContractServer(document) as server, harness.import_client(package) as module:
         module.client.configure(config=type(module.client.config)(base_url=server.url))
         assert harness.check_client(module, server) == {}
+
+
+@pytest.mark.parametrize("output", ["pkg", "pkg/", "nested/pkg", "nested/pkg/", "./pkg", "./pkg/"])
+def test_client_can_be_imported_from_every_output_path(output, tmp_path):
+    spec = REPO_ROOT / "server_examples/fastapi/openapi.json"
+    completed = harness.run_cli("start-api", "-f", str(spec), "-o", output, cwd=tmp_path)
+    assert completed.returncode == 0, completed.stderr
+
+    module = ".".join(part for part in output.split("/") if part not in ("", "."))
+    imported = harness.run([sys.executable, "-c", f"import {module}.client"], cwd=tmp_path)
+    assert imported.returncode == 0, imported.stderr

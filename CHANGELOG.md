@@ -20,6 +20,10 @@
 - `@cache.memoize` works above `@retries.retry`.
 - `@cache.memoize` accepts lists and dicts of dates, and models that contain them.
 
+**Generated clients**
+
+- Fix clients that couldn't be imported because of an output path without a trailing slash (`a/b`), or with `./` or `-` in it.
+
 **Requests and responses**
 
 - `client.request()` and `client.arequest()` serialise query values as decorated functions do.
