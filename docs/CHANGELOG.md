@@ -1,6 +1,6 @@
 # Change log
 
-## 4.0.0 UNRELEASED
+## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
 
