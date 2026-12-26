@@ -180,12 +180,12 @@ def build_request_context(
     | typing.Callable[[str], typing.Any]
     | typing.Callable[[stream.ServerSentEvent], typing.Any]
     | None = None,
-    streaming: bool | stream.SSE = False,
+    streaming: bool | stream.Lines | stream.SSE = False,
     content_type: str | None = None,
 ) -> RequestContext:
-    if not isinstance(streaming, (bool, stream.SSE)):
-        raise TypeError(f"streaming_response must be True, False or SSE(...), not {streaming!r}.")
-    sse = streaming if isinstance(streaming, stream.SSE) else None
+    if not isinstance(streaming, (bool, stream.Lines, stream.SSE)):
+        raise TypeError(f"streaming_response must be True, False, Lines(...) or SSE(...), not {streaming!r}.")
+    mode = stream.Lines() if isinstance(streaming, bool) else streaming
     streaming = bool(streaming)
 
     signature = inspect.signature(func)
@@ -217,7 +217,7 @@ def build_request_context(
     stream_parser = None
     if streaming:
         item_type = type_utils.get_streaming_inner_type(type_hints["result"])
-        stream_parser = stream.parser_factory(item_type, response_parser, sse)
+        stream_parser = stream.parser_factory(item_type, response_parser, mode)
 
     return RequestContext(
         method=method,
@@ -229,7 +229,7 @@ def build_request_context(
         response_parser=response_parser,
         streaming=streaming,
         stream_parser=stream_parser,
-        sse=sse,
+        sse=mode if isinstance(mode, stream.SSE) else None,
         content_type=content_type,
         query_alias_map=_extract_query_alias_map(type_hints),
     )

@@ -6,7 +6,14 @@
 - **Testing:** `FakeHTTPBackend.queue_websocket(path, messages)` queues a WebSocket, and returns what the client sent.
 - **Custom HTTP backends:** the new methods `open_sync_websocket` and `open_async_websocket` are optional.
 
-## 4.0.0 UNRELEASED
+## 4.0.0
+
+**Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
+
+1. Run `clientele start-api` again with `--regen`. The command is in the `MANIFEST.md` of the client.
+2. Check `config.py` yourself. `--regen` never overwrites it. `base_url` must be only a URL in quotes.
+
+This is a major release: entries marked **Breaking** or **Behaviour change** need attention when upgrading.
 
 - **Security:** the minimum `httpx2` version is now 2.12.0. Earlier versions have [a known problem](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m): a small compressed response can expand to use a lot of memory.
 - **Breaking:** Python 3.10 is no longer supported. Clientele needs Python 3.11 or later.
@@ -14,6 +21,7 @@
 - **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
 - **Breaking, streaming:** if the connection fails while a stream is read, the loop raises `StreamConnectionError`, or its subclass `StreamTimeout`, with every HTTP backend. It raised the exception of the HTTP library, which is now the `__cause__`.
 - **Breaking, streaming:** a stream of a union (e.g. `Iterator[Cat | Dog]`) gives models. It gave dicts, without validation. A line that matches no member raises `pydantic.ValidationError`. On Python 3.11, use `typing_extensions.TypedDict` for a TypedDict in a union.
+- **Breaking, streaming:** a line longer than 10 MiB raises `LineTooLarge`, so that a server can't use all the memory. Use `streaming_response=Lines(max_line_size=...)` to change the limit.
 - **Breaking, streaming:** if a `response_parser` returns `None`, the line is skipped. It gave `None`.
 - **Breaking, streaming:** a 3xx response raises `HTTPStatusError`. Its body was read as the stream.
 - **Breaking, streaming:** `@cache.memoize` raises a `TypeError` for a streamed function. It returned a stream that was already read.
@@ -31,7 +39,7 @@
 
 **Security**
 
-- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`. If you generated a client from a document that you do not trust, check its `schemas.py`, `client.py` and `config.py`.
+- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a quote in a server URL, a path, a parameter name or a property name, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`, and the other values are escaped. Generate your clients again to remove such code, and check `config.py`, as described above.
 - **Behaviour change:** a path parameter of `.` or `..` raises a `ValueError`. HTTP libraries remove these from a URL, so an ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
 - **Breaking:** a client no longer stores the cookies of a response and sends them with later requests. If one client made requests for many users, the session cookie of one user was sent with the request of another. If your client logs in with cookies, set `persist_cookies=True` in the config, or in the HTTP backend if you make it yourself, and use one client for each user. Cookies that you set yourself are still sent.
 - An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off TLS certificate verification with the `requests`, `niquests` and `aiohttp` backends. Only `False` does.

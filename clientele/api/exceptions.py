@@ -7,6 +7,7 @@ in clientele.api.websocket.errors.
 
 from clientele.api.stream.errors import (
     EventTooLarge,
+    LineTooLarge,
     StreamConnectionError,
     StreamError,
     StreamIncomplete,
@@ -26,6 +27,7 @@ __all__ = [
     "APIException",
     "EventTooLarge",
     "HTTPStatusError",
+    "LineTooLarge",
     "StreamConnectionError",
     "StreamError",
     "StreamIncomplete",

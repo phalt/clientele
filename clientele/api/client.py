@@ -269,7 +269,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "GET",
@@ -288,7 +288,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -309,7 +309,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -330,7 +330,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -351,7 +351,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -443,7 +443,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool | stream.SSE = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Any], typing.Any]:
         def decorator(func: typing.Any) -> typing.Any:
