@@ -215,6 +215,7 @@ def get_user(result: dict, user_id: int) -> dict:
 | `timeout` | `float \| None` | `5.0` | Timeout in seconds. `None` disables timeout |
 | `follow_redirects` | `bool` | `False` | Whether to follow HTTP redirects |
 | `verify` | `bool \| str` | `True` | SSL verification. `False` to disable, or path to CA bundle |
+| `persist_cookies` | `bool` | `False` | Whether to store the cookies of responses. See [Cookies](#cookies) |
 
 #### Limitations
 
@@ -273,6 +274,7 @@ async def get_user(result: dict, user_id: int) -> dict:
 | `timeout` | `float \| None` | `5.0` | Timeout in seconds. `None` disables timeout |
 | `follow_redirects` | `bool` | `False` | Whether to follow HTTP redirects |
 | `verify` | `bool \| str` | `True` | SSL verification. `False` to disable, or path to CA bundle |
+| `persist_cookies` | `bool` | `False` | Whether to store the cookies of responses. See [Cookies](#cookies) |
 
 #### Limitations
 
@@ -330,6 +332,7 @@ async def get_user_async(result: dict, user_id: int) -> dict:
 | `timeout` | `float \| None` | `5.0` | Timeout in seconds. `None` disables timeout |
 | `follow_redirects` | `bool` | `False` | Whether to follow HTTP redirects |
 | `verify` | `bool \| str` | `True` | SSL verification. `False` to disable, or path to CA bundle |
+| `persist_cookies` | `bool` | `False` | Whether to store the cookies of responses. See [Cookies](#cookies) |
 
 #### Limitations
 
@@ -338,6 +341,31 @@ async def get_user_async(result: dict, user_id: int) -> dict:
 #### When to use niquests vs httpx
 
 Both backends support sync and async. Prefer `niquests` if your project already uses it or if you need `requests`-compatible behaviour. Prefer `HttpxHTTPBackend` (the default) for HTTP/2 with `http2=True` or if you are already in an httpx-based stack.
+
+## Cookies
+
+A client does not store the cookies of a response, so one user's session cookie is never sent with another user's request. This is the same for all built-in backends, and for streams.
+
+If the API needs cookies between calls, for example after a login, set `persist_cookies` in the config, and use one client for each user:
+
+```python
+from clientele import api
+
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", persist_cookies=True))
+```
+
+If you make the backend yourself, give `persist_cookies=True` to the backend, because it does not read the config:
+
+```python
+from clientele.http import httpx_backend
+
+client_options = {"base_url": "https://api.example.com"}
+http_backend = httpx_backend.HttpxHTTPBackend(client_options, persist_cookies=True)
+```
+
+Cookies that you set yourself are always sent: a `Cookie` header, or the `cookies` in the `client_options` of `HttpxHTTPBackend`. If those `cookies` are a `http.cookiejar.CookieJar`, the client uses that jar as it is, and also stores cookies in it.
+
+With `follow_redirects`, the httpx and aiohttp backends also don't send a cookie that a redirect sets to the page it redirects to. Set `persist_cookies` if the API needs it.
 
 ## Creating Custom Backends
 

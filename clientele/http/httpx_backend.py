@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import contextlib
+import http.cookiejar
 import typing
 
 import httpx2
 
-from clientele.http import backends, response
+from clientele.http import backends, cookies, response
 
 
 class HttpxHTTPBackend(backends.HTTPBackend):
@@ -20,13 +21,17 @@ class HttpxHTTPBackend(backends.HTTPBackend):
     Args:
         client_options: Dictionary of options to pass to httpx2.Client and httpx2.AsyncClient.
             See https://www.python-httpx2.org/api/#client for available options.
+        persist_cookies: Whether to store the cookies of responses and send them with later requests.
+            The `cookies` in `client_options` are always sent. If they are a `CookieJar`, it is used
+            as it is, so its own policy decides what to store.
     """
 
     _sync_client: httpx2.Client | None = None
     _async_client: httpx2.AsyncClient | None = None
 
-    def __init__(self, client_options: dict[str, typing.Any] | None = None) -> None:
+    def __init__(self, client_options: dict[str, typing.Any] | None = None, persist_cookies: bool = False) -> None:
         self.client_options = client_options or {}
+        self.persist_cookies = persist_cookies
 
     @classmethod
     def from_config(cls, config: typing.Any) -> "HttpxHTTPBackend":
@@ -38,20 +43,27 @@ class HttpxHTTPBackend(backends.HTTPBackend):
                 "follow_redirects": config.follow_redirects,
                 "verify": config.verify,
                 "http2": config.http2,
-            }
+            },
+            persist_cookies=config.persist_cookies,
         )
 
     def build_client(self) -> httpx2.Client:
         """Build and return a synchronous httpx2.Client."""
         if not self._sync_client:
             self._sync_client = httpx2.Client(**self.client_options)
+            self._limit_cookies(self._sync_client)
         return self._sync_client
 
     def build_async_client(self) -> httpx2.AsyncClient:
         """Build and return an asynchronous httpx2.AsyncClient."""
         if not self._async_client:
             self._async_client = httpx2.AsyncClient(**self.client_options)
+            self._limit_cookies(self._async_client)
         return self._async_client
+
+    def _limit_cookies(self, client: httpx2.Client | httpx2.AsyncClient) -> None:
+        if not self.persist_cookies and not isinstance(self.client_options.get("cookies"), http.cookiejar.CookieJar):
+            client.cookies.jar.set_policy(cookies.SendOnlyPolicy())
 
     @staticmethod
     def convert_to_response(native_response: typing.Any) -> response.Response:
