@@ -386,3 +386,13 @@ class TestFakeHTTPBackendStreamsThroughClient:
         with pytest.warns(DeprecationWarning, match="queue_stream") as record:
             assert list(events()) == ["x"]
         assert record[0].filename == __file__
+
+
+def test_most_specific_queued_path_wins():
+    """A response queued for `/users` isn't used for `/users/99` when that has its own."""
+    fake = fake_backend.FakeHTTPBackend()
+    fake.queue_response("/users", Response(status_code=200, headers={}, content=b"list"))
+    fake.queue_response("/users/99", Response(status_code=404, headers={}, content=b"missing"))
+
+    assert fake.send_sync_request("GET", "/users/99").text == "missing"
+    assert fake.send_sync_request("GET", "/users").text == "list"

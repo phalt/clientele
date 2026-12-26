@@ -24,6 +24,7 @@
 - Text responses that look like JSON are no longer parsed with the `requests`, `niquests` and `aiohttp` backends.
 - The `aiohttp` backend reads the charset of a response.
 - `HTTPStatusError` and `APIException` have a message, e.g. `HTTP 404 (GET https://api.example.com/users/1)`.
+- `FakeHTTPBackend` uses the most specific path that has a response in its queue.
 
 ## 3.0.0
 
