@@ -64,6 +64,7 @@ dev = [
     "niquests>=3.0.0",
     "responses>=0.25.0",
     "import-linter>=2.15",
+    "trustme>=1.2.1",
 ]
 
 [build-system]
