@@ -28,6 +28,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
             request, except for streams, where it limits connecting and the wait for each read.
         follow_redirects: Whether to follow HTTP redirects.
         verify: SSL certificate verification. True, False, or path to CA bundle.
+        persist_cookies: Whether to store the cookies of responses and send them with later requests.
     """
 
     _async_client: aiohttp_lib.ClientSession | None = None
@@ -39,6 +40,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         timeout: float | None = 5.0,
         follow_redirects: bool = False,
         verify: bool | str = True,
+        persist_cookies: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.headers = headers or {}
@@ -50,6 +52,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         # for that long. connect also covers waiting for a pooled connection, as httpx2's does.
         self.stream_timeout = aiohttp_lib.ClientTimeout(total=None, connect=timeout, sock_read=timeout)
         self.follow_redirects = follow_redirects
+        self.persist_cookies = persist_cookies
         self._ssl = _ssl_option(backends.verify_option(verify))
 
     @classmethod
@@ -60,6 +63,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
             timeout=config.timeout,
             follow_redirects=config.follow_redirects,
             verify=config.verify,
+            persist_cookies=config.persist_cookies,
         )
 
     def _full_url(self, url: str) -> str:
@@ -70,7 +74,9 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
 
     def build_async_client(self) -> aiohttp_lib.ClientSession:
         if not self._async_client or self._async_client.closed:
-            self._async_client = aiohttp_lib.ClientSession(headers=self.headers)
+            # None gives the session a jar of its own.
+            cookie_jar = None if self.persist_cookies else aiohttp_lib.DummyCookieJar()
+            self._async_client = aiohttp_lib.ClientSession(headers=self.headers, cookie_jar=cookie_jar)
         return self._async_client
 
     @staticmethod

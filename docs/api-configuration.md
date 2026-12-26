@@ -47,6 +47,7 @@ class Config(clientele_api.BaseConfig):
 - `follow_redirects: bool = False` - if redirects should be followed. HTTP libraries remove `Authorization` when a redirect goes to another host, but not other headers: a key in `X-API-Key` is sent to that host. Keep this off if your key is in such a header.
 - `verify: bool | str = True` - if SSL connections should be verified.
 - `http2: bool = False` - if http2 should be used for making requests. It needs an extra package: `pip install "httpx2[http2]"`.
+- `persist_cookies: bool = False` - if the cookies of a response should be stored and sent with later requests. Keep this off if one client makes requests for many users. See [Cookies](api-http-backends.md#cookies).
 - `request_body_exclude_unset: bool = False` - leave fields that weren't explicitly set out of request bodies (`model_dump(exclude_unset=True)`). Use it for PATCH-style partial updates, where sending `"field": null` or a default would overwrite server state. With it on, fields left at their defaults are also left out, including discriminators such as `action: Literal["add-user"] = "add-user"`, so pass those explicitly. Can be set with the `REQUEST_BODY_EXCLUDE_UNSET` environment variable (with your config's prefix, if it has one).
 - `cache_backend` - the [cache backend](api-cache.md) you want to use when caching results.
 - `http_backend` - the [http backend](api-http-backends.md) you want to use when making HTTP requests.
