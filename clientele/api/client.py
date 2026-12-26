@@ -54,6 +54,11 @@ def _serialise_query(query: dict[str, typing.Any] | None) -> dict[str, typing.An
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
 
+def public_signature(signature: inspect.Signature) -> inspect.Signature:
+    """The signature that callers see: without the parameters clientele injects."""
+    return signature.replace(parameters=[p for n, p in signature.parameters.items() if n not in _INJECTED_PARAMS])
+
+
 class APIClient:
     """Clientele is a tool for building typed HTTP API clients with decorators.
 
@@ -332,8 +337,7 @@ class APIClient:
             # Build a public signature (without injected params) for IDE support
             # and runtime tools like the cache key generator. The full signature
             # is stored on context for internal injection in _finalise_call.
-            public_params = [p for n, p in context.signature.parameters.items() if n not in _INJECTED_PARAMS]
-            public_sig = context.signature.replace(parameters=public_params)
+            public_sig = public_signature(context.signature)
 
             if inspect.iscoroutinefunction(func):
 
@@ -378,9 +382,7 @@ class APIClient:
         # Bind against the public signature (injected params removed) so that
         # positional args from callers map to the correct parameters. The full
         # signature is kept on context for injection in _finalise_call.
-        public_params = [p for n, p in context.signature.parameters.items() if n not in _INJECTED_PARAMS]
-        public_sig = context.signature.replace(parameters=public_params)
-        bound_arguments = public_sig.bind_partial(*args, **recognized_kwargs)
+        bound_arguments = public_signature(context.signature).bind_partial(*args, **recognized_kwargs)
         bound_arguments.apply_defaults()
         call_arguments = bound_arguments.arguments
         # Note: extra_kwargs are NOT added to call_arguments - they're for query params only

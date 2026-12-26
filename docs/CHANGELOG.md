@@ -26,6 +26,7 @@
 - `HTTPStatusError` and `APIException` have a message, e.g. `HTTP 404 (GET https://api.example.com/users/1)`.
 - `FakeHTTPBackend` uses the most specific path that has a response in its queue.
 - The default backend no longer adds a slash to the GraphQL URL.
+- GraphQL functions accept positional arguments.
 
 ## 3.0.0
 
