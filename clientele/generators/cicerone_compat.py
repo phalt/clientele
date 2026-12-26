@@ -47,8 +47,19 @@ def normalize_openapi_31_schema(schema_dict: dict) -> dict:
         non_null_types = [t for t in types if t != "null"]
         has_null = "null" in types
 
-        if non_null_types:
-            # Use the first non-null type
+        if len(non_null_types) > 1:
+            # Several types are a union, and keywords such as `format` apply to each of them
+            del normalized["type"]
+            normalized["anyOf"] = [
+                {
+                    **{k: v for k, v in normalized.items() if k in ("format", "items", "properties", "required")},
+                    "type": t,
+                }
+                for t in non_null_types
+            ]
+            if has_null:
+                normalized["nullable"] = True
+        elif non_null_types:
             normalized["type"] = non_null_types[0]
             # Mark as nullable if null was in the array OR if already marked nullable
             if has_null or normalized.get("nullable", False):

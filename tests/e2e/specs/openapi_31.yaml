@@ -20,7 +20,7 @@ components:
       type: object
       required: [id, kind]
       properties:
-        id: {type: integer}
+        id: {type: [string, integer]}
         kind: {const: thing}
         parent: {anyOf: [{$ref: "#/components/schemas/Thing"}, {type: "null"}]}
         deleted: {type: [string, "null"], format: date-time}
