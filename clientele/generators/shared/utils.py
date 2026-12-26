@@ -28,39 +28,21 @@ def default_env_prefix(output_dir: str) -> str:
 
 def get_client_project_directory_path(output_dir: str) -> str:
     """
-    Returns a dot-notation path for the client directory.
+    Returns a dot-notation path for the client directory, for absolute imports.
     Assumes that the `clientele` command is being run in the
-    project root directory.
+    project root directory, and that a trailing slash marks a package path.
 
-    For absolute paths, returns an empty string (which will result in
-    relative imports being used).
+    Returns an empty string when relative imports must be used instead: for an output
+    directory without a trailing slash, an absolute path, or a path that isn't a valid
+    dotted module name (such as `./out/` or `my-client/`).
     """
-    # If it's an absolute path, return empty string for relative imports
-    if os.path.isabs(output_dir):
+    if os.path.isabs(output_dir) or not output_dir.endswith(os.sep):
         return ""
 
-    # Check if path has trailing slash
-    has_trailing_slash = output_dir.endswith(os.sep)
-
-    # Split the path by separator
-    parts = output_dir.split(os.sep)
-
-    # Filter out empty parts
-    parts = [p for p in parts if p]
-
-    # If no trailing slash, remove the last component (the directory name)
-    # If trailing slash, include all components
-    if not has_trailing_slash and len(parts) > 1:
-        parts = parts[:-1]
-    elif not has_trailing_slash and len(parts) == 1:
-        # Single directory with no trailing slash means no parent
+    parts = [p for p in output_dir.split(os.sep) if p]
+    if not all(part.isidentifier() and not keyword.iskeyword(part) for part in parts):
         return ""
-
-    # Return the path as a Python module path
-    if parts:
-        return ".".join(parts)
-
-    return ""
+    return ".".join(parts)
 
 
 # String `format`s that map to a Python type pydantic parses from the JSON string.
