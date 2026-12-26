@@ -27,7 +27,8 @@ class PreparedCall(pydantic.BaseModel):
     call_arguments: dict[str, typing.Any]
     url_path: str
     query_params: dict[str, typing.Any] | None
-    data_payload: dict[str, typing.Any] | None
+    # Any JSON value: a list model or a list of models is sent as an array
+    data_payload: typing.Any
     headers_override: dict[str, str] | None
     result_annotation: typing.Any
 

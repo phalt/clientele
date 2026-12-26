@@ -203,13 +203,15 @@ class APIClient:
             response_map=response_map,
         )
 
-    def _prepare_data_payload(
-        self, data: dict[str, typing.Any] | pydantic.BaseModel | None
-    ) -> dict[str, typing.Any] | None:
+    def _prepare_data_payload(self, data: typing.Any) -> typing.Any:
+        """Convert a request body, and everything inside it, to values that JSON can hold."""
         if isinstance(data, pydantic.BaseModel):
             return self._dump_body(data)
-
-        return data
+        if isinstance(data, dict):
+            return {key: self._prepare_data_payload(value) for key, value in data.items()}
+        if isinstance(data, (list, tuple)):
+            return [self._prepare_data_payload(item) for item in data]
+        return pydantic_core.to_jsonable_python(data)
 
     def _dump_body(self, model: pydantic.BaseModel) -> dict[str, typing.Any]:
         """Serialise a request body model. Fields left at their defaults are included unless
@@ -415,7 +417,7 @@ class APIClient:
 
         query_params = _serialise_query(query_params)
 
-        data_payload: dict[str, typing.Any] | None = None
+        data_payload: typing.Any = None
         if context.method in {"POST", "PUT", "PATCH", "DELETE"}:
             # Fetch 'data' payload for methods that support a body
             data_param = context.signature.parameters.get("data")
@@ -599,7 +601,7 @@ class APIClient:
 
     def _prepare_body(
         self, call_arguments: dict[str, typing.Any], data_param: inspect.Parameter | None, data_annotation: typing.Any
-    ) -> dict[str, typing.Any] | None:
+    ) -> typing.Any:
         if data_param is None:
             return None
 
@@ -609,7 +611,7 @@ class APIClient:
 
         annotation = data_annotation
         if annotation is inspect._empty:
-            return payload
+            return self._prepare_data_payload(payload)
 
         if isinstance(payload, pydantic.BaseModel):
             return self._dump_body(payload)
@@ -621,9 +623,8 @@ class APIClient:
         if type_utils.is_typeddict(annotation):
             if not isinstance(payload, dict):
                 raise TypeError(f"Expected dict for TypedDict {annotation.__name__}, got {type(payload).__name__}")
-            return payload
 
-        return payload
+        return self._prepare_data_payload(payload)
 
     def _send_request(
         self,
@@ -631,7 +632,7 @@ class APIClient:
         method: str,
         url: str,
         query_params: dict[str, typing.Any] | None,
-        data_payload: dict[str, typing.Any] | None,
+        data_payload: typing.Any,
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
@@ -671,7 +672,7 @@ class APIClient:
         method: str,
         url: str,
         query_params: dict[str, typing.Any] | None,
-        data_payload: dict[str, typing.Any] | None,
+        data_payload: typing.Any,
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:

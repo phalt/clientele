@@ -134,9 +134,12 @@ def test_base_url_and_path_are_joined_with_one_slash(harness, base_path, path):
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
+        ({"at": NOON}, {"at": "2026-01-02T12:00:00Z"}),
         (Event(at=NOON), {"at": "2026-01-02T12:00:00Z", "kind": "event"}),
+        ([Event(at=NOON)], [{"at": "2026-01-02T12:00:00Z", "kind": "event"}]),
+        ({"events": [Event(at=NOON)]}, {"events": [{"at": "2026-01-02T12:00:00Z", "kind": "event"}]}),
     ],
-    ids=["model"],
+    ids=["dict", "model", "list of models", "nested models"],
 )
 def test_json_bodies(harness, method, data, expected):
     received = harness.request(method, "/api/echo", data=data)

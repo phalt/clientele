@@ -20,6 +20,7 @@
 - A `bool` in a path is sent as `true` or `false`, not `True` or `False`.
 - Every HTTP backend joins the base URL and the path with one slash.
 - The default backend keeps a query that is in the path when the call has more query arguments.
+- Request bodies can be, or contain, lists of models, dates and UUIDs.
 
 ## 3.0.0
 
