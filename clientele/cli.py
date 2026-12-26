@@ -82,6 +82,9 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
         raise AssertionError("Must pass either a URL or a file")
 
     spec_dict = with_string_keys(spec_dict)
+    if isinstance(info := spec_dict.get("info"), dict) and "version" in info:
+        # YAML also reads an unquoted `version: 1.0` as a number
+        info["version"] = str(info["version"])
 
     # Only normalize if this is OpenAPI 3.x (not Swagger 2.x)
     # Check for 'openapi' field to identify OpenAPI 3.x specs

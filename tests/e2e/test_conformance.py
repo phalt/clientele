@@ -57,3 +57,13 @@ def test_client_can_be_imported_from_every_output_path(output, tmp_path):
     module = ".".join(part for part in output.split("/") if part not in ("", "."))
     imported = harness.run([sys.executable, "-c", f"import {module}.client"], cwd=tmp_path)
     assert imported.returncode == 0, imported.stderr
+
+
+@pytest.mark.parametrize("version", ["1.0", "2026-01-02"])
+def test_unquoted_yaml_version(version, tmp_path):
+    spec = tmp_path / "spec.yaml"
+    spec.write_text(f"openapi: 3.0.3\ninfo: {{title: Versions, version: {version}}}\npaths: {{}}\n")
+
+    package = harness.generate_client(spec, tmp_path)
+
+    assert f"API VERSION: {version}" in (package / "MANIFEST.md").read_text()
