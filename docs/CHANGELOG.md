@@ -1,5 +1,11 @@
 # Change log
 
+## 4.1.0 UNRELEASED
+
+### New features
+
+- **Several hosts with one client:** `with client.using(config):` uses another config for the calls inside the block. Other threads and asyncio tasks keep theirs, so one generated client can call many hosts, or use many credentials, at the same time. See [Configuration](https://docs.clientele.dev/api-configuration/#several-hosts-with-one-client). ([#233](https://github.com/phalt/clientele/issues/233))
+
 ## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
