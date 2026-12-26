@@ -37,5 +37,4 @@ Preconditions: the baseline.
 - `cached: True` alone proves nothing, because two requests also return equal results. The count is the proof.
 - The cache is in the memory of the process. A second run of the script starts empty.
 - `stamina.retry_scheduled` in stderr is normal.
-- Known failure: `decorator-types` for `flaky`. `retries.retry` has no return type, so it reveals `Any` (mypy) and `Unknown` (ty), and a wrong call is not found.
 - ty warns that `reveal_type` isn't imported, and exits with 1. Read the revealed types, not the exit code.

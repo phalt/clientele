@@ -38,6 +38,5 @@ Preconditions: the baseline.
 ## Gotchas
 
 - `result` and `response` must be the first parameters. In another position the call works, but the type checkers see the wrong signature. `docs/injected-parameters.md` gives the reason.
-- Known failure: `types-readme`. The README puts `result` last, so mypy and ty refuse the call.
 - `typed_usage.py` has mistakes on purpose. A run with fewer than 3 errors is the failure.
 - `mypy.ini` in the project turns on strict mode and the plugin. A result without the plugin proves less.
