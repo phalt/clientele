@@ -16,7 +16,7 @@ import pytest
 from pydantic import BaseModel
 
 from clientele import cache
-from clientele.api import APIClient, AsyncStream, BaseConfig, Stream, exceptions
+from clientele.api import APIClient, AsyncStream, BaseConfig, Lines, Stream, exceptions
 from clientele.http import backends, fake_backend
 
 
@@ -375,7 +375,8 @@ class TestLineItems:
 
         read_lines.__annotations__ = {"result": Iterator[annotation]}
         client = make_client(ScriptedBackend(body))
-        return list(client.get("/lines", streaming_response=True, **options)(read_lines)())
+        options.setdefault("streaming_response", True)
+        return list(client.get("/lines", **options)(read_lines)())
 
     def test_union_gives_models(self):
         assert self.read(Cat | Dog, b'{"barks": 1}\n{"meows": 2}\n') == [Dog(barks=1), Cat(meows=2)]
@@ -400,6 +401,49 @@ class TestLineItems:
 
     def test_null_without_a_parser_is_an_item(self):
         assert self.read(Cat | None, b'null\n{"meows": 1}\n') == [None, Cat(meows=1)]
+
+
+class TestLineLimit:
+    def stream(self, *chunks: bytes, **options: typing.Any) -> tuple[Stream[str], ScriptedBackend]:
+        backend = ScriptedBackend(*chunks)
+        options.setdefault("streaming_response", Lines(max_line_size=4))
+
+        @make_client(backend).get("/lines", **options)
+        def read_lines(result: Stream[str]) -> Stream[str]:
+            return result
+
+        return read_lines(), backend
+
+    @pytest.mark.parametrize("chunks", [[b"ab\nabcd\nabcde\n"], [b"ab\nab", b"cd\nab", b"cd", b"e"]])
+    def test_a_longer_line_raises_after_the_lines_before_it(self, chunks):
+        stream, backend = self.stream(*chunks)
+        assert [next(stream), next(stream)] == ["ab", "abcd"]
+        with pytest.raises(exceptions.LineTooLarge, match=r"max_line_size \(4 bytes\)"):
+            next(stream)
+        assert backend.closed == 1
+
+    def test_a_line_that_never_ends_is_not_read_forever(self):
+        stream, backend = self.stream(*[b"ab"] * 100)
+        with pytest.raises(exceptions.LineTooLarge):
+            next(stream)
+        assert backend.sent == 3
+
+    def test_the_limit_counts_bytes(self):
+        with pytest.raises(exceptions.LineTooLarge):
+            list(self.stream("ééé\n".encode())[0])
+
+    def test_default_limit(self):
+        limit = 10 * 1024 * 1024
+        stream, _ = self.stream(b"a" * limit, b"\n", b"a" * limit, b"a", streaming_response=True)
+        assert len(next(stream)) == limit
+        with pytest.raises(exceptions.LineTooLarge):
+            next(stream)
+
+    def test_no_limit(self):
+        body = b"a" * (10 * 1024 * 1024 + 1)
+        stream, _ = self.stream(body, streaming_response=Lines(max_line_size=None))
+        assert len(next(stream)) == len(body)
+        stream.close()
 
 
 @pytest.mark.parametrize("is_async", [False, True])

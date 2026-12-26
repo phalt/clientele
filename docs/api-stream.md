@@ -125,6 +125,20 @@ Clientele streams support:
 - `HTTP PATCH`
 - `HTTP DELETE`
 
+## Long lines
+
+A line can have at most 10 MiB, so that a server that never ends a line can't use all your memory. A longer line raises `clientele.api.exceptions.LineTooLarge`. Use `Lines` to change the limit. `None` means no limit:
+
+```python
+from clientele.api import Lines
+
+@client.get("/export", streaming_response=Lines(max_line_size=50 * 1024 * 1024))
+async def export(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
+    return result
+```
+
+`streaming_response=True` is the same as `streaming_response=Lines()`.
+
 ## Synchronous Streaming
 
 You can also use synchronous iterators for blocking streams:

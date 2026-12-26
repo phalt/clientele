@@ -20,7 +20,7 @@ _SKIP: typing.Any = object()
 
 
 def parser_factory(
-    item_type: typing.Any, response_parser: ResponseParser | None, sse: sse_types.SSE | None
+    item_type: typing.Any, response_parser: ResponseParser | None, mode: lines.Lines | sse_types.SSE
 ) -> stream.ParserFactory:
     """
     Work out how to parse a stream, once per decorated function. Each stream then gets its own parser.
@@ -28,9 +28,11 @@ def parser_factory(
     Raises:
         TypeError: If the item type can't be used with these settings.
     """
-    if sse is None:
+    if isinstance(mode, lines.Lines):
         convert_line = _skip_none(response_parser) if response_parser else line_converter(item_type)
-        return lambda _response: _LineParser(convert_line)
+        max_line_size = mode.max_line_size
+        return lambda response: _LineParser(convert_line, max_line_size, response)
+    sse = mode
     if response_parser is not None:
         if sse.ignore_unknown:
             raise TypeError(
@@ -56,9 +58,15 @@ class _LineParser:
     finished = False
     last_event_id = ""
 
-    def __init__(self, convert: typing.Callable[[str], typing.Any]) -> None:
+    def __init__(
+        self,
+        convert: typing.Callable[[str], typing.Any],
+        max_line_size: int | None,
+        response: http_response.Response,
+    ) -> None:
         self._convert = convert
-        self._decoder = lines.LineDecoder()
+        self._response = response
+        self._decoder = lines.LineDecoder(max_line_size)
 
     def feed(self, chunk: bytes) -> typing.Iterator[typing.Any]:
         return self._items(self._decoder.decode(chunk))
@@ -66,10 +74,16 @@ class _LineParser:
     def end(self) -> typing.Iterator[typing.Any]:
         return self._items(self._decoder.flush())
 
-    def _items(self, completed: list[str]) -> typing.Iterator[typing.Any]:
-        for line in completed:
+    def _items(self, completed: typing.Iterator[str]) -> typing.Iterator[typing.Any]:
+        while (line := self._next_line(completed)) is not None:
             if (item := self._convert(line)) is not _SKIP:
                 yield item
+
+    def _next_line(self, completed: typing.Iterator[str]) -> str | None:
+        try:
+            return next(completed, None)
+        except lines.LineSizeError as error:
+            raise errors.LineTooLarge(self._response, str(error)) from error
 
 
 _EventConverter = typing.Callable[[sse_types.ServerSentEvent], typing.Any]
