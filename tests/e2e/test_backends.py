@@ -120,6 +120,10 @@ def test_bool_in_the_path(httpserver):
     assert get_flag(True) == {"on": True}
 
 
+def test_query_is_added_to_a_query_in_the_path(harness):
+    assert harness.request("GET", "/api/echo?version=2", query={"q": 1})["query"] == "version=2&q=1"
+
+
 @pytest.mark.parametrize("base_path", ["/api", "/api/"])
 @pytest.mark.parametrize("path", ["echo", "/echo"])
 def test_base_url_and_path_are_joined_with_one_slash(harness, base_path, path):
