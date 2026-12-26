@@ -32,7 +32,7 @@ This is a major release: entries marked **Breaking** or **Behaviour change** nee
 
 **Security**
 
-- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`, and the server URL is escaped. Generate your clients again to remove such code, and check `config.py`, as described above.
+- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a quote in a server URL, a path, a parameter name or a property name, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`, and the other values are escaped. Generate your clients again to remove such code, and check `config.py`, as described above.
 - **Behaviour change:** a path parameter of `.` or `..` raises a `ValueError`. HTTP libraries remove these from a URL, so an ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
 - **Breaking:** a client no longer stores the cookies of a response and sends them with later requests. If one client made requests for many users, the session cookie of one user was sent with the request of another. If your client logs in with cookies, set `persist_cookies=True` in the config, or in the HTTP backend if you make it yourself, and use one client for each user. Cookies that you set yourself are still sent.
 - An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off TLS certificate verification with the `requests`, `niquests` and `aiohttp` backends. Only `False` does.
