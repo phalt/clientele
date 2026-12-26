@@ -1,6 +1,33 @@
 openapi: 3.0.3
 info: {title: Parameters named like clientele's own arguments, version: "1"}
 paths:
+  /search:
+    get:
+      operationId: search
+      parameters:
+        - {name: query, in: query, required: true, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer}}
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
+  /result:
+    get:
+      operationId: get_result
+      parameters:
+        - {name: result, in: query, schema: {type: string}}
+        - {name: response, in: query, schema: {type: string}}
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
+  /data:
+    get:
+      operationId: get_data
+      parameters:
+        - {name: data, in: query, schema: {type: string}}
+        - {name: headers, in: query, schema: {type: string}}
+        - {name: self, in: query, schema: {type: string}}
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
+    post:
+      operationId: post_data
+      parameters: [{name: data, in: query, schema: {type: string}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Ok"}}}}
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
   /collide:
     get:
       operationId: get_collide
