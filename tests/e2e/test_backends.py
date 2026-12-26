@@ -109,6 +109,17 @@ def test_query_values(harness, value, expected):
     assert harness.request("GET", "/api/echo", query={"q": value})["query"] == expected
 
 
+def test_bool_in_the_path(httpserver):
+    httpserver.expect_request("/flags/true").respond_with_json({"on": True})
+    client = api.APIClient(base_url=httpserver.url_for(""))
+
+    @client.get("/flags/{on}")
+    def get_flag(result: dict, on: bool) -> dict:
+        return result
+
+    assert get_flag(True) == {"on": True}
+
+
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
 @pytest.mark.parametrize(
     ("data", "expected"),

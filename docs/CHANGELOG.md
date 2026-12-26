@@ -17,6 +17,7 @@
 - `client.request()` and `client.arequest()` serialise query values as decorated functions do.
 - An enum member in a query or a path is sent as its value.
 - Every HTTP backend sends the same query for a `bool` (`true`) and a `Decimal`.
+- A `bool` in a path is sent as `true` or `false`, not `True` or `False`.
 
 ## 3.0.0
 
