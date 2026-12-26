@@ -264,6 +264,27 @@ class SchemasGenerator:
 
         return "".join(lines)
 
+    def _object_properties(self, schema: dict, seen: frozenset[str] = frozenset()) -> tuple[dict, list]:
+        """
+        The properties and required names of an object schema, with everything it gets from
+        `allOf`, at any depth. A later definition of a property replaces an earlier one.
+        """
+        properties: dict = {}
+        required: list = []
+        for part in schema.get("allOf") or []:
+            if ref := part.get("$ref"):
+                if ref in seen:
+                    continue
+                part_schema, part_seen = utils.get_schema_from_ref(spec=self.spec, ref=ref), seen | {ref}
+            else:
+                part_schema, part_seen = part, seen
+            part_properties, part_required = self._object_properties(part_schema, part_seen)
+            properties.update(part_properties)
+            required.extend(part_required)
+        properties.update(schema.get("properties") or {})
+        required.extend(schema.get("required") or [])
+        return properties, required
+
     def generate_input_class(self, schema: dict, func_name: str, input_class: str | None = None) -> None:
         if content := schema.get("content"):
             for encoding, input_schema in content.items():
@@ -301,7 +322,6 @@ class SchemasGenerator:
 
     def make_schema_class(self, schema_key: str, schema: dict) -> None:
         schema_key = utils.class_name_titled(schema_key)
-        properties: str = ""
 
         if one_of := schema.get("oneOf"):
             discriminator = None
@@ -332,37 +352,10 @@ class SchemasGenerator:
             self._write_enum_class(schema_key, schema["enum"])
             return
 
-        if all_of := schema.get("allOf"):
-            property_parts = []
-            for other_ref in all_of:
-                is_ref = other_ref.get("$ref", False)
-                if is_ref:
-                    other_schema_key = utils.class_name_titled(utils.schema_ref(is_ref))
-                    if other_schema_key in self.schemas:
-                        property_parts.append(self.schemas[other_schema_key])
-                    else:
-                        schema_model = utils.get_schema_from_ref(spec=self.spec, ref=is_ref)
-                        property_parts.append(
-                            self.generate_class_properties(
-                                properties=schema_model.get("properties", {}),
-                                required=schema_model.get("required", None),
-                            )
-                        )
-                else:
-                    if other_ref.get("type") == "object":
-                        property_parts.append(
-                            self.generate_class_properties(
-                                properties=other_ref.get("properties", {}),
-                                required=other_ref.get("required", None),
-                            )
-                        )
-            properties = "".join(property_parts)
-        else:
-            properties = self.generate_class_properties(
-                properties=schema.get("properties", {}),
-                required=schema.get("required", None),
-            )
-        self._write_class(schema_key, properties, base=self.model_base)
+        properties, required = self._object_properties(schema)
+        self._write_class(
+            schema_key, self.generate_class_properties(properties, required=required), base=self.model_base
+        )
 
     def write_helpers(self) -> None:
         template = self.writer.templates.get_template("schema_helpers.jinja2")
