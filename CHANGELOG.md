@@ -44,6 +44,7 @@
 - Fix parameters named like one of clientele's own arguments, e.g. `result`, `data` or `query`. They now end with an underscore.
 - Fix operations that replaced each other, e.g. `GET` and `POST` of one path without an `operationId`. The second is now `users_post`.
 - Fix clients that couldn't be imported because of an operation name that isn't valid in Python, or that hides a name the module needs, e.g. `import`, `jobs:list` or `client`.
+- Fix clients that couldn't be imported because of a component name that isn't valid in Python, or that hides a name the module needs, e.g. `3dModel`, `None` or `ListResponse`.
 
 **Requests and responses**
 
