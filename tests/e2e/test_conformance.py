@@ -98,3 +98,10 @@ def test_undocumented_and_default_errors_raise(httpserver, tmp_path):
         assert module.range_errors() == module.schemas.Missing(resource="pet")
         with pytest.raises(http.APIException, match="Unexpected status code 503"):
             module.range_errors()
+
+
+def test_null_is_not_an_enum_member(tmp_path):
+    package = harness.generate_client(REPO_ROOT / "tests/e2e/specs/enums.yaml", tmp_path)
+
+    with harness.import_client(package) as module:
+        assert list(module.schemas.Nullable) == ["a", "b"]

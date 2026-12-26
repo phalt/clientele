@@ -16,10 +16,12 @@ components:
     Colour: {type: string, enum: [red, dark-blue]}
     Level: {type: integer, enum: [1, 2]}
     Quoted: {type: string, enum: ['say "hi"', 'back\slash', "it's"]}
+    Nullable: {type: string, nullable: true, enum: [a, b, null]}
     Palette:
       type: object
       properties:
         main: {$ref: "#/components/schemas/Colour"}
         level: {$ref: "#/components/schemas/Level"}
         quoted: {$ref: "#/components/schemas/Quoted"}
+        nullable: {$ref: "#/components/schemas/Nullable"}
         with_default: {type: string, enum: [x, y], default: x}
