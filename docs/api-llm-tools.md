@@ -1,4 +1,4 @@
-# 🤖 LLM tools
+# LLM tools
 
 You can give a Clientele function to an LLM as a tool. The agent framework reads the function's name, docstring and typed parameters, and describes them to the model.
 
