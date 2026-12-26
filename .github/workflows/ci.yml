@@ -98,5 +98,5 @@ jobs:
           cache-dependency-glob: "uv.lock"
       - name: Install dependencies
         run: uv sync --frozen
-      - name: Generate clients and call them
+      - name: Generate clients, call them, and install the wheel
         run: make test-e2e
