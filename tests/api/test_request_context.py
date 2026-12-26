@@ -448,3 +448,37 @@ class TestRequestContext:
         assert context.signature == sig
         assert context.type_hints == type_hints
         assert context.streaming is False
+
+
+class TestResponseMapUnions:
+    """A union of models can be one value of a response_map."""
+
+    Item = SampleModel | ErrorModel
+
+    @pytest.mark.parametrize(
+        ("model", "result"),
+        [
+            (Item, Item),
+            (Item, typing.Union[Item, SampleTypedDict]),
+            (typing.Annotated[Item, "tag"], typing.Union[typing.Annotated[Item, "tag"], SampleTypedDict]),
+        ],
+    )
+    def test_union_of_models_is_valid(self, model, result):
+        def func(result):
+            return result
+
+        request_context._validate_response_map({200: model}, func, {"result": result})
+
+    def test_union_with_a_plain_type_is_not_valid(self):
+        def func(result):
+            return result
+
+        with pytest.raises(ValueError, match="must be a Pydantic BaseModel subclass or TypedDict"):
+            request_context._validate_response_map({200: SampleModel | str}, func, {"result": SampleModel | str})
+
+    def test_every_member_must_be_in_the_result_type(self):
+        def func(result):
+            return result
+
+        with pytest.raises(ValueError, match="is not in the 'result' parameter's type annotation"):
+            request_context._validate_response_map({200: self.Item}, func, {"result": SampleModel})
