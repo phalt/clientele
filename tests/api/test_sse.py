@@ -269,6 +269,72 @@ class TestErrors:
             open_events(str, "", typing.cast(typing.Any, value))
 
 
+class TestAllowJson:
+    """An endpoint that answers with events or with one JSON document, as MCP servers do."""
+
+    def open(self, item_type: typing.Any, body: str | list[str], *, sse=SSE(allow_json=True), **options: typing.Any):
+        options.setdefault("headers", {"Content-Type": "application/json"})
+        return open_events(item_type, body, sse, **options)
+
+    @pytest.mark.parametrize(
+        "content_type", ["application/json", "Application/JSON; charset=utf-8", "application/a+json"]
+    )
+    def test_json_is_one_item(self, content_type):
+        stream = self.open(Token, ['{"text":', '\n"é"}'], headers={"Content-Type": content_type})
+        assert list(stream) == [Token(text="é")]
+        assert stream.last_event_id == ""
+
+    def test_events_still_work(self):
+        assert list(self.open(Token, 'data: {"text": "a"}\n\n', headers=EVENT_STREAM)) == [Token(text="a")]
+
+    def test_json_needs_no_sentinel_but_events_do(self):
+        sse = SSE(allow_json=True, sentinel="[DONE]")
+        assert list(self.open(Token, '{"text": "a"}', sse=sse)) == [Token(text="a")]
+        with pytest.raises(exceptions.StreamIncomplete):
+            list(self.open(Token, "", sse=sse, headers=EVENT_STREAM))
+
+    def test_other_item_types(self):
+        event = ServerSentEvent(data='{"a": 1}')
+        assert list(self.open(str, event.data)) == [event.data]
+        assert list(self.open(ServerSentEvent, event.data)) == [event]
+
+        def parse(event: ServerSentEvent) -> Token | None:
+            return None
+
+        assert list(self.open(Token, "a", response_parser=parse)) == []
+
+    def test_ignore_unknown(self):
+        sse = SSE(allow_json=True, ignore_unknown=True)
+        assert list(self.open(ChatChunk, '{"type": "new"}', sse=sse)) == []
+
+    def test_invalid_json_response(self):
+        with pytest.raises(exceptions.StreamValidationError, match="The JSON response does not match") as exc_info:
+            next(self.open(Token, "{}"))
+        assert exc_info.value.event == ServerSentEvent(data="{}")
+
+    def test_max_event_size(self):
+        assert list(self.open(str, ["12", "34"], sse=SSE(allow_json=True, max_event_size=4))) == ["1234"]
+        with pytest.raises(exceptions.EventTooLarge, match="JSON response is larger than max_event_size"):
+            next(self.open(str, ["12", "345"], sse=SSE(allow_json=True, max_event_size=4)))
+
+    @pytest.mark.parametrize("headers", [{}, {"Content-Type": "application/json"}])
+    def test_accepted_without_a_body(self, headers):
+        assert list(self.open(Token, "", status_code=202, headers=headers)) == []
+
+    def test_an_empty_body_is_otherwise_invalid(self):
+        with pytest.raises(exceptions.StreamValidationError):
+            next(self.open(Token, ""))
+
+    @pytest.mark.parametrize("headers", [{}, {"content-type": "text/html"}])
+    def test_other_content_types_raise(self, headers):
+        with pytest.raises(exceptions.UnexpectedContentType, match="text/event-stream or application/json"):
+            self.open(Token, "x", headers=headers)
+
+    def test_the_error_without_it_names_the_setting(self):
+        with pytest.raises(exceptions.UnexpectedContentType, match=r"SSE\(allow_json=True\)"):
+            self.open(Token, "{}", sse=SSE())
+
+
 class TestRequest:
     def sent(self, sse: SSE | bool, config_headers: dict[str, str], **call: typing.Any) -> dict[str, typing.Any]:
         client = APIClient(config=BaseConfig(base_url="http://test", headers=config_headers))
@@ -303,6 +369,11 @@ class TestRequest:
     def test_accept_of_the_client_is_kept_only_if_it_allows_events(self, config_accept, sent):
         headers = self.sent(SSE(), {"accept": config_accept})["kwargs"]["headers"]
         assert [value for name, value in headers.items() if name.lower() == "accept"] == [sent]
+
+    def test_allow_json_asks_for_both(self):
+        headers = self.sent(SSE(allow_json=True), {"accept": "application/json"})["kwargs"]["headers"]
+        assert headers["Accept"] == "application/json, text/event-stream"
+        assert "accept" not in headers
 
     def test_line_mode_does_not_send_them(self):
         assert self.sent(True, {})["kwargs"]["headers"] == {}
@@ -414,6 +485,29 @@ class TestEveryBackend:
 
         httpserver.expect_request("/events").respond_with_handler(handler)
         assert read_events(SSE()) == [("done", "", ""), exceptions.StreamConnectionError]
+
+    def test_reconnects_after_a_dropped_connection(self, read_events, httpserver):
+        ids = []
+
+        def handler(request: werkzeug.Request) -> werkzeug.Response:
+            ids.append(request.headers.get("Last-Event-ID"))
+            if len(ids) == 3:
+                return werkzeug.Response(status=204)
+            response = werkzeug.Response(f"id: {len(ids)}\nevent: done\ndata:\n\n", headers=EVENT_STREAM)
+            if len(ids) == 1:
+                response.automatically_set_content_length = False
+                response.headers["Content-Length"] = "1000"
+            return response
+
+        httpserver.expect_request("/events").respond_with_handler(handler)
+        assert read_events(SSE(max_reconnects=1, reconnect_delay=0)) == [("done", "", "1"), ("done", "", "2")]
+        assert ids == [None, "1", "2"]
+
+    def test_json_response(self, read_events, httpserver):
+        """The items are events with a name, so the JSON is read, but does not match."""
+        httpserver.expect_request("/events").respond_with_json({"text": "a"})
+        assert read_events(SSE()) == [exceptions.UnexpectedContentType]
+        assert read_events(SSE(allow_json=True)) == [exceptions.StreamValidationError]
 
 
 def test_type_alias_type_for_python_3_11():

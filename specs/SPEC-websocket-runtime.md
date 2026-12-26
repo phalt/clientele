@@ -1,6 +1,6 @@
 # Spec: WebSocket runtime (`websocket-runtime`)
 
-Status: approved 26 December 2026, and built the same day. "Amendments" wins over the text before it. Target release: 4.1.0. No code goes to main before 4.0.0 is released.
+Status: approved 26 December 2026, and built the same day. "Amendments" wins over the text before it. Release: 4.0.0. Paul decided this after the build, so 4.1.0 in the text below means 4.0.0.
 
 ## Objective
 

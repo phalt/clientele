@@ -386,13 +386,15 @@ class _Transport:
             return bool(selector.select(timeout))
 
     def _read_now(self) -> bytes:
-        if not self._tls_in_tls:
-            return self._socket.recv(_READ_BYTES)
+        import httpcore2
+
+        # Not from the socket: the stream can hold data that arrived together with the 101 response
         try:
-            with _read_timeouts():
-                return self._stream.read(_READ_BYTES, timeout=0.001)
-        except TimeoutError as error:
-            raise BlockingIOError from error
+            return self._stream.read(_READ_BYTES, timeout=0)
+        except httpcore2.ReadError as error:
+            if isinstance(error.__cause__, (BlockingIOError, ssl.SSLWantReadError, ssl.SSLWantWriteError)):
+                raise error.__cause__ from None
+            raise
 
     def _write_now(self, data: memoryview) -> int:
         if not self._tls_in_tls:

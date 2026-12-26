@@ -79,6 +79,8 @@ def _loggable_body(data_payload: typing.Any) -> typing.Any:
 # Sent for server-sent events, unless the user sets them. Compression can delay events until a block is full.
 _SSE_HEADERS = {"Accept": "text/event-stream", "Accept-Encoding": "identity", "Cache-Control": "no-store"}
 
+_JSON_OR_SSE = "application/json, text/event-stream"
+
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
 
@@ -680,7 +682,8 @@ class APIClient:
         context = prepared.context
         config_headers = self.config.headers
         if context.sse is not None:
-            config_headers = _merge_headers(_SSE_HEADERS, _without_other_accept(config_headers))
+            sse_headers = {**_SSE_HEADERS, "Accept": _JSON_OR_SSE} if context.sse.allow_json else _SSE_HEADERS
+            config_headers = _merge_headers(sse_headers, _without_other_accept(config_headers))
         headers = _merge_headers(config_headers, prepared.headers_override)
         stream_kwargs: dict[str, typing.Any] = {
             "params": prepared.query_params,

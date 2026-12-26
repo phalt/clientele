@@ -11,6 +11,7 @@ import pydantic
 from clientele.api import type_utils
 from clientele.api.stream import _sse_decoder, errors, lines, stream
 from clientele.api.stream import sse as sse_types
+from clientele.http import backends
 from clientele.http import response as http_response
 
 ResponseParser = typing.Callable[[typing.Any], typing.Any]
@@ -31,7 +32,7 @@ def parser_factory(
     if isinstance(mode, lines.Lines):
         convert_line = _skip_none(response_parser) if response_parser else line_converter(item_type)
         max_line_size = mode.max_line_size
-        return lambda response: _LineParser(convert_line, max_line_size, response)
+        return lambda response, _last_event_id: _LineParser(convert_line, max_line_size, response)
     sse = mode
     if response_parser is not None:
         if sse.ignore_unknown:
@@ -41,7 +42,14 @@ def parser_factory(
         convert_event: _EventConverter = _skip_none(response_parser)
     else:
         convert_event = _event_converter(item_type, ignore_unknown=sse.ignore_unknown)
-    return lambda response: _EventParser(convert_event, sse, response)
+
+    def new_parser(response: http_response.Response, last_event_id: str) -> stream.BodyParser[typing.Any]:
+        content_type = backends.Headers(response.headers).get("content-type", "")
+        if sse.allow_json and not sse_types.is_event_stream(content_type):
+            return _JSONParser(convert_event, sse.max_event_size, response, last_event_id)
+        return _EventParser(convert_event, sse, response, last_event_id)
+
+    return new_parser
 
 
 def _skip_none(response_parser: ResponseParser) -> ResponseParser:
@@ -57,6 +65,7 @@ class _LineParser:
 
     finished = False
     last_event_id = ""
+    reconnection_time = None
 
     def __init__(
         self,
@@ -92,16 +101,22 @@ _EventConverter = typing.Callable[[sse_types.ServerSentEvent], typing.Any]
 class _EventParser:
     """Implements stream.BodyParser for server-sent events."""
 
-    def __init__(self, convert: _EventConverter, sse: sse_types.SSE, response: http_response.Response) -> None:
+    def __init__(
+        self, convert: _EventConverter, sse: sse_types.SSE, response: http_response.Response, last_event_id: str
+    ) -> None:
         self._convert = convert
         self._sentinel = sse.sentinel
         self._response = response
-        self._decoder = _sse_decoder.SSEDecoder(sse.max_event_size)
+        self._decoder = _sse_decoder.SSEDecoder(sse.max_event_size, last_event_id)
         self.finished = False
 
     @property
     def last_event_id(self) -> str:
         return self._decoder.last_event_id
+
+    @property
+    def reconnection_time(self) -> int | None:
+        return self._decoder.reconnection_time
 
     def feed(self, chunk: bytes) -> typing.Iterator[typing.Any]:
         events = self._decoder.decode(chunk)
@@ -109,13 +124,7 @@ class _EventParser:
             if event.data == self._sentinel:
                 self.finished = True
                 return
-            try:
-                item = self._convert(event)
-            except _InvalidEvent as error:
-                raise errors.StreamValidationError(
-                    self._response, f"Event {event.event!r} does not match the item type of the stream", event
-                ) from error.validation_error
-            if item is not _SKIP:
+            if (item := _convert_event(self._convert, event, self._response, f"Event {event.event!r}")) is not _SKIP:
                 yield item
 
     def _next_event(self, events: typing.Iterator[sse_types.ServerSentEvent]) -> sse_types.ServerSentEvent | None:
@@ -125,13 +134,64 @@ class _EventParser:
             raise errors.EventTooLarge(self._response, str(error)) from error
 
     def end(self) -> typing.Iterator[typing.Any]:
+        if self._sentinel is None:
+            return iter(())
         # Some servers close the connection without the blank line after the sentinel.
-        if self._sentinel is not None and self._decoder.incomplete_data != self._sentinel:
+        self.finished = self._decoder.incomplete_data == self._sentinel
+        if not self.finished:
             where = "inside an event" if self._decoder.in_event else "after an event"
             raise errors.StreamIncomplete(
                 self._response, f"The stream ended {where}, before the sentinel {self._sentinel!r}"
             )
         return iter(())
+
+
+class _JSONParser:
+    """Implements stream.BodyParser for a JSON response, which is read as the data of one event."""
+
+    reconnection_time = None
+
+    def __init__(
+        self, convert: _EventConverter, max_size: int | None, response: http_response.Response, last_event_id: str
+    ) -> None:
+        self.finished = False
+        self.last_event_id = last_event_id
+        self._convert = convert
+        self._max_size = max_size
+        self._response = response
+        self._body = bytearray()
+
+    def feed(self, chunk: bytes) -> typing.Iterator[typing.Any]:
+        self._body += chunk
+        if self._max_size is not None and len(self._body) > self._max_size:
+            raise errors.EventTooLarge(
+                self._response,
+                f"The JSON response is larger than max_event_size ({self._max_size} bytes). "
+                "Set a higher max_event_size, or None for no limit.",
+            )
+        return iter(())
+
+    def end(self) -> typing.Iterator[typing.Any]:
+        self.finished = True
+        return self._item()
+
+    def _item(self) -> typing.Iterator[typing.Any]:
+        if not self._body and self._response.status_code == 202:
+            return
+        event = sse_types.ServerSentEvent(data=self._body.decode("utf-8-sig", errors="replace"))
+        if (item := _convert_event(self._convert, event, self._response, "The JSON response")) is not _SKIP:
+            yield item
+
+
+def _convert_event(
+    convert: _EventConverter, event: sse_types.ServerSentEvent, response: http_response.Response, name: str
+) -> typing.Any:
+    try:
+        return convert(event)
+    except _InvalidEvent as error:
+        raise errors.StreamValidationError(
+            response, f"{name} does not match the item type of the stream", event
+        ) from error.validation_error
 
 
 class _InvalidEvent(Exception):

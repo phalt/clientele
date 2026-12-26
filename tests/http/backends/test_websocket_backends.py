@@ -15,6 +15,7 @@ from concurrent import futures
 import httpx2
 import pytest
 import trustme
+from websockets.utils import accept_key
 
 from clientele import api
 from clientele.api import AsyncWebSocket, WebSocket
@@ -218,6 +219,33 @@ def test_sync_tls_through_a_tls_proxy(tls_server, ca_bundle, tls_context):
 
     url = ""
     asyncio.run(main())
+
+
+def test_a_message_in_the_same_packet_as_the_response():
+    def serve() -> None:
+        connection, _ = listener.accept()
+        with connection:
+            request = connection.recv(65536).decode()
+            key = next(
+                line.split(": ")[1] for line in request.splitlines() if line.lower().startswith("sec-websocket-key")
+            )
+            connection.sendall(
+                b"HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+                b"Sec-WebSocket-Accept: " + accept_key(key).encode() + b"\r\n\r\n\x81\x05first\x88\x02\x03\xe8"
+            )
+            connection.recv(65536)
+
+    with socket.create_server(("127.0.0.1", 0)) as listener, futures.ThreadPoolExecutor() as pool:
+        serving = pool.submit(serve)
+        client = api.APIClient(base_url=f"http://127.0.0.1:{listener.getsockname()[1]}")
+
+        @client.websocket("/")
+        def connect(result: WebSocket[str, str]) -> WebSocket[str, str]:
+            return result
+
+        with connect() as opened:
+            assert list(opened) == ["first"]
+        serving.result()
 
 
 def test_without_wsproto():

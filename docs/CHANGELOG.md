@@ -1,11 +1,5 @@
 # Change log
 
-## 4.1.0 UNRELEASED
-
-- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the aiohttp backend. With other backends, the call raises `NotImplementedError`. See [WebSockets](https://docs.clientele.dev/api-websocket/).
-- **Testing:** `FakeHTTPBackend.queue_websocket(path, messages)` queues a WebSocket, and returns what the client sent.
-- **Custom HTTP backends:** the new methods `open_sync_websocket` and `open_async_websocket` are optional.
-
 ## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
@@ -19,6 +13,9 @@ This is a major release: entries marked **Breaking** or **Behaviour change** nee
 - **Breaking:** Python 3.10 is no longer supported. Clientele needs Python 3.11 or later.
 - **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must [implement the new methods](https://docs.clientele.dev/api-http-backends/#migrate-a-custom-backend-to-400). The methods take an optional `read_timeout`, and header lookup on the stream response ignores case.
 - **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
+- **Reconnection:** `streaming_response=SSE(max_reconnects=5)` connects again if the connection ends or fails, and continues after the last event. It is off by default, and for GET only.
+- **JSON or server-sent events:** `streaming_response=SSE(allow_json=True)` also accepts an `application/json` response, and gives it as one item. MCP servers answer with either.
+- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the aiohttp backend. With other backends, the call raises `NotImplementedError`. See [WebSockets](https://docs.clientele.dev/api-websocket/). For custom HTTP backends, the new methods `open_sync_websocket` and `open_async_websocket` are optional.
 - **Breaking, streaming:** if the connection fails while a stream is read, the loop raises `StreamConnectionError`, or its subclass `StreamTimeout`, with every HTTP backend. It raised the exception of the HTTP library, which is now the `__cause__`.
 - **Breaking, streaming:** a stream of a union (e.g. `Iterator[Cat | Dog]`) gives models. It gave dicts, without validation. A line that matches no member raises `pydantic.ValidationError`. On Python 3.11, use `typing_extensions.TypedDict` for a TypedDict in a union.
 - **Breaking, streaming:** a line longer than 10 MiB raises `LineTooLarge`, so that a server can't use all the memory. Use `streaming_response=Lines(max_line_size=...)` to change the limit.
@@ -34,6 +31,7 @@ This is a major release: entries marked **Breaking** or **Behaviour change** nee
 - **Streaming, aiohttp backend:** the timeout limits connecting and the wait for each read instead of the whole stream, so long-lived streams no longer die after the timeout. A stream that goes quiet for longer than the timeout raises `StreamTimeout`.
 - **Testing:** `FakeHTTPBackend.queue_stream(path, chunks, *, status_code, headers)` queues a streaming response. Streaming a response queued with `queue_response` is deprecated. `queue_error` now also works for streams.
 - **Testing:** `ResponseFactory.sse(*events)` makes the chunks of a server-sent events response for `queue_stream`.
+- **Testing:** `FakeHTTPBackend.queue_websocket(path, messages)` queues a WebSocket, and returns what the client sent.
 - `typing_extensions.TypedDict` classes are now treated as TypedDicts, so they work in `response_map` and get the same "Expected dict" `TypeError` as `typing.TypedDict`. On Python 3.11, use them for TypedDicts nested in other types, such as `list[UserDict]`. `typing-extensions` is now a declared dependency; it was already installed with pydantic.
 - Generated clients get the same field names whichever Python runs `clientele generate`: a property named `type` is now `type_` on 3.11 too, as it already was on 3.12 and later.
 
