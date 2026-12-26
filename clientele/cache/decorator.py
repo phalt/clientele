@@ -87,7 +87,9 @@ def memoize(
             else:
                 cache_key = generate_cache_key(func, args, kwargs, path_template)
                 if client is not None:
-                    cache_key = f"{_client_scope(client, kwargs.get('headers'))}{cache_key}"
+                    # Two functions can call one path, and return different types
+                    scope = _client_scope(client, kwargs.get("headers"))
+                    cache_key = f"{func.__module__}.{getattr(func, '__qualname__', '')}:{scope}{cache_key}"
                 return f"{http_method}:{cache_key}" if http_method else cache_key
 
         @functools.wraps(func)
