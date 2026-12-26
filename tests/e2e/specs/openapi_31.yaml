@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info: {title: OpenAPI 3.1, version: "1"}
+paths:
+  /things:
+    parameters:
+      - {name: cursor, in: query, schema: {type: [string, "null"]}}
+      - {$ref: "#/components/parameters/Limit"}
+    get:
+      operationId: list_things
+      responses: {"200": {$ref: "#/components/responses/Things"}}
+components:
+  parameters:
+    Limit: {name: limit, in: query, schema: {type: [integer, "null"]}}
+  responses:
+    Things:
+      description: OK
+      content: {application/json: {schema: {type: object, properties: {name: {type: [string, "null"]}, things: {type: array, items: {$ref: "#/components/schemas/Thing"}}}}}}
+  schemas:
+    Thing:
+      type: object
+      required: [id, kind]
+      properties:
+        id: {type: [string, integer]}
+        kind: {const: thing}
+        parent: {anyOf: [{$ref: "#/components/schemas/Thing"}, {type: "null"}]}
+        deleted: {type: [string, "null"], format: date-time}

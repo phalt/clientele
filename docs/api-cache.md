@@ -1,224 +1,183 @@
-# 💾 Caching
+# Caching
 
-Clientele provides built-in support for caching HTTP GET requests using the `@memoize` decorator.
-
-## Quick Start
+Put `@cache.memoize` above `@client.get` to cache the result of a function:
 
 ```python
 from clientele import api, cache
 
 client = api.APIClient(base_url="https://api.example.com")
 
-@cache.memoize(ttl=300)  # Cache for 5 minutes
-@client.get("/users/{id}")
-def get_user(result: dict, id: int) -> dict:
+
+@cache.memoize(ttl=300)  # 5 minutes
+@client.get("/users/{user_id}")
+def get_user(result: dict, user_id: int) -> dict:
     return result
 
-# First call - hits the API
-user = get_user(id=123)
 
-# Second call - returns cached result
-user = get_user(id=123)  # No HTTP request made!
+get_user(user_id=123)  # Sends a request
+get_user(user_id=123)  # Returns the cached result
 ```
 
-## How It Works
+It works in the same way on `async def` functions.
 
-The `@memoize` decorator:
+!!! warning "Only cache GET requests"
+    POST, PUT, PATCH and DELETE change data on the server, and the request body is not part of the cache key.
 
-1. **Extracts request context** from the underlying `@client.get()` decorator
-2. **Generates cache keys** from the HTTP method, path template, and function parameters
-3. **Checks the cache** before executing the HTTP request
-4. **Stores results** with optional TTL (time-to-live) expiration
-5. **Respects LRU eviction** when the cache reaches its maximum size
+## Options
 
-!!! warning "GET Requests Only"
-    Only use `@memoize` with GET requests (idempotent operations). POST/PUT/PATCH/DELETE should **not** be cached as they modify server state.
+| Parameter | Default | Description |
+|---|---|---|
+| `ttl` | `None` | How long to keep a result, in seconds. `None` means no limit |
+| `key` | `None` | A function that makes the cache key |
+| `backend` | `None` | Where to store results. `None` means the `cache_backend` of the config, or a shared `MemoryBackend` if there is none |
+| `enabled` | `True` | Set to `False` to turn the cache off |
 
-## Configuration
+A result of `None` is not cached. A [streamed](api-stream.md) function can't be cached.
 
-### Basic TTL (Time-To-Live)
+## Set the cache key
 
-Set how long cached responses remain valid:
-
-```python
-@memoize(ttl=300)  # 5 minutes
-@client.get("/pokemon/{id}")
-def get_pokemon(result: dict, id: int) -> dict:
-    return result
-```
-
-### Custom Cache Keys
-
-Override the default key generation with a custom function:
+The default key has the function, the headers, the URL and the arguments, so you usually don't need your own. If you do, pass a function. It gets the arguments of the call, without `result` and `response`:
 
 ```python
-@memoize(
-    ttl=600,
-    key=lambda user_id: f"user:{user_id}"  # Custom key format
-)
+@cache.memoize(ttl=600, key=lambda user_id: f"user:{user_id}")
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
     return result
 ```
 
-The custom key function receives all parameters **except** `result` and `response` (which are injected by Clientele).
+!!! warning "Your key replaces the whole default key"
+    It has no headers and no base URL. If the response depends on who is signed in, put the user in the key, or one user can get the response of another.
 
-### Conditional Caching
-
-Enable or disable caching based on configuration:
+## Turn the cache off
 
 ```python
 import os
 
 ENABLE_CACHE = os.getenv("ENABLE_CACHE", "true") == "true"
 
-@memoize(ttl=300, enabled=ENABLE_CACHE)
-@client.get("/pokemon/{id}")
-def get_pokemon(result: dict, id: int) -> dict:
+
+@cache.memoize(ttl=300, enabled=ENABLE_CACHE)
+@client.get("/users/{user_id}")
+def get_user(result: dict, user_id: int) -> dict:
     return result
 ```
 
-### Custom Backend
+## Change the cache backend
 
-Swap the default in-memory backend for your own:
+The default `MemoryBackend` keeps 128 results in the memory of one process. When it is full, it removes the result that was used least recently.
 
-```python
-from clientele.cache import memoize, MemoryBackend
-
-# Create a backend with smaller cache size
-small_cache = MemoryBackend(max_size=50)
-
-@memoize(ttl=300, backend=small_cache)
-@client.get("/items/{id}")
-def get_item(result: dict, id: int) -> dict:
-    return result
-```
-
-Alternatively you can set it through the `BaseConfig` object to prevent constantly setting it through the decorator:
+Set a backend for all the functions of a client in the config:
 
 ```python
 from clientele import api, cache
 
-client = api.APIClient(config=api.BaseConfig(
-    base_url="https://myapi.com/",
-    # Set to your own backend here
-    cache_backend=cache.MemoryBackend
-))
+client = api.APIClient(
+    config=api.BaseConfig(
+        base_url="https://api.example.com",
+        cache_backend=cache.MemoryBackend(max_size=1000),
+    )
+)
+```
 
-@cache.memoize(ttl=300)
-@client.get("/items/{id}")
-def get_item(result: dict, id: int) -> dict:
+Set the config before you decorate the functions. `memoize` reads `cache_backend` when it decorates a function, so a later `client.configure()` does not change it.
+
+Or set a backend for one function:
+
+```python
+small_cache = cache.MemoryBackend(max_size=50)
+
+
+@cache.memoize(ttl=300, backend=small_cache)
+@client.get("/items/{item_id}")
+def get_item(result: dict, item_id: int) -> dict:
     return result
 ```
 
+## Write a cache backend
 
-## Async Support
-
-The `@memoize` decorator works seamlessly with async functions:
-
-```python
-@memoize(ttl=300)
-@client.get("/users/{id}")
-async def get_user(result: dict, id: int) -> dict:
-    return result
-
-# Usage
-user = await get_user(id=123)
-user = await get_user(id=123)  # Cached!
-```
-
-## Cache Key Generation
-
-Cache keys are automatically generated from:
-
-1. **HTTP method** - Prepended to the key (e.g., `GET:`)
-2. **Path template** - The API endpoint path
-3. **Function parameters** - Sorted alphabetically for consistency
-
-Example cache keys:
+To share a cache between processes, subclass `cache.CacheBackend`. This one uses Redis:
 
 ```python
-# GET /pokemon/{id} with id=25
-# Key: "GET:/pokemon/{id}:id=25"
-
-# GET /search with query="python", limit=10
-# Key: "GET:/search:limit=10:query=python"
-```
-
-### Excluded Parameters
-
-The following parameters are **automatically excluded** from cache keys because they are injected by Clientele at runtime:
-
-- `result` - The parsed response object
-- `response` - The raw HTTP response
-- `data` - The request body
-
-## Writing a Custom Backend
-
-The `MemoryBackend` is suitable for single-process applications.
-
-For production systems, you may want Redis, Memcached, or disk-based caching.
-
-### Redis Backend example
-
-Implement the `CacheBackend` protocol:
-
-```python
-import redis
+import pickle
 from typing import Any, Optional
+
+import redis
 from clientele import cache
 
+
 class RedisBackend(cache.CacheBackend):
-    """Redis-based cache backend example."""
-    
+    """Cache responses in Redis."""
+
     def __init__(self, redis_url: str):
         self.redis = redis.from_url(redis_url)
-    
+
     def get(self, key: str) -> Optional[Any]:
         """Retrieve a value from Redis."""
-        import pickle
         data = self.redis.get(key)
         if data is None:
             return None
         return pickle.loads(data)
-    
+
     def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
         """Store a value in Redis with optional TTL."""
-        import pickle
         serialized = pickle.dumps(value)
         if ttl is not None:
             self.redis.setex(key, ttl, serialized)
         else:
             self.redis.set(key, serialized)
-    
+
     def delete(self, key: str) -> None:
         """Remove a value from Redis."""
         self.redis.delete(key)
-    
+
     def clear(self) -> None:
-        """Clear all values (use with caution!)."""
+        """Clear all values in the Redis database, including those that Clientele did not write."""
         self.redis.flushdb()
-    
+
     def exists(self, key: str) -> bool:
         """Check if a key exists in Redis."""
         return bool(self.redis.exists(key))
 ```
 
-### Using Your Custom Backend
+Unpickling runs code. Use `pickle` only with a Redis server that nobody else can write to. If others can, store JSON instead.
+
+Pass an instance as `backend` or `cache_backend`:
 
 ```python
-from clientele import cache
-
-# Create and configure your backend
 redis_cache = RedisBackend(redis_url="redis://localhost:6379/0")
 
-# Use per-decorator
+
 @cache.memoize(ttl=300, backend=redis_cache)
-@client.get("/users/{id}")
-def get_user(result: dict, id: int) -> dict:
+@client.get("/users/{user_id}")
+def get_user(result: dict, user_id: int) -> dict:
     return result
 ```
 
-- [API Configuration](api-configuration.md) - General API client configuration
-- [Async Support](api-async.md) - Using async/await with Clientele
-- [Testing](api-testing.md) - How to test code that uses caching
+## How the default key is made
+
+The key has these parts:
+
+1. The HTTP method.
+2. The module and name of the function, because two functions can call one path and return different types.
+3. A digest of the headers, if there are any, so users with different credentials never share a response.
+4. The base URL and the path template.
+5. The arguments, sorted by name. `%`, `:` and `=` in text are escaped (`%25`, `%3A` and `%3D`).
+
+Example cache keys:
+
+```python
+# GET /pokemon/{id} with id=25
+# Key: "GET:my_app.clients.get_pokemon:https://pokeapi.co/api/v2/pokemon/{id}:id=25"
+
+# GET /search with query="python", limit=10
+# Key: "GET:my_app.clients.search:https://api.example.com/search:limit=10:query=python"
+
+# The same request with headers
+# Key: "GET:my_app.clients.search:0f1c2d3e4a5b6c7d@https://api.example.com/search:limit=10:query=python"
+```
+
+`result`, `response` and `data` are not in the key.
+
+### Credentials that are not in the key
+
+The digest has the headers of the client, the request and the HTTP backend, and the `auth`, `cookies` and `params` in the `client_options` of `HttpxHTTPBackend`. It can't have credentials that your own HTTP backend adds when it sends a request. For these, set a `key` that has the user in it.

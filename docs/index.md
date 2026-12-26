@@ -1,20 +1,15 @@
-# ⚜️ Clientele
+# Clientele
 
-## What is Clientele?
+**Your LLM's favourite Python API client.**
 
-Clientele is a comprehensive framework for building and maintaining API Integrations.
-
-Focus on the functionality and the data you want from an API, and let Clientele handle the rest.
-
-Build, test, and maintain API integrations confidently.
-
+Clientele is a strongly typed framework for API interactions. You write function signatures. Clientele handles the HTTP.
 
 <div style="text-align: center; padding-top:10px;">
 <p>
     <a href="https://pypi.org/project/clientele">
     <img alt="Package version" src="https://img.shields.io/pypi/v/clientele?color=%2334D058&label=latest%20version">
     </a>
-    <img alt="Python versions" src="https://img.shields.io/badge/python-3.10+-blue">
+    <img alt="Python versions" src="https://img.shields.io/badge/python-3.11+-blue">
     <img alt="PyPI - License" src="https://img.shields.io/pypi/l/clientele">
     <a href="https://codecov.io/github/phalt/clientele">
     <img alt="codecov" src="https://codecov.io/github/phalt/clientele/graph/badge.svg?token=7OH7QLCGBM">
@@ -23,115 +18,158 @@ Build, test, and maintain API integrations confidently.
     <img alt="PyPI Downloads" src="https://static.pepy.tech/personalized-badge/clientele?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=Downloads">
     </a>
 </p>
-<p>
-    <img alt="Pydantic Badge" src="https://img.shields.io/badge/Data_validation-pydantic-violet?style=flat">
-    <img alt="Http Badge" src="https://img.shields.io/badge/HTTP-Customisable-blue?style=flat">
-</p>
 </div>
 
-## Example code
+## Install
+
+```sh
+uv add clientele
+```
+
+Or use `pip install clientele`. Clientele needs Python 3.11 or later.
+
+## Example
 
 ```python
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2/")
+client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+
 
 class Pokemon(BaseModel):
+    id: int
     name: str
 
+
 @client.get("/pokemon/{id}")
-def get_pokemon_name(result: Pokemon, id: int) -> str:
-    return result.name
-```
-
-[See more examples](https://docs.clientele.dev/api-examples/)
-
-## Why use Clientele?
-
-- **A comfortable abstraction** - Encourages consistency and focus on the functionality.
-- **Easy to learn** - Clientele is visually similar to popular python API server frameworks.
-- **Easy to test** - All the testing tools you need to maintain API integrations.
-- **Easy to configure** - Sensible HTTP defaults and plenty of hooks for customisation.
-- **Easy data validation** - Built in data validation using [Pydantic](https://docs.pydantic.dev/latest/).
-- **Core built-ins** - Caching, Network, and Retry handling built specifically for HTTP.
-- **Use your own HTTP** - Clientele can support any Python HTTP library.
-- **OpenAPI support** - Build your own client, or scaffold one from an OpenAPI schema.
-- **GraphQL support** - Clientele has a GraphQLClient tailored for GraphQL APIs.
-
-## Async support
-
-```python
-@client.get("/pokemon/{id}")
-async def get_pokemon_name(result: Pokemon, id: int) -> str:
-    return result.name
-```
-
-## Automatic data validation
-
-```python
-from clientele import api as clientele_api
-from .my_pydantic_models import CreateBookRequest, CreateBookResponse
-
-client = clientele_api.APIClient(base_url="http://localhost:8000")
-
-
-@client.post("/books")
-def create_book(result: CreateBookResponse, data: CreateBookRequest) -> CreateBookResponse:
+def get_pokemon(result: Pokemon, id: int) -> Pokemon:
+    """Fetch one Pokemon by its id."""
     return result
 ```
 
-## GraphQL support
-
-```python
-from pydantic import BaseModel
-from clientele.graphql import GraphQLClient
-
-client = GraphQLClient(base_url="https://api.github.com/graphql")
-
-class Repository(BaseModel):
-    name: str
-    stargazerCount: int
-
-class RepositoryQueryData(BaseModel):
-    repository: Repository
-
-class RepositoryQueryResponse(BaseModel):
-    data: RepositoryQueryData
-
-@client.query("""
-    query($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-            name
-            stargazerCount
-        }
-    }
-""")
-def get_repo(result: RepositoryQueryResponse, owner: str, name: str) -> Repository:
-    return result.data.repository
+```pycon
+>>> get_pokemon(id=25)
+Pokemon(id=25, name='pikachu')
 ```
 
-## Works with Python API frameworks
+You never pass `result`. Clientele fills it with the validated response.
 
-Building an API service in Python? Clientele can build you a client library in seconds.
+[See more examples](api-examples.md)
 
-Clientele is built and tested to be 100% compatible with the OpenAPI schemas generated from:
+## The signature describes the API call
 
-- **FastAPI**
-- **Django REST Framework** via **drf-spectacular**
-- **Django Ninja**
+Write one decorated function for each API operation. If you have written a FastAPI route, you know the syntax.
 
-See the working demos in our [`server_examples/`](https://github.com/phalt/clientele/tree/main/server_examples) directory.
+| You write | Clientele handles |
+|---|---|
+| `@client.get("/pokemon/{id}")` | Method and URL |
+| `id: int` | Path parameter |
+| `limit: int` | Query parameter |
+| `data: NewUser` | JSON request body |
+| `result: Pokemon` | Validated response body |
 
-## OpenAPI support
+Use `async def` for an async request. One client can have both sync and async functions.
 
-Clientele can create scaffolding for an API client from an OpenAPI schema with:
+## Typed arguments, responses and errors
 
-- **Pydantic models** generated from the schema objects.
-- **Decorated function signatures** generated from schema operations.
-- **Async support** if you want a client with concurrency.
-- **A tiny output** that is only 3 files big.
-- **Regeneration-friendly** - update your API, regenerate, review the git diff, then ship it!
-- **Formatted code** thanks to [Ruff](https://docs.astral.sh/ruff/).
+ty, mypy and pyright reject a call with a wrong argument. Pydantic validates the response, and names the field that is wrong.
 
-![generate_gif](https://raw.githubusercontent.com/phalt/clientele/refs/heads/main/docs/clientele_generate.gif)
+Give each status code its own type, then match on it:
+
+```python
+from clientele import api
+from pydantic import BaseModel
+
+client = api.APIClient(base_url="https://api.example.com")
+
+
+class NewUser(BaseModel):
+    name: str
+
+
+class User(BaseModel):
+    id: int
+    name: str
+
+
+class NameTaken(BaseModel):
+    suggestion: str
+
+
+@client.post("/users", response_map={201: User, 409: NameTaken})
+def create_user(result: User | NameTaken, data: NewUser) -> User | NameTaken:
+    return result
+
+
+match create_user(data=NewUser(name="Ada")):
+    case User(id=id):
+        print(f"Created {id}")
+    case NameTaken(suggestion=name):
+        print(f"Try {name}")
+```
+
+A status code that is not in the map raises an [`APIException`](api-exceptions.md).
+
+## Change the HTTP, keep the signature
+
+Caching and retries are decorators:
+
+```python
+from clientele import cache, retries
+
+
+@cache.memoize(ttl=300)
+@retries.retry(attempts=3)
+@client.get("/pokemon/{id}")
+def get_pokemon(result: Pokemon, id: int) -> Pokemon:
+    return result
+```
+
+- [HTTP library](api-http-backends.md): httpx2, niquests, requests, aiohttp, or your own
+- [Caching](api-cache.md): in memory, or your own backend
+- [Retries](api-retries.md): by status code, with backoff
+- Protocols: REST, [streaming](api-stream.md) and [GraphQL](api-graphql.md)
+
+## Generate it from OpenAPI
+
+You get a function for each operation and a Pydantic model for each schema:
+
+```sh
+uv add "clientele[cli]"
+uv run clientele start-api -f openapi.json -o my_client/
+```
+
+![clientele start-api generating a typed API client from an OpenAPI schema](clientele_start_api.svg)
+
+When the API changes, add `--regen` and review the diff.
+
+Clientele is tested with the schemas of [FastAPI](server-fastapi.md), [Django REST Framework](server-drf.md) (with drf-spectacular) and [Django Ninja](server-django-ninja.md). [`server_examples/`](https://github.com/phalt/clientele/tree/main/server_examples) has a working demo of each.
+
+## Test it without a network
+
+The fake backend returns the responses you queue and records each request:
+
+```python
+from clientele.testing import ResponseFactory, configure_client_for_testing
+
+fake = configure_client_for_testing(client)
+fake.queue_response("/pokemon/25", ResponseFactory.ok({"id": 25, "name": "pikachu"}))
+
+assert get_pokemon(id=25).name == "pikachu"
+assert fake.requests[0]["method"] == "GET"
+```
+
+[Read the testing guide](api-testing.md)
+
+## Use it with an LLM
+
+Each function is also an agent tool. Register it in Pydantic AI, the OpenAI Agents SDK or an MCP server: they build the tool schema from the signature and the docstring.
+
+To have a coding agent write the client, give it this prompt:
+
+```text
+Read https://clientele.dev/llms.txt. Write a Clientele client for <API docs URL> that covers <operations>. Test each function with `configure_client_for_testing`. Run the type checker and the tests.
+```
+
+[clientele.dev](https://clientele.dev) has more prompts, and rules for your `AGENTS.md`.

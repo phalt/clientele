@@ -8,11 +8,11 @@ install:  ## Install requirements ready for development
 	uv sync
 
 deploy-docs:  ## Build and deploy the documentation
-	uv run mkdocs build
-	uv run mkdocs gh-deploy
+	uv run zensical build --clean --strict
+	uv run ghp-import --no-jekyll --push --force --message "Deploy docs" site
 
 docs-serve:  ## Run a local documentation server
-	uv run mkdocs serve
+	uv run zensical serve
 
 release:  ## Build a new version and release it
 	uv build
@@ -20,6 +20,9 @@ release:  ## Build a new version and release it
 
 ty: ## Run a static syntax check
 	uv run ty check .
+
+lint-imports: ## Check the import contracts in pyproject.toml
+	uv run lint-imports
 
 format: ## Format the code correctly
 	uv run ruff format .
@@ -29,6 +32,7 @@ clean:  ## Clear any cache files and test files
 	rm -rf .ty_cache
 	rm -rf .pytest_cache
 	rm -rf .ruff_cache
+	rm -rf .import_linter_cache
 	rm -rf test_output
 	rm -rf site/
 	rm -rf dist/
@@ -39,6 +43,13 @@ clean:  ## Clear any cache files and test files
 
 test:  ## Run tests
 	uv run pytest -vvv -x --cov=clientele --cov-report=term-missing --cov-report=html --cov-config=pyproject.toml
+
+test-requests-urllib3:  ## Run the requests backend tests with the real urllib3, not niquests' replacement
+	uv run --isolated --no-project --with-editable . --with requests --with responses --with pytest --with pytest-asyncio --with pytest-httpserver --with pytest-httpx2 \
+		pytest tests/http/backends/test_requests_backend.py
+
+test-e2e:  ## Run the end-to-end tests, and build and install the wheel
+	uv run pytest tests/e2e -m "install or not install"
 
 shell:  ## Run an ipython shell
 	uv run ipython

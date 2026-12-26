@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import keyword
+import re
 import sys
 import textwrap
 
@@ -29,8 +31,7 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     on OpenAPI 3.1 features like type arrays (e.g., type: ['string', 'null']).
 
     Note: This function only normalizes OpenAPI 3.x specs. Swagger 2.x specs are
-    parsed as-is and will be auto-converted by cicerone (though they should be
-    rejected by _prepare_spec).
+    parsed as-is, and _prepare_spec rejects them.
     """
     import json
     import pathlib
@@ -39,6 +40,14 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     from cicerone import parse as cicerone_parse
 
     from clientele.generators.cicerone_compat import normalize_openapi_31_spec
+
+    def with_string_keys(node):
+        # YAML reads an unquoted response code (`200:`) as a number, but OpenAPI keys are strings
+        if isinstance(node, dict):
+            return {str(key): with_string_keys(value) for key, value in node.items()}
+        if isinstance(node, list):
+            return [with_string_keys(item) for item in node]
+        return node
 
     assert url or file, "Must pass either a URL or a file"
 
@@ -61,7 +70,7 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     elif file is not None:
         # Read file content
         file_path = pathlib.Path(file)
-        content = file_path.read_text()
+        content = file_path.read_text(encoding="utf-8")
 
         # Parse based on file extension
         if file_path.suffix.lower() in [".yaml", ".yml"]:
@@ -70,6 +79,11 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
             spec_dict = json.loads(content)
     else:  # pragma: no cover - guarded by the assert above
         raise AssertionError("Must pass either a URL or a file")
+
+    spec_dict = with_string_keys(spec_dict)
+    if isinstance(info := spec_dict.get("info"), dict) and "version" in info:
+        # YAML also reads an unquoted `version: 1.0` as a number
+        info["version"] = str(info["version"])
 
     # Only normalize if this is OpenAPI 3.x (not Swagger 2.x)
     # Check for 'openapi' field to identify OpenAPI 3.x specs
@@ -85,9 +99,16 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
 
 
 def _prepare_spec(console, url: str | None = None, file: str | None = None):
+    from clientele.generators.shared import utils
+
     spec = _load_openapi_spec(url=url, file=file)
-    console.log(f"Found API specification: {spec.info.title} | version {spec.info.version}")
+    title, api_version = utils.terminal_text(spec.info.title), utils.terminal_text(spec.info.version)
+    console.log(f"Found API specification: {title} | version {api_version}")
     major, _, _ = str(spec.version).partition(".")
+    if "swagger" in spec.raw and "openapi" not in spec.raw:
+        # cicerone gives a document without `openapi` the version 3.0.0, but it doesn't convert Swagger 2.0
+        console.log("[red]Clientele only supports OpenAPI version 3.0.0 and up, and this is a Swagger 2.0 document")
+        return None
     if major and int(major) < 3:
         console.log(f"[red]Clientele only supports OpenAPI version 3.0.0 and up, and you have {spec.version}")
         return None
@@ -141,7 +162,7 @@ def generate_basic(output):
     generator.generate()
 
 
-def scaffold_api(url, file, output, asyncio=False, regen=False):
+def scaffold_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None):
     """
     Scaffold an API client from an OpenAPI schema.
     """
@@ -153,11 +174,36 @@ def scaffold_api(url, file, output, asyncio=False, regen=False):
 
     spec = _prepare_spec(console=console, url=url, file=file)
     if not spec:
-        return
-    generator = APIGenerator(spec=spec, asyncio=asyncio, regen=regen, output_dir=output, url=url, file=file)
+        sys.exit(1)
+    generator = APIGenerator(
+        spec=spec,
+        asyncio=asyncio,
+        regen=regen,
+        output_dir=output,
+        url=url,
+        file=file,
+        env_prefix=env_prefix,
+        base_class=base_class,
+    )
     if generator.prevent_accidental_regens():
         generator.generate()
         console.log("\n[green]⚜️ client generated! ⚜️ \n")
+
+
+def _validate_env_prefix(ctx, param, value):
+    if value is not None and not re.fullmatch(r"[A-Za-z0-9_]*", value):
+        raise click.BadParameter("may only contain letters, digits and underscores")
+    return value
+
+
+def _validate_base_class(ctx, param, value):
+    # A dotted path `module.attr`; it's imported by the generated schemas.py, not at generation time
+    if value is None:
+        return value
+    parts = value.split(".")
+    if len(parts) < 2 or not all(part.isidentifier() and not keyword.iskeyword(part) for part in parts):
+        raise click.BadParameter("must be a dotted path to a class, e.g. my_app.models.Base")
+    return value
 
 
 @click.command()
@@ -166,7 +212,19 @@ def scaffold_api(url, file, output, asyncio=False, regen=False):
 @click.option("-o", "--output", help="Directory for the generated client", required=True)
 @click.option("-a", "--asyncio", is_flag=True, help="Generate async client")
 @click.option("-r", "--regen", is_flag=True, help="Regenerate client")
-def start_api(url, file, output, asyncio=False, regen=False):
+@click.option(
+    "--env-prefix",
+    default=None,
+    callback=_validate_env_prefix,
+    help='Environment variable prefix for the generated Config (default: the output directory name, e.g. MY_CLIENT_). Pass "" for no prefix.',  # noqa: E501
+)
+@click.option(
+    "--base-class",
+    default=None,
+    callback=_validate_base_class,
+    help="Dotted path to a pydantic.BaseModel subclass for generated models to inherit from, e.g. my_app.models.Base",
+)
+def start_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None):
     """
     Set up a new API Client
 
@@ -178,13 +236,29 @@ def start_api(url, file, output, asyncio=False, regen=False):
     if -a / --asyncio is provided, generates an async client.
 
     if -r / --regen is provided, regenerates the client even if files exist.
+
+    --env-prefix sets the environment variable prefix the generated Config reads
+    (default: the output directory name, e.g. MY_CLIENT_BASE_URL). Pass "" for none.
+    Only used when config.py is created; an existing config.py is never overwritten.
+
+    --base-class makes generated models subclass the given class (a pydantic.BaseModel
+    subclass, e.g. my_app.models.Base) instead of pydantic.BaseModel. Enums and list
+    models are unchanged.
     """
     if not url and not file:
         # No schema provided, generate basic scaffold
         generate_basic(output=output)
     else:
         # Schema provided, generate full client
-        scaffold_api(url=url, file=file, output=output, asyncio=asyncio, regen=regen)
+        scaffold_api(
+            url=url,
+            file=file,
+            output=output,
+            asyncio=asyncio,
+            regen=regen,
+            env_prefix=env_prefix,
+            base_class=base_class,
+        )
 
 
 cli_group.add_command(version)

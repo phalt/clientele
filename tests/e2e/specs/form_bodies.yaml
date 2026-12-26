@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info: {title: Request bodies that aren't JSON, version: "1"}
+paths:
+  /token:
+    post:
+      operationId: create_token
+      requestBody: {content: {application/x-www-form-urlencoded: {schema: {$ref: "#/components/schemas/Credentials"}}}}
+      responses: &done {"204": {description: Done}}
+  /inline:
+    post:
+      operationId: post_inline
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grantType]
+              properties: {grantType: {type: string}, ids: {type: array, items: {type: integer}}, public: {type: boolean}, until: {type: string, format: date-time}}
+      responses: *done
+  /files:
+    post:
+      operationId: upload_files
+      requestBody: {content: {multipart/form-data: {schema: {$ref: "#/components/schemas/Upload"}}}}
+      responses: *done
+  /image:
+    put:
+      operationId: put_image
+      requestBody: {content: {image/png: {schema: {type: string, format: binary}}}}
+      responses: *done
+  /no-schema:
+    put:
+      operationId: put_bytes
+      requestBody: {content: {application/octet-stream: {}}}
+      responses: *done
+  /text:
+    post:
+      operationId: post_text
+      requestBody: {content: {text/plain: {schema: {type: string}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Credentials"}}}}
+        "404": {description: Missing}
+  /json-or-form:
+    post:
+      operationId: post_json_or_form
+      requestBody:
+        content:
+          application/x-www-form-urlencoded: {schema: {$ref: "#/components/schemas/Credentials"}}
+          application/json: {schema: {$ref: "#/components/schemas/Options"}}
+      responses: *done
+components:
+  schemas:
+    Credentials: {type: object, required: [userName], properties: {userName: {type: string}, scope: {type: string}}}
+    Options: {type: object, required: [level], properties: {level: {type: integer}}}
+    Upload:
+      type: object
+      required: [file]
+      properties:
+        file: {type: string, format: binary}
+        more: {type: array, items: {type: string, contentMediaType: application/octet-stream}}
+        title: {type: string}
+        size: {type: integer}
+        meta: {$ref: "#/components/schemas/Options"}

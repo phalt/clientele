@@ -29,7 +29,7 @@ If you want to directly contribute you can do so in two ways:
 
 ### Documentation
 
-We use [mkdocs](https://www.mkdocs.org/) and [GitHub pages](https://pages.github.com/) to deploy our docs.
+We use [Zensical](https://zensical.org/) and [GitHub pages](https://pages.github.com/) to deploy our docs.
 
 Fixing grammar, spelling mistakes, or expanding the documentation to cover features that are not yet documented, are all valuable contributions.
 
@@ -78,6 +78,12 @@ To make sure you have things set up correctly, please run the tests:
 make test
 ```
 
+The dev dependencies include niquests, which replaces `urllib3` with `urllib3-future`. To test the requests backend with the real `urllib3`, as CI also does:
+
+```sh
+make test-requests-urllib3
+```
+
 You can also test clientele against all schemas from the APIs-guru/openapi-directory repository (4000+ schemas):
 
 ```sh
@@ -85,6 +91,16 @@ make test-openapi-directory
 ```
 
 This command clones the openapi-directory, generates test clients for all schemas, and reports results. This is useful for ensuring clientele works with real-world OpenAPI schemas.
+
+The end-to-end tests in `tests/e2e` run the real CLI, call every generated function against a real HTTP server, and compare each request and result with the OpenAPI document. `make test` runs them, and this also builds the wheel and installs it in a new environment:
+
+```sh
+make test-e2e
+```
+
+To cover a bug in a generated client, add a small OpenAPI document to `tests/e2e/specs`. It needs no test code.
+
+Coding agents can also use the `verify-clientele` skill in `.claude/skills`. It installs the wheel in a disposable project, uses it as a user does, and keeps the evidence.
 
 ### Preparing changes for review
 
@@ -106,6 +122,14 @@ make format
 ```
 
 The generated code is automatically formatted with Ruff, which provides both code formatting and linting fixes.
+
+Check the import contracts:
+
+```sh
+make lint-imports
+```
+
+[Import Linter](https://import-linter.readthedocs.io/) checks that modules only import in the directions we want: `clientele.http` is the transport, `clientele.api` builds on it, and the optional features (`cache`, `retries`, `graphql`, `testing`) build on `clientele.api`. A layer never imports one above it. For example, the HTTP backends raise `clientele.http.HTTPStatusError` and stream raw lines, and `clientele.api` turns those lines into return types. The runtime and the code generator (`cli`, `generators`) never import each other, and the runtime only imports its base dependencies. The contracts, and the reasons for them, are under `[tool.importlinter]` in `pyproject.toml`. If one breaks, change the import rather than the contract: move what you need down a layer, or pass it in from above.
 
 Make sure you add to `CHANGELOG.md` and `docs/CHANGELOG.md` what changes you have made.
 

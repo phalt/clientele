@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info: {title: Discriminated unions, version: "1"}
+paths:
+  /camel:
+    post:
+      operationId: create_camel
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Camel"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Camel"}}}}
+  /reserved:
+    get:
+      operationId: get_reserved
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Holder"}}}}
+  /plain-string:
+    get:
+      operationId: get_plain
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Plain"}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /shared-base:
+    get:
+      operationId: get_shared_base
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Vehicle"}}}}
+components:
+  schemas:
+    Camel:
+      oneOf: [{$ref: "#/components/schemas/Cat"}, {$ref: "#/components/schemas/Dog"}]
+      discriminator: {propertyName: petType}
+    Cat: {type: object, required: [petType], properties: {petType: {type: string, enum: [Cat]}, meow: {type: string}}}
+    Dog: {type: object, required: [petType], properties: {petType: {type: string, enum: [Dog]}, bark: {type: string}}}
+    Holder:
+      type: object
+      required: [shape]
+      properties:
+        shape:
+          oneOf: [{$ref: "#/components/schemas/Circle"}, {$ref: "#/components/schemas/Square"}]
+          discriminator: {propertyName: type}
+    Circle: {type: object, required: [type], properties: {type: {type: string, enum: [circle]}, radius: {type: number}}}
+    Square: {type: object, required: [type], properties: {type: {type: string, enum: [square]}, side: {type: number}}}
+    # The usual OpenAPI 3.0 style: the tag is a plain string, and `mapping` gives its values
+    Plain:
+      oneOf: [{$ref: "#/components/schemas/Email"}, {$ref: "#/components/schemas/Sms"}]
+      discriminator:
+        propertyName: kind
+        mapping: {email: "#/components/schemas/Email", sms: "#/components/schemas/Sms"}
+    Email: {type: object, required: [kind, address], properties: {kind: {type: string}, address: {type: string}}}
+    Sms: {type: object, required: [kind, number], properties: {kind: {type: string}, number: {type: string}}}
+    Vehicle:
+      oneOf: [{$ref: "#/components/schemas/Car"}, {$ref: "#/components/schemas/Bike"}]
+      discriminator: {propertyName: kind}
+    VehicleBase: {type: object, required: [kind], properties: {kind: {type: string}, wheels: {type: integer}}}
+    Car: {allOf: [{$ref: "#/components/schemas/VehicleBase"}, {type: object, properties: {doors: {type: integer}}}]}
+    Bike: {allOf: [{$ref: "#/components/schemas/VehicleBase"}, {type: object, properties: {gears: {type: integer}}}]}
+    Error: {type: object, required: [message], properties: {message: {type: string}}}

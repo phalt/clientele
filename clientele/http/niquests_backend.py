@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import inspect
 import typing
 
 try:
@@ -9,9 +11,7 @@ except ImportError as exc:
         "The NiquestsHTTPBackend requires the 'niquests' library. Install it with: pip install niquests"
     ) from exc
 
-from clientele.api import exceptions as api_exceptions
-from clientele.api.stream import hydrate_content
-from clientele.http import backends, response
+from clientele.http import backends, cookies, response
 
 
 class NiquestsHTTPBackend(backends.HTTPBackend):
@@ -24,7 +24,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         headers: Default headers applied to every request.
         timeout: Request timeout in seconds. None means no timeout.
         follow_redirects: Whether to follow HTTP redirects.
-        verify: SSL certificate verification. True to enable, False to disable.
+        verify: SSL certificate verification. True, False, or path to CA bundle.
+        persist_cookies: Whether to store the cookies of responses and send them with later requests.
     """
 
     _sync_client: niquests_lib.Session | None = None
@@ -36,13 +37,15 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         headers: dict[str, str] | None = None,
         timeout: float | None = 5.0,
         follow_redirects: bool = False,
-        verify: bool = True,
+        verify: bool | str = True,
+        persist_cookies: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.headers = headers or {}
         self.timeout = timeout
         self.follow_redirects = follow_redirects
-        self.verify = verify
+        self.persist_cookies = persist_cookies
+        self.verify = backends.verify_option(verify)
 
     @classmethod
     def from_config(cls, config: typing.Any) -> NiquestsHTTPBackend:
@@ -51,18 +54,23 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             headers=config.headers,
             timeout=config.timeout,
             follow_redirects=config.follow_redirects,
-            verify=bool(config.verify),
+            verify=config.verify,
+            persist_cookies=config.persist_cookies,
         )
 
+    def _stream_timeout(self, read_timeout: float | None | backends.Unset) -> typing.Any:
+        # niquests accepts None inside the tuple, but its types don't say so.
+        return self.timeout if read_timeout is backends.UNSET else (self.timeout, read_timeout)
+
     def _full_url(self, url: str) -> str:
-        if url.startswith("http://") or url.startswith("https://"):
-            return url
-        return self.base_url + url
+        return backends.join_url(self.base_url, url)
 
     def build_client(self) -> niquests_lib.Session:
         if not self._sync_client:
             session = niquests_lib.Session(headers=self.headers, timeout=self.timeout)
             session.verify = self.verify
+            if not self.persist_cookies:
+                session.cookies.set_policy(cookies.SendOnlyPolicy())
             self._sync_client = session
         return self._sync_client
 
@@ -70,6 +78,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         if not self._async_client:
             session = niquests_lib.AsyncSession(headers=self.headers, timeout=self.timeout)
             session.verify = self.verify
+            if not self.persist_cookies:
+                session.cookies.set_policy(cookies.SendOnlyPolicy())
             self._async_client = session
         return self._async_client
 
@@ -92,6 +102,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> response.Response:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         resp = session.request(
             method,
             self._full_url(url),
@@ -108,6 +119,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> response.Response:
         session = self.build_async_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         # Non-streaming async returns a regular Response (sync content/text)
         resp = await session.request(
             method,
@@ -118,90 +130,73 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         )
         return self.convert_to_response(resp)
 
-    def handle_sync_stream(
+    @contextlib.contextmanager
+    def open_sync_stream(
         self,
         method: str,
         url: str,
-        inner_type: typing.Any,
-        response_parser: typing.Callable[[str], typing.Any] | None = None,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
-    ) -> typing.Generator[typing.Any, None, None]:
+    ) -> typing.Generator[backends.StreamResponse, None, None]:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         resp = session.request(
             method,
             self._full_url(url),
             stream=True,
-            timeout=self.timeout,
+            timeout=self._stream_timeout(read_timeout),
             allow_redirects=self.follow_redirects,
             **kwargs,
         )
         try:
-            if resp.status_code is not None and 400 <= resp.status_code < 600:
-                generic_response = self.convert_to_response(resp)
-                raise api_exceptions.HTTPStatusError(
-                    response=generic_response,
-                    reason=f"HTTP {resp.status_code}",
-                )
-            for line in resp.iter_lines(decode_unicode=True):
-                if not line:
-                    continue
-                if response_parser is not None:
-                    yield response_parser(line)
-                else:
-                    yield hydrate_content(line, inner_type)
+            request_method, request_url = _request_line(resp, method, self._full_url(url))
+            yield backends.StreamResponse(
+                status_code=resp.status_code or 0,
+                headers=_str_headers(resp.headers),
+                request_method=request_method,
+                request_url=request_url,
+                # niquests documents chunk_size=-1 as "receive chunks as they come".
+                chunks=typing.cast(typing.Iterator[bytes], resp.iter_content(chunk_size=-1)),
+            )
         finally:
             resp.close()
 
-    async def handle_async_stream(
+    @contextlib.asynccontextmanager
+    async def open_async_stream(
         self,
         method: str,
         url: str,
-        inner_type: typing.Any,
-        response_parser: typing.Callable[[str], typing.Any] | None = None,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
-    ) -> typing.AsyncGenerator[typing.Any, None]:
+    ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         session = self.build_async_client()
-        # stream=True returns AsyncResponse with async content/text/close
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
+        # stream=True returns an AsyncResponse with async content, iteration and close.
         resp = await session.request(
             method,
             self._full_url(url),
             stream=True,
-            timeout=self.timeout,
+            timeout=self._stream_timeout(read_timeout),
             allow_redirects=self.follow_redirects,
             **kwargs,
         )
         try:
-            if resp.status_code is not None and 400 <= resp.status_code < 600:
-                content = await resp.content or b""
-                text = await resp.text or ""
-                headers: dict[str, str] = {
-                    k: v if isinstance(v, str) else v.decode("latin-1") for k, v in resp.headers.items()
-                }
-                request_method = (resp.request.method or "GET") if resp.request is not None else "GET"
-                request_url = (resp.request.url or "") if resp.request is not None else ""
-                generic_response = response.Response(
-                    status_code=resp.status_code,
-                    headers=headers,
-                    content=content,
-                    text=text,
-                    request_method=request_method,
-                    request_url=request_url,
-                )
-                raise api_exceptions.HTTPStatusError(
-                    response=generic_response,
-                    reason=f"HTTP {resp.status_code}",
-                )
-            # AsyncResponse.iter_lines is annotated as a coroutine returning AsyncGenerator,
-            # but niquests implements it as an async generator function (runtime discrepancy).
-            # Assigning to Any lets us iterate correctly at runtime without misrepresenting types.
+            # AsyncResponse.iter_content is a coroutine that returns an async generator in
+            # current niquests; older releases implemented it as an async generator function.
             resp_any: typing.Any = resp
-            async for line in resp_any.iter_lines(decode_unicode=True):
-                if not line:
-                    continue
-                if response_parser is not None:
-                    yield response_parser(line)
-                else:
-                    yield hydrate_content(line, inner_type)
+            chunks = resp_any.iter_content(chunk_size=-1)
+            if inspect.isawaitable(chunks):
+                chunks = await chunks
+            request_method, request_url = _request_line(resp, method, self._full_url(url))
+            yield backends.AsyncStreamResponse(
+                status_code=resp.status_code or 0,
+                headers=_str_headers(resp.headers),
+                request_method=request_method,
+                request_url=request_url,
+                chunks=chunks,
+            )
         finally:
             await resp.close()
 
@@ -214,3 +209,22 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         if self._async_client is not None:
             await self._async_client.close()
             self._async_client = None
+
+    def is_timeout(self, error: Exception) -> bool:
+        # A read timeout in the body is a ConnectionError that holds urllib3's ReadTimeoutError.
+        return isinstance(error, niquests_lib.exceptions.Timeout) or any(
+            type(arg).__name__ == "ReadTimeoutError" for arg in error.args
+        )
+
+
+def _str_headers(headers: typing.Any) -> dict[str, str]:
+    """Return headers as str values; niquests may expose raw bytes values."""
+    return {name: value if isinstance(value, str) else value.decode("latin-1") for name, value in headers.items()}
+
+
+def _request_line(resp: typing.Any, method: str, url: str) -> tuple[str, str]:
+    """Return the sent request's method and URL, falling back to what was requested."""
+    request = resp.request
+    if request is None:
+        return method, url
+    return request.method or method, request.url or url

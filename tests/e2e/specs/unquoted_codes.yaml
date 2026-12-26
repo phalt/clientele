@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info: {title: Response codes that YAML reads as numbers, version: "1"}
+paths:
+  /pet:
+    get:
+      operationId: get_pet
+      responses:
+        200: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Pet"}}}}
+        404: {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Missing"}}}}
+components:
+  schemas:
+    Pet: {type: object, required: [id], properties: {id: {type: integer}}}
+    Missing: {type: object, required: [resource], properties: {resource: {type: string}}}

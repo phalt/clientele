@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import decimal
 import enum
 import inspect
 import typing
 
 import pydantic
 
-from clientele.schemas import ListResponse  # noqa
+from clientele.schemas import DecimalNumber, ListResponse  # noqa
 
 
 class AnotherModel(pydantic.BaseModel):
@@ -23,7 +22,7 @@ class ComplexModelResponse(pydantic.BaseModel):
     a_list_of_strings: list[str]
     a_number: int
     a_string: str
-    a_decimal: decimal.Decimal
+    a_decimal: DecimalNumber
     a_float: float
     another_model: "AnotherModel"
 
@@ -42,7 +41,7 @@ class HeadersResponse(pydantic.BaseModel):
 
 
 class HTTPValidationError(pydantic.BaseModel):
-    detail: list["ValidationError"]
+    detail: typing.Optional[list["ValidationError"]] = None
 
 
 class OptionalParametersResponse(pydantic.BaseModel):
@@ -61,7 +60,7 @@ class RequestDataAndParameterResponse(pydantic.BaseModel):
 
 class RequestDataRequest(pydantic.BaseModel):
     my_input: str
-    my_decimal_input: decimal.Decimal
+    my_decimal_input: DecimalNumber
 
 
 class RequestDataResponse(pydantic.BaseModel):
@@ -89,12 +88,12 @@ class ValidationError(pydantic.BaseModel):
     msg: str
     type_: str = pydantic.Field(alias="type")
 
-    model_config = pydantic.ConfigDict(populate_by_name=True)
+    model_config = pydantic.ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
 
 class NullableFieldsRequest(pydantic.BaseModel):
-    nullable_string: typing.Optional[str | None] = None
-    nullable_integer: typing.Optional[int | None] = None
+    nullable_string: str | None = None
+    nullable_integer: int | None = None
     required_field: str
 
 
@@ -102,6 +101,10 @@ class NullableFieldsResponse(pydantic.BaseModel):
     nullable_string: str | None
     nullable_integer: int | None
     required_field: str
+
+
+class ForbiddenResponse(pydantic.BaseModel):
+    detail: str
 
 
 class HeaderRequestHeaderRequestGetHeaders(pydantic.BaseModel):

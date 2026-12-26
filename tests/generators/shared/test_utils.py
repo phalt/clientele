@@ -16,6 +16,10 @@ from tests.generators.integration_utils import load_spec
         ("some.property.name", "some_property_name"),
         # Reserved words get an underscore suffix
         ("from", "from_"),
+        # The same on every Python: `type` is a soft keyword only from 3.12, `lazy` from 3.15
+        ("type", "type_"),
+        ("match", "match_"),
+        ("lazy", "lazy"),
         # Empty (or empty after sanitization) inputs get a placeholder
         ("", "EMPTY"),
         ("!@#$%^&*()", "EMPTY"),
@@ -91,11 +95,10 @@ def test_get_type_with_nested_arrays():
 
 
 def test_get_type_with_enum():
-    """Test type conversion with enum values."""
+    """An inline enum becomes a Literal of its values (#278)."""
     type_spec = {"type": "string", "enum": ["ONE", "TWO", "THREE"]}
     result = utils.get_type(type_spec)
-    # Should still return a string type
-    assert result == "str"
+    assert result == "typing.Literal['ONE', 'TWO', 'THREE']"
 
 
 def test_get_type_with_oneof():
@@ -229,17 +232,17 @@ def test_strip_none_from_type():
 
 def test_get_client_project_directory_path():
     """Test converting output directory to dot-notation path."""
-    # Test basic conversion
+    # Without a trailing slash the client uses relative imports
     result = utils.get_client_project_directory_path("path/to/client")
-    assert result == "path.to"
+    assert result == ""
 
     # Test single level
     result = utils.get_client_project_directory_path("client")
     assert result == ""
 
     # Test with multiple levels
-    result = utils.get_client_project_directory_path("a/b/c/d")
-    assert result == "a.b.c"
+    result = utils.get_client_project_directory_path("a/b/c/d/")
+    assert result == "a.b.c.d"
 
 
 def test_get_client_project_directory_path_edge_cases():
@@ -251,3 +254,7 @@ def test_get_client_project_directory_path_edge_cases():
     # Path with trailing slash
     result = utils.get_client_project_directory_path("path/to/client/")
     assert result == "path.to.client"
+
+    # Paths that aren't dotted module names
+    for output_dir in ("./client/", "../client/", "my-client/", "path/class/"):
+        assert utils.get_client_project_directory_path(output_dir) == ""

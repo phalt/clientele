@@ -204,12 +204,7 @@ def test_generate_commands_with_valid_spec(runner, command, regen_arg, expected_
 
 
 def test_start_api_command_with_swagger_spec(runner, write_spec_file):
-    """Test start-api command with Swagger 2.0 spec (gets auto-converted to 3.0).
-
-    Note: Cicerone automatically converts Swagger 2.0 to OpenAPI 3.0, so the
-    pre-3.0 version check would only trigger for malformed specs, not valid
-    Swagger 2.0.
-    """
+    """Swagger 2.0 is refused: its models and responses are in places that the generator doesn't read."""
     swagger_v2_spec = {
         "swagger": "2.0",
         "info": {"title": "Old API", "version": "1.0.0"},
@@ -233,5 +228,6 @@ def test_start_api_command_with_swagger_spec(runner, write_spec_file):
             ["start-api", "--file", str(spec_file), "--output", str(output_dir), "--regen"],
         )
 
-        # Should succeed (Swagger 2.0 is auto-converted to 3.0)
-        assert result.exit_code == 0
+        assert result.exit_code == 1
+        assert "Swagger 2.0" in result.output
+        assert not output_dir.exists()

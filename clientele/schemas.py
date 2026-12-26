@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import decimal
 import typing
 
 import pydantic
 
 _Item = typing.TypeVar("_Item")
+
+# A `Decimal` in a schema with `type: number`. Pydantic writes a `Decimal` to JSON as a string.
+DecimalNumber = typing.Annotated[
+    decimal.Decimal, pydantic.PlainSerializer(float, return_type=float, when_used="json-unless-none")
+]
 
 
 class ListResponse(pydantic.RootModel[list[_Item]]):

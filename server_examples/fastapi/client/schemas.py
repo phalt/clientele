@@ -5,7 +5,7 @@ import typing
 
 import pydantic
 
-from clientele.schemas import ListResponse  # noqa
+from clientele.schemas import DecimalNumber, ListResponse  # noqa
 
 
 class CreateUserRequest(pydantic.BaseModel):
@@ -14,7 +14,7 @@ class CreateUserRequest(pydantic.BaseModel):
 
 
 class HTTPValidationError(pydantic.BaseModel):
-    detail: list["ValidationError"]
+    detail: typing.Optional[list["ValidationError"]] = None
 
 
 class UserResponse(pydantic.BaseModel):
@@ -28,7 +28,7 @@ class ValidationError(pydantic.BaseModel):
     msg: str
     type_: str = pydantic.Field(alias="type")
 
-    model_config = pydantic.ConfigDict(populate_by_name=True)
+    model_config = pydantic.ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
 
 class ResponseListUsers(ListResponse[UserResponse]):

@@ -277,6 +277,7 @@ class TestConfigBackend:
         response1 = get_item(1)
         assert response1 == return_json
 
-        assert custom_backend.store == {"GET:/test/{id}:id=1": {"data": "value"}}
+        key = f"GET:{get_item.__module__}.{get_item.__qualname__}:{BASE_URL}/test/{{id}}:id=1"
+        assert custom_backend.store == {key: {"data": "value"}}
 
         client.close()

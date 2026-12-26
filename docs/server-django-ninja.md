@@ -1,8 +1,8 @@
-# 🥷 Using Clientele with Django Ninja
+# Using Clientele with Django Ninja
 
-This guide shows you how to scaffold a Python client for a Django Ninja API using Clientele.
+Generate a Python client for a Django Ninja API with Clientele.
 
-> **💡 Working Example**: See a real Django Ninja application with code examples from this guide in [`server_examples/django_ninja/`](https://github.com/phalt/clientele/tree/main/server_examples/django_ninja)
+A working Django Ninja application with the code from this guide is in [`server_examples/django_ninja/`](https://github.com/phalt/clientele/tree/main/server_examples/django_ninja).
 
 ## Prerequisites
 
@@ -45,22 +45,20 @@ With this setup, the OpenAPI schema is at: `http://localhost:8000/api/openapi.js
 
 ### Downloading the Schema
 
-You can either:
-
-**Option A: Use the URL directly** (if the API is accessible):
+Use the URL if you can open it from your computer:
 
 ```sh
 clientele start-api -u http://localhost:8000/api/openapi.json -o my_client/
 ```
 
-**Option B: Download the schema file first**:
+Or download the schema first:
 
 ```sh
 curl http://localhost:8000/api/openapi.json > openapi.json
 clientele start-api -f openapi.json -o my_client/
 ```
 
-## Step 2: Scaffold the Client
+## Step 2: Generate the client
 
 ```sh
 clientele start-api -u http://localhost:8000/api/openapi.json -o my_client/
@@ -74,9 +72,9 @@ Django Ninja supports both sync and async views. If you want an async client:
 clientele start-api -u http://localhost:8000/api/openapi.json -o my_client/ --asyncio
 ```
 
-## Step 3: Use the scaffolded Client
+## Step 3: Use the client
 
-### Usage Example
+### Example
 
 ```python
 from my_client import client, schemas
@@ -99,7 +97,7 @@ match response:
         print(f"Error: {response.message}")
 ```
 
-### Async usage Example
+### Async example
 
 If your Django Ninja views are async:
 
@@ -164,7 +162,7 @@ See [api authentication](api-authentication.md).
 
 ## Schemas and Pydantic
 
-Django Ninja uses Pydantic for schemas, which aligns perfectly with Clientele!
+Django Ninja schemas become Pydantic models in the client.
 
 ### Django Ninja Schema
 
@@ -186,7 +184,7 @@ class UserOut(Schema):
 
 ### Generated Client Schemas
 
-Clientele converts these to Pydantic models in the client:
+The generated `schemas.py` has:
 
 ```python
 # In my_client/schemas.py
@@ -224,9 +222,9 @@ print(response.id)
 
 ## Path and Query Parameters
 
-Django Ninja's path and query parameters are automatically converted to function arguments:
+Django Ninja's path and query parameters become function arguments:
 
-**Django Ninja Endpoint**
+Django Ninja endpoint:
 
 ```python
 from ninja import Query
@@ -239,7 +237,7 @@ def get_user(request, user_id: int, include_posts: bool = Query(False)):
     }
 ```
 
-**Client Usage**
+Client:
 
 ```python
 # Required path parameter, optional query parameter
@@ -253,7 +251,7 @@ response = client.get_user_api_users_user_id_get(
 
 Django Ninja's response models become Pydantic schemas in the client:
 
-**Django Ninja Endpoint**
+Django Ninja endpoint:
 
 ```python
 class UserOut(Schema):
@@ -270,7 +268,7 @@ def get_user(request, user_id: int):
     )
 ```
 
-**Generated Client Usage**
+Client:
 
 ```python
 response = client.get_user_api_users_user_id_get(user_id=123)
@@ -278,13 +276,9 @@ response = client.get_user_api_users_user_id_get(user_id=123)
 print(response.username)
 ```
 
-## Best Practices
+## Keep the client up to date
 
-1. **Use custom `operation_id`** values for cleaner function names
-2. **Keep schemas in sync** by regenerating after API changes
-3. **Version your generated client** in git to track changes
-4. **Test thoroughly** after regenerating
-5. **Document your endpoints** - Django Ninja includes docstrings in the schema
+Commit the generated client to git. When the API changes, run `start-api` again with `--regen` and review the diff.
 
 ## Next Steps
 

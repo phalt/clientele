@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: {title: Text that could break the generated source, version: "1"}
+paths:
+  /triple:
+    get:
+      operationId: triple_quotes
+      summary: 'Return "all"'
+      description: "Uses \"\"\"triple\"\"\" quotes and C:\\new\\users paths"
+      responses: &ok {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Ok"}}}}}
+  /trailing-quote:
+    get: {operationId: trailing_quote, description: 'Ends with a "quote"', responses: *ok}
+  /trailing-backslash:
+    get: {operationId: trailing_backslash, summary: 'Ends with a backslash \', responses: *ok}
+  /quote"d:
+    get: {operationId: quoted_path, responses: *ok}
+components:
+  schemas:
+    Ok: {type: object, required: [ok], properties: {ok: {type: boolean}, note: {type: string, default: 'a "quoted" \ default'}}}

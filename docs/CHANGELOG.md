@@ -1,7 +1,136 @@
 # Change log
 
-## 2.3.0 UNRELEASED
+## 4.0.0
 
+**Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
+
+1. Run `clientele start-api` again with `--regen`. The command is in the `MANIFEST.md` of the client.
+2. Check `config.py` yourself. `--regen` never overwrites it. `base_url` must be only a URL in quotes.
+
+This is a major release. Read **Breaking changes**, and the entries marked **Breaking** in **Security**, before you upgrade.
+
+### Security
+
+- **Code injection:** a schema `type` that is not a JSON schema type, or a quote in a server URL, a path, a parameter name or a property name, was written to the client as Python code. An unknown `type` is now `typing.Any`, and the other values are escaped.
+- **Breaking, cookies:** a client no longer stores the cookies of a response and sends them with later requests, because the session of one user could be sent with the request of another. If your client logs in with cookies, set `persist_cookies=True` in the config, or in the HTTP backend if you make it yourself, and use one client for each user. Cookies that you set yourself are still sent.
+- **Breaking, cache:** `@cache.memoize` no longer gives one user's response to another, or one API's response to a client of another API. The default key now has the base URL, the name of the function, and a digest of the headers and of the credentials in the HTTP backend. Text arguments with `:` or `=` no longer make two calls share an entry. Entries in a persistent cache are not used after the upgrade. If a header changes on every request (e.g. a request ID), use `key=`.
+- **Breaking, paths:** a path parameter of `.` or `..` raises a `ValueError`. An ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
+- **Breaking, TLS:** the `niquests` and `aiohttp` backends use a CA bundle path in `verify`. They ignored it. An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off certificate verification with the `requests`, `niquests` and `aiohttp` backends: only `False` does.
+- **Headers:** a header of one request replaces the client's header with the same name in any case. The default backend sent both `authorization` and `Authorization`.
+- **Secrets:** debug logs and exception messages no longer have the values of headers, query parameters and JSON fields with the name of a secret, or the content of forms and files. `MANIFEST.md` no longer has the user, password or keys of the `--url`. If yours has them, change them: the file is usually committed.
+- **Hostile input:** the title and version of an OpenAPI document can't add lines to `MANIFEST.md` or send control characters to the terminal. A response with a charset that is not for text no longer hides the `HTTPStatusError`.
+- **Dependency:** the minimum `httpx2` version is now 2.12.0. In earlier versions, [a small compressed response can use a lot of memory](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m).
+
+### Breaking changes
+
+**Python**
+
+- Clientele needs Python 3.11 or later. Python 3.10 is no longer supported.
+
+**Streaming**
+
+- The request is sent when you call the function, not on the first iteration. `HTTPStatusError` and connection errors are raised by `fn()` or `await fn()`.
+- If the connection fails while you read, the loop raises `StreamConnectionError`, or its subclass `StreamTimeout`, with every HTTP backend. The exception of the HTTP library is the `__cause__`.
+- Functions return a `Stream` or `AsyncStream`, not a generator, so `send()` and `throw()` are gone. A stream that is not read to the end or closed gives a `ResourceWarning`.
+- A stream of a union (e.g. `Iterator[Cat | Dog]`) gives models, not dicts. A line that matches no member raises `pydantic.ValidationError`.
+- A line longer than 10 MiB raises `LineTooLarge`. Change the limit with `streaming_response=Lines(max_line_size=...)`.
+- A 3xx response raises `HTTPStatusError`.
+- If a `response_parser` returns `None`, the line is skipped.
+- `@cache.memoize` raises a `TypeError` for a streamed function.
+- Lines are always `str`, are decoded as UTF-8, and split only on `\n` or `\r\n`.
+- With the `aiohttp` backend, the timeout limits the connection and each read, not the whole stream.
+
+**Custom HTTP backends**
+
+- `open_sync_stream` and `open_async_stream` replace `handle_sync_stream` and `handle_async_stream`. Clientele now splits the lines and raises on error statuses. [Migrate a custom backend](https://docs.clientele.dev/api-http-backends/#migrate-a-custom-backend-to-400).
+- Form, file and raw bodies arrive as `data` (bytes), not `json`.
+
+**Generated clients**
+
+- `start-api` refuses a Swagger 2.0 document. It wrote a client without models. For this, and for any other version before 3.0, the exit code is now 1.
+- The fixes below can change names and types in a client that you generate again, so review the diff. For example, `type` is now `type_` on Python 3.11 too, a `format: binary` property is `bytes`, and a `type: number, format: decimal` property is a `clientele.schemas.DecimalNumber`: a `decimal.Decimal` that is sent as a JSON number.
+
+### New features
+
+- **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
+    - `SSE(max_reconnects=5)` connects again if the connection ends or fails, and continues after the last event. It is off by default, and for GET only.
+    - `SSE(allow_json=True)` also accepts an `application/json` response, and gives it as one item. MCP servers answer with either.
+- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. See [WebSockets](https://docs.clientele.dev/api-websocket/).
+    - It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the `aiohttp` backend. With other backends, the call raises `NotImplementedError`.
+    - For custom HTTP backends, the new methods `open_sync_websocket` and `open_async_websocket` are optional.
+- **Streams:** a stream is a context manager, and has the status and headers in `.response`.
+- **Form, file and raw bodies:** set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Generated clients do this when the document says so. They sent JSON.
+- **Testing:** `FakeHTTPBackend.queue_stream()` queues a streaming response, and `ResponseFactory.sse()` makes one from events. `queue_error` works for streams. `queue_websocket()` queues a WebSocket, and returns what the client sent. Streaming a response from `queue_response` is deprecated.
+- **GraphQL:** functions accept positional arguments and `headers=`. Variables can be, or contain, models, dates and UUIDs.
+- **Types:** `response_map` accepts a union of models, and `typing_extensions.TypedDict` classes. On Python 3.11, use these for a TypedDict in another type, such as `list[UserDict]`. `typing-extensions` is now a declared dependency.
+- **Exceptions:** `HTTPStatusError` and `APIException` have a message, e.g. `HTTP 404 (GET https://api.example.com/users/1)`.
+
+### Fixes
+
+**Generated clients**
+
+- Clients can be imported when the document has:
+    - quotes or backslashes in descriptions, enum values, property names or paths
+    - names that Python or pydantic doesn't accept, or that hide a name the client needs, e.g. `2fa`, `m²`, `model_config`, `import`, `None` or `uuid`
+    - `default`, `2XX`, `4XX` or `5XX` responses next to other responses. `2XX` (or `default`, without a 2xx code) is the success response, and the others raise an exception that has the response.
+    - a discriminator that isn't snake_case, is a reserved word, is a plain `string`, or isn't in `required`
+    - an enum in a `response_map`, or a query parameter with the format `decimal`
+- Clients can be imported when the output path has `./` or `-` in it, or no slash at the end.
+- Names that were the same no longer replace each other: properties (`fooBar` and `foo_bar`, now `foo_bar_2`), parameters (`created` and `created<`, now `created_2`) and operations without an `operationId` (now e.g. `users_post`). Parameters named like clientele's own arguments, e.g. `result` or `data`, end with an underscore.
+- Responses, request bodies and components that are not objects (e.g. a string, a number, a map) are no longer empty models. The same is true for request bodies that are an array or a union.
+- Integer enums are integers, and enums that allow `null` no longer have a member with the text `None`.
+- `allOf` keeps all its properties when it is nested, has parts without a `type`, or is next to other properties.
+- `requestBody` references work, and so do shared responses and request bodies that refer to another one.
+- OpenAPI 3.1 types are read in shared parameters, shared responses and the parameters of a path. All the types of `type: [string, integer]` are used.
+- The JSON schema of a response with several media types is used, not the last one.
+- Documents are read as UTF-8 on every platform. Unquoted response codes (`200:`) and API versions (`version: 1.0`) work in YAML.
+
+**Requests and responses**
+
+- Every HTTP backend, and `client.request()`, sends the same values. An enum member is sent as its value, a `bool` as `true` or `false`, and the base URL and the path are joined with one slash.
+- Request bodies can be, or contain, lists of models, dates and UUIDs.
+- The default backend keeps a query that is in the path, and no longer adds a slash to the GraphQL URL.
+- The `requests`, `niquests` and `aiohttp` backends no longer parse a text response that looks like JSON. The `aiohttp` backend reads the charset of a response.
+- `FakeHTTPBackend` uses the most specific path that has a response in its queue.
+
+**Streaming**
+
+- The `requests` backend gives data as it arrives, not in blocks of 512 bytes.
+- The body of an error response is read up to 1 MiB or for about 5 seconds.
+- Known limitation: compressed streams can arrive late with the `niquests` backend, and with the `requests` backend if `niquests` is installed. Send `Accept-Encoding: identity` if the server compresses them.
+
+**Cache and retries**
+
+- `@cache.memoize` works above `@retries.retry`, accepts lists and dicts of dates and models that contain them, and no longer ignores positional arguments when a call has an extra query argument.
+- `@retries.retry` keeps the types of the function, so type checkers find wrong calls to it.
+
+## 3.0.0
+
+A major release: entries marked **Breaking**, **Behaviour change** or **Typing change** need attention when upgrading. Regenerate your clients and review the diff; an existing `config.py` is never overwritten.
+
+- **Breaking:** custom HTTP backends' `handle_sync_stream` / `handle_async_stream` no longer take `inner_type` or `response_parser` and now yield lines as `str`.
+- **Behaviour change:** request bodies include defaulted fields again; omitting unset fields is opt-in with `BaseConfig(request_body_exclude_unset=True)` ([#276](https://github.com/phalt/clientele/issues/276), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/276.md)).
+- **Behaviour change:** newly generated `Config` classes read prefixed environment variables (e.g. `BILLING_CLIENT_BASE_URL`); set the prefix with `start-api --env-prefix` ([#281](https://github.com/phalt/clientele/issues/281), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/281.md)).
+- **Typing change:** properties with no `required` list are generated as optional ([#268](https://github.com/phalt/clientele/issues/268), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/268.md)).
+- **Typing change:** inline `enum`s are generated as `typing.Literal[...]`, fixing discriminated unions ([#278](https://github.com/phalt/clientele/issues/278), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/278.md)).
+- **Typing change:** `uuid`, `date-time`, `date`, `time` and `duration` string formats map to `uuid.UUID` and `datetime` types ([#280](https://github.com/phalt/clientele/issues/280), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/280.md)).
+- **Typing change:** 2xx no-content responses stay in `response_map` as `None`, and response `$ref`s are dereferenced ([#265](https://github.com/phalt/clientele/issues/265), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/265.md)).
+- New `start-api --base-class` option to set the base class of generated models ([#282](https://github.com/phalt/clientele/issues/282), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/282.md)).
+- `APIException` and `HTTPStatusError` now live in `clientele.http`, and `CacheBackend` in `clientele.api.config`; the old import paths still work.
+- Fix generated clients left unformatted when `ruff` isn't on `PATH` ([#279](https://github.com/phalt/clientele/issues/279), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/279.md)).
+- Fix request bodies with more than one content type (e.g. JSON and form data) generating the wrong input classes. Only the last content type's class was written, sometimes more than once, and if that content type used a `$ref`, the class written was an empty copy that replaced the real model ([#273](https://github.com/phalt/clientele/pull/273)).
+- Fix duplicate enum members when values differ only by punctuation ([#277](https://github.com/phalt/clientele/issues/277), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/277.md)).
+- Fix `schemas.py` failing to import when a `oneOf`/`anyOf` alias or array model comes before a component it references ([#291](https://github.com/phalt/clientele/issues/291), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/291.md)).
+
+## 2.3.1
+
+- Models with aliases are now serialized using their alias names instead of the field names, ensuring that the output matches the expected API format.
+- Models are now serialized with `exclude_unset=True`, meaning fields that were not explicitly set will be omitted from the serialized output rather than being included as `null` or their default value.
+
+## 2.3.0
+
+- Add `clientele.api.Query(alias=...)` for annotating a query parameter with its wire-format name via `typing.Annotated`, so a Python-friendly (snake_case) parameter name can be used without breaking the actual HTTP request. Clients generated from an OpenAPI spec now apply this automatically whenever a query parameter's name isn't already valid snake_case (e.g. `orderBy` → `order_by`).
+- Fix generated/decorated functions sending query parameters under their sanitized Python name instead of the original API name whenever that name required sanitization (e.g. a spec's `yourInput` query parameter was sent as `?your_input=...` instead of `?yourInput=...`).
 - Major refactoring of the project structure including removing of redundant code paths (mostly left over from the old generator logic).
 - Reorganisation of the tests and their files to mirror the codebase more.
 

@@ -1,24 +1,41 @@
-"""Exceptions for the clientele api."""
+"""Exceptions for the clientele api.
 
-from __future__ import annotations
+They are defined beside the code that raises them: APIException and HTTPStatusError in
+clientele.http.response, the errors of streams in clientele.api.stream.errors, and those of WebSockets
+in clientele.api.websocket.errors.
+"""
 
-from clientele.http import response
+from clientele.api.stream.errors import (
+    EventTooLarge,
+    LineTooLarge,
+    StreamConnectionError,
+    StreamError,
+    StreamIncomplete,
+    StreamTimeout,
+    StreamValidationError,
+    UnexpectedContentType,
+)
+from clientele.api.websocket.errors import (
+    WebSocketClosed,
+    WebSocketConnectionError,
+    WebSocketError,
+    WebSocketValidationError,
+)
+from clientele.http.response import APIException, HTTPStatusError
 
-
-class APIException(Exception):
-    """Could not match API response to return type of this function."""
-
-    reason: str
-    response: response.Response
-
-    def __init__(self, response: response.Response, reason: str, *args: object) -> None:
-        self.response = response
-        self.reason = reason
-        super().__init__(*args)
-
-
-class HTTPStatusError(APIException):
-    """HTTP response returned an error status code (4xx or 5xx)."""
-
-    def __init__(self, response: response.Response, reason: str, *args: object) -> None:
-        super().__init__(response, reason, *args)
+__all__ = [
+    "APIException",
+    "EventTooLarge",
+    "HTTPStatusError",
+    "LineTooLarge",
+    "StreamConnectionError",
+    "StreamError",
+    "StreamIncomplete",
+    "StreamTimeout",
+    "StreamValidationError",
+    "UnexpectedContentType",
+    "WebSocketClosed",
+    "WebSocketConnectionError",
+    "WebSocketError",
+    "WebSocketValidationError",
+]
