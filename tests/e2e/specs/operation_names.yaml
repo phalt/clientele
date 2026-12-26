@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: {title: Operation names, version: "1"}
+paths:
+  /health:
+    get: {responses: &ok {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Ok"}}}}}}
+  /users:
+    get: {summary: No operationId, responses: *ok}
+    post: {responses: *ok}
+  /users/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+    get: {responses: *ok}
+    delete: {responses: *ok}
+  /teams:
+    get: {operationId: teams__list, responses: *ok}
+    post: {operationId: teams__create, responses: *ok}
+components:
+  schemas:
+    Ok: {type: object, required: [ok], properties: {ok: {type: boolean}}}
