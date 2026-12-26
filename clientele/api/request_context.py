@@ -27,7 +27,7 @@ class PreparedCall(pydantic.BaseModel):
     call_arguments: dict[str, typing.Any]
     url_path: str
     query_params: dict[str, typing.Any] | None
-    # Any JSON value: a list model or a list of models is sent as an array
+    # Any JSON value (a list of models is sent as an array), or an EncodedBody
     data_payload: typing.Any
     headers_override: dict[str, str] | None
     result_annotation: typing.Any
@@ -55,6 +55,8 @@ class RequestContext(pydantic.BaseModel):
         typing.Callable[[http_response.Response], typing.Any] | typing.Callable[[str], typing.Any] | None
     ) = None
     streaming: bool = False
+    # How the body is encoded. None is JSON.
+    content_type: str | None = None
     query_alias_map: dict[str, str] = {}
 
 
@@ -154,6 +156,7 @@ def build_request_context(
     | typing.Callable[[str], typing.Any]
     | None = None,
     streaming: bool = False,
+    content_type: str | None = None,
 ) -> RequestContext:
     signature = inspect.signature(func)
     # Get type hints with proper handling of forward references
@@ -196,6 +199,7 @@ def build_request_context(
         response_map=response_map,
         response_parser=response_parser,
         streaming=streaming,
+        content_type=content_type,
         query_alias_map=_extract_query_alias_map(type_hints),
     )
 

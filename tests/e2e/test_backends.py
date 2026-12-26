@@ -147,6 +147,90 @@ def test_json_bodies(harness, method, data, expected):
     assert (received["method"], received["body"]) == (method, expected)
 
 
+def show_body(request: Request) -> Response:
+    """Describe a form, or raw content, as the server reads it."""
+    body = {
+        "type": request.mimetype,
+        "form": request.form.to_dict(flat=False),
+        "files": {name: [file.filename, file.read().decode("latin-1")] for name, file in request.files.items()},
+        "raw": request.get_data().decode("latin-1"),
+    }
+    return Response(json.dumps(body), content_type="application/json")
+
+
+class Upload(pydantic.BaseModel):
+    title: str
+    at: datetime.datetime = NOON
+    public: bool = True
+    tags: list[str] = []
+    price: decimal.Decimal = decimal.Decimal("1.50")
+    extra: dict[str, int] = {}
+    note: str | None = None
+    file: bytes = b"\xff\x00"
+
+
+FORM_FIELDS = {
+    "title": ["a b&c"],
+    "at": ["2026-01-02T12:00:00Z"],
+    "public": ["true"],
+    "tags": ["x", "y"],
+    "price": ["1.50"],
+    "extra": ['{"n": 1}'],
+}
+
+
+@pytest.mark.parametrize("as_dict", [False, True], ids=["model", "dict"])
+def test_multipart_body(harness, as_dict):
+    harness.server.expect_request("/body").respond_with_handler(show_body)
+    upload = Upload(title="a b&c", tags=["x", "y"], extra={"n": 1})
+    data = dict(upload) if as_dict else upload
+
+    received = harness.request("POST", "/body", data=data, content_type="multipart/form-data")
+
+    assert received["type"] == "multipart/form-data"
+    assert received["form"] == FORM_FIELDS
+    assert received["files"] == {"file": ["file", "\xff\x00"]}
+
+
+def test_urlencoded_body(harness):
+    harness.server.expect_request("/body").respond_with_handler(show_body)
+    upload = Upload(title="a b&c", tags=["x", "y"], extra={"n": 1}).model_dump(exclude={"file"})
+
+    # The client's own content type doesn't win over the one that describes the body
+    options = {"content_type": "application/x-www-form-urlencoded", "headers": {"content-type": "application/json"}}
+    received = harness.request("POST", "/body", data=upload, **options)
+
+    assert received["type"] == "application/x-www-form-urlencoded"
+    assert received["form"] == FORM_FIELDS
+
+
+@pytest.mark.parametrize("data", [b"\xff\x00", "caf\xe9"], ids=["bytes", "text"])
+def test_raw_body(harness, data):
+    harness.server.expect_request("/body").respond_with_handler(show_body)
+    received = harness.request("PUT", "/body", data=data, content_type="application/octet-stream")
+
+    sent = data if isinstance(data, bytes) else data.encode()
+    assert (received["type"], received["raw"]) == ("application/octet-stream", sent.decode("latin-1"))
+
+
+def test_a_decorated_function_can_send_a_form(httpserver):
+    httpserver.expect_request("/body").respond_with_handler(show_body)
+    client = api.APIClient(base_url=httpserver.url_for(""))
+
+    @client.post("/body", content_type="application/x-www-form-urlencoded")
+    def login(result: dict, data: dict) -> dict:
+        return result
+
+    assert login(data={"user": "phalt"})["form"] == {"user": ["phalt"]}
+
+
+@pytest.mark.parametrize("content_type", ["application/xml", "multipart/form-data"])
+def test_a_body_that_does_not_fit_its_content_type(content_type):
+    client = api.APIClient(base_url="http://localhost")
+    with pytest.raises(TypeError, match="body"):
+        client.request("POST", "/", response_map={}, data=[1], content_type=content_type)
+
+
 def test_headers(harness):
     assert harness.request("GET", "/api/echo", headers={"X-Test": "yes"})["header"] == "yes"
 
