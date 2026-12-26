@@ -108,3 +108,20 @@ def test_values_that_json_does_not_have(server):
         return result
 
     assert "dates=2026-01-02" in get_item([datetime.date(2026, 1, 2)])["url"]
+
+
+def test_functions_with_different_results_do_not_share_responses(server):
+    client = api.APIClient(base_url=server.url_for("/one"))
+
+    @cache.memoize(ttl=60)
+    @client.get("/item")
+    def get_item(result: dict) -> dict:
+        return result
+
+    @cache.memoize(ttl=60)
+    @client.get("/item")
+    def get_url(result: dict) -> str:
+        return result["url"]
+
+    assert get_item()["url"].startswith("/one/item")
+    assert get_url().startswith("/one/item")

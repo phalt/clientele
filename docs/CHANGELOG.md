@@ -19,6 +19,7 @@
 - `@cache.memoize` no longer ignores positional arguments when a call has an extra query argument.
 - `@cache.memoize` works above `@retries.retry`.
 - `@cache.memoize` accepts lists and dicts of dates, and models that contain them.
+- **Behaviour change:** two functions that call the same path no longer share a cache entry. They can return different types. The default key now has the name of the function.
 
 **Generated clients**
 
