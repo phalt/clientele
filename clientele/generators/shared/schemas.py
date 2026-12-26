@@ -144,8 +144,8 @@ def order_by_eager_refs(schemas: dict[str, dict]) -> list[str]:
             i = min(j for j, done in enumerate(emitted) if not done)
             cycle = sorted(keys[j] for j, done in enumerate(emitted) if not done and pending[j])
             console.log(
-                f"[yellow]Warning: reference cycle among schemas {', '.join(cycle)}; "
-                f"emitting {keys[i]} in spec order, schemas.py may not import"
+                f"[yellow]Warning: reference cycle among schemas {utils.terminal_text(', '.join(cycle))}; "
+                f"emitting {utils.terminal_text(keys[i])} in spec order, schemas.py may not import"
             )
         if emitted[i]:
             continue
@@ -251,10 +251,11 @@ class SchemasGenerator:
         """The base class generated models subclass."""
         return "_ClienteleBase" if self.base_class else "pydantic.BaseModel"
 
-    def generate_enum_properties(self, properties: dict) -> str:
+    def generate_enum_properties(self, properties: dict[str, str]) -> str:
+        """Write enum members, from a map of each member's name to the Python source of its value."""
         lines = []
         taken: set[str] = set()
-        for arg, arg_details in properties.items():
+        for arg, value in properties.items():
             base = utils.snake_case_prop(arg.upper())
             if base.startswith("_") and base.endswith("_"):
                 # The enum module reserves names like `_A_`
@@ -263,7 +264,7 @@ class SchemasGenerator:
             # same base name, so add a numeric suffix to keep every member unique.
             name = utils.unique_name(base, taken)
             taken.add(name)
-            lines.append(f"    {name} = {utils.get_type(arg_details)}\n")
+            lines.append(f"    {name} = {value}\n")
         return "".join(lines)
 
     def _write_enum_class(self, class_name: str, values: list) -> None:
@@ -274,7 +275,7 @@ class SchemasGenerator:
             if all(type(value) is value_class for value in values):
                 base = f"{value_class.__name__}, enum.Enum"
         properties = self.generate_enum_properties(
-            {str(v): {"type": utils.string_literal(v) if isinstance(v, str) else repr(v)} for v in values}
+            {str(v): utils.string_literal(v) if isinstance(v, str) else repr(v) for v in values}
         )
         self._write_class(class_name, properties, base=base)
         self.plain_types.add(class_name)

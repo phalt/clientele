@@ -24,7 +24,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         headers: Default headers applied to every request.
         timeout: Request timeout in seconds. None means no timeout.
         follow_redirects: Whether to follow HTTP redirects.
-        verify: SSL certificate verification. True to enable, False to disable.
+        verify: SSL certificate verification. True, False, or path to CA bundle.
     """
 
     _sync_client: niquests_lib.Session | None = None
@@ -36,13 +36,13 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         headers: dict[str, str] | None = None,
         timeout: float | None = 5.0,
         follow_redirects: bool = False,
-        verify: bool = True,
+        verify: bool | str = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.headers = headers or {}
         self.timeout = timeout
         self.follow_redirects = follow_redirects
-        self.verify = verify
+        self.verify = backends.verify_option(verify)
 
     @classmethod
     def from_config(cls, config: typing.Any) -> NiquestsHTTPBackend:
@@ -51,7 +51,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             headers=config.headers,
             timeout=config.timeout,
             follow_redirects=config.follow_redirects,
-            verify=bool(config.verify),
+            verify=config.verify,
         )
 
     def _stream_timeout(self, read_timeout: float | None | backends.Unset) -> typing.Any:

@@ -41,7 +41,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         self.headers = headers or {}
         self.timeout = timeout
         self.follow_redirects = follow_redirects
-        self.verify = verify
+        self.verify = backends.verify_option(verify)
 
     @classmethod
     def from_config(cls, config: typing.Any) -> "RequestsHTTPBackend":

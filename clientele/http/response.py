@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import typing
 
+from clientele.http import redact
+
 
 class Response:
     """Generic HTTP response interface.
@@ -89,7 +91,8 @@ class APIException(Exception):
         super().__init__(*args)
 
     def __str__(self) -> str:
-        return super().__str__() or f"{self.reason} ({self.response.request_method} {self.response.request_url})"
+        url = redact.redact_url(self.response.request_url)
+        return super().__str__() or f"{self.reason} ({self.response.request_method} {url})"
 
 
 class HTTPStatusError(APIException):

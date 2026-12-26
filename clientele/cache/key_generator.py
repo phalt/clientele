@@ -28,7 +28,8 @@ def generate_cache_key(
        - Include path params first, then query params
     5. Sort parameters alphabetically for deterministic ordering
     6. Serialize values using serialize_value()
-    7. Return formatted key string
+    7. Escape `%`, `:` and `=` in text
+    8. Return formatted key string
 
     Args:
         func: The decorated function
@@ -55,8 +56,11 @@ def generate_cache_key(
     # Get function signature
     sig = inspect.signature(func)
 
+    # `headers` sets the headers of a request, unless the function has a parameter of its own with that name
+    ignored = IGNORE_KEYS - {"headers"} if "headers" in sig.parameters else IGNORE_KEYS
+
     # Arguments that aren't in the signature are sent as query params, so they're part of the key too
-    extra = {k: v for k, v in kwargs.items() if k not in sig.parameters and k not in IGNORE_KEYS}
+    extra = {k: v for k, v in kwargs.items() if k not in sig.parameters and k not in ignored}
     if not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
         kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
 
@@ -67,10 +71,10 @@ def generate_cache_key(
         bound.apply_defaults()
 
         # Filter out internal parameters
-        params = {k: v for k, v in bound.arguments.items() if k not in IGNORE_KEYS}
+        params = {k: v for k, v in bound.arguments.items() if k not in ignored}
     except TypeError:
         # If binding fails, fall back to using kwargs directly
-        params = {k: v for k, v in kwargs.items() if k not in IGNORE_KEYS}
+        params = {k: v for k, v in kwargs.items() if k not in ignored}
 
     params.update(extra)
 
@@ -79,10 +83,32 @@ def generate_cache_key(
 
     if params:
         # Sort for deterministic ordering
-        param_parts = [f"{k}={serialize_value(v)}" for k, v in sorted(params.items())]
+        param_parts = [f"{_escape(k)}={_key_value(v)}" for k, v in sorted(params.items())]
         return f"{base}:{':'.join(param_parts)}"
     else:
         return base
+
+
+def _escape(text: str) -> str:
+    """Escape the separators of a key, so that text can't look like two parameters."""
+    return text.replace("%", "%25").replace(":", "%3A").replace("=", "%3D")
+
+
+def _key_value(value: typing.Any) -> str:
+    """
+    `serialize_value`, with text escaped, and in quotes if it looks like another type. If not, a search
+    for the text "null" would share a cache entry with a search without a value. JSON and reprs show
+    where they end, so they aren't escaped.
+    """
+    if not isinstance(value, str):
+        return serialize_value(value)
+    if (
+        value in ("null", "True", "False")
+        or value.startswith(('"', "[", "{"))
+        or value.endswith((")", ">"))  # as a repr, e.g. of a date or an enum member
+    ):
+        value = json.dumps(value)
+    return _escape(value)
 
 
 def extract_path_params(path_template: str) -> list[str]:

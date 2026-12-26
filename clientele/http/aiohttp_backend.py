@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import contextlib
+import os
+import ssl
 import typing
 
 try:
@@ -25,8 +27,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         timeout: Request timeout in seconds. None means no timeout. Applies to the whole
             request, except for streams, where it limits connecting and the wait for each read.
         follow_redirects: Whether to follow HTTP redirects.
-        verify: SSL certificate verification. False to disable; str CA bundle paths
-            are not supported (use an ssl.SSLContext via a custom connector instead).
+        verify: SSL certificate verification. True, False, or path to CA bundle.
     """
 
     _async_client: aiohttp_lib.ClientSession | None = None
@@ -49,10 +50,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         # for that long. connect also covers waiting for a pooled connection, as httpx2's does.
         self.stream_timeout = aiohttp_lib.ClientTimeout(total=None, connect=timeout, sock_read=timeout)
         self.follow_redirects = follow_redirects
-        # aiohttp uses ssl=False to disable; str CA paths are not supported here
-        # None, not True, although aiohttp's types ask for True: aiohttp 3.9.0, which we allow,
-        # reads any value except None as "don't verify".
-        self._ssl = typing.cast(bool, None if verify else False)
+        self._ssl = _ssl_option(backends.verify_option(verify))
 
     @classmethod
     def from_config(cls, config: typing.Any) -> "AiohttpHTTPBackend":
@@ -79,11 +77,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
     def convert_to_response(native_response: typing.Any) -> response.Response:
         # Body must be pre-read via await resp.read() before calling this
         content: bytes = native_response._body or b""
-        try:
-            text = content.decode(native_response.get_encoding(), errors="replace")
-        except LookupError:
-            # The server declared a charset that Python doesn't know
-            text = content.decode("utf-8", errors="replace")
+        text = backends.decode_body(content, native_response.get_encoding())
         return response.Response(
             status_code=native_response.status,
             headers=dict(native_response.headers),
@@ -168,3 +162,14 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         if self._async_client and not self._async_client.closed:
             await self._async_client.close()
             self._async_client = None
+
+
+def _ssl_option(verify: bool | str) -> ssl.SSLContext | bool:
+    """Convert `verify` to aiohttp's `ssl` argument."""
+    if isinstance(verify, str):
+        if os.path.isdir(verify):
+            return ssl.create_default_context(capath=verify)
+        return ssl.create_default_context(cafile=verify)
+    # None, not True, although aiohttp's types ask for True: aiohttp 3.9.0, which we allow,
+    # reads True as "don't verify".
+    return typing.cast(bool, None if verify else False)
