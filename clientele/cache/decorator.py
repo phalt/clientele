@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import functools
+import hashlib
 import inspect
+import json
 import typing
 
 from clientele import api
@@ -85,8 +87,7 @@ def memoize(
             else:
                 cache_key = generate_cache_key(func, args, kwargs, path_template)
                 if client is not None:
-                    # Two clients can have the same paths, and share a cache backend
-                    cache_key = f"{client.config.base_url.rstrip('/')}{cache_key}"
+                    cache_key = f"{_client_scope(client, kwargs.get('headers'))}{cache_key}"
                 return f"{http_method}:{cache_key}" if http_method else cache_key
 
         @functools.wraps(func)
@@ -193,6 +194,23 @@ def _extract_client(func: typing.Callable) -> typing.Optional[api.APIClient]:
         except ValueError:  # an empty cell
             continue
     return None
+
+
+def _client_scope(client: api.APIClient, headers: typing.Any) -> str:
+    """
+    The part of a cache key that identifies the API, and the caller.
+
+    Two clients can have the same paths, and share a cache backend. Headers can also change a
+    response, above all `Authorization`: without them in the key, one user gets another's data.
+    They can hold secrets, so only their digest is in the key.
+    """
+    # A function can have a parameter of its own called `headers`, with any type
+    request_headers = headers if isinstance(headers, dict) else {}
+    merged = {name.lower(): value for name, value in {**client.config.headers, **request_headers}.items()}
+    if not merged:
+        return client.config.base_url.rstrip("/")
+    digest = hashlib.sha256(json.dumps(sorted(merged.items()), default=str).encode()).hexdigest()[:16]
+    return f"{digest}@{client.config.base_url.rstrip('/')}"
 
 
 def _extract_cache_backend(func: typing.Callable) -> CacheBackend:

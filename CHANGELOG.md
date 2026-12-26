@@ -15,6 +15,7 @@
 **Caching**
 
 - **Behaviour change:** `@cache.memoize` no longer returns one API's response to a client of another API. The default key now has the base URL, so existing entries in a persistent cache are not used after the upgrade.
+- **Behaviour change:** `@cache.memoize` no longer returns one user's response to another. The default key now has a digest of the headers, if there are any. A header that changes on every request (e.g. a request ID) stops the cache from working: use `key=` for these.
 
 **Requests and responses**
 

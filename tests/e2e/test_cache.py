@@ -42,3 +42,33 @@ def test_clients_of_different_apis_do_not_share_responses(server):
 
     assert first()["url"].startswith("/one/item")
     assert second()["url"].startswith("/two/item")
+
+
+def test_users_do_not_share_responses(server):
+    get_item = memoized_get(server)
+
+    assert get_item(headers={"Authorization": "alice"})["user"] == "alice"
+    assert get_item(headers={"Authorization": "bob"})["user"] == "bob"
+
+
+def test_clients_with_different_credentials_do_not_share_responses(server):
+    alice = memoized_get(server, headers={"Authorization": "alice"})
+    bob = memoized_get(server, headers={"Authorization": "bob"})
+
+    assert alice()["user"] == "alice"
+    assert bob()["user"] == "bob"
+
+
+def test_credentials_are_not_in_the_key(server):
+    class RecordingBackend(cache.MemoryBackend):
+        keys: list[str] = []
+
+        def set(self, key, value, ttl=None):
+            self.keys.append(key)
+            super().set(key, value, ttl)
+
+    backend = RecordingBackend()
+    memoized_get(server, cache_backend=backend)(headers={"Authorization": "Bearer hunter2"})
+
+    assert len(backend.keys) == 1
+    assert "hunter2" not in backend.keys[0]

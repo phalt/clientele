@@ -132,8 +132,9 @@ user = await get_user(id=123)  # Cached!
 Cache keys are automatically generated from:
 
 1. **HTTP method** - Prepended to the key (e.g., `GET:`)
-2. **Base URL and path template** - The API endpoint
-3. **Function parameters** - Sorted alphabetically for consistency
+2. **Headers** - A digest of the client's and the request's headers, if there are any, so users with different credentials never share a response
+3. **Base URL and path template** - The API endpoint
+4. **Function parameters** - Sorted alphabetically for consistency
 
 Example cache keys:
 
@@ -143,6 +144,9 @@ Example cache keys:
 
 # GET /search with query="python", limit=10
 # Key: "GET:https://api.example.com/search:limit=10:query=python"
+
+# The same request with headers
+# Key: "GET:0f1c2d3e4a5b6c7d@https://api.example.com/search:limit=10:query=python"
 ```
 
 ### Excluded Parameters
