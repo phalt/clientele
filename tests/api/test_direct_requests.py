@@ -7,7 +7,7 @@ import typing
 import pytest
 from pydantic import BaseModel
 
-from clientele.api import APIClient, APIException
+from clientele.api import APIClient, APIException, BaseConfig
 from clientele.testing import ResponseFactory, configure_client_for_testing
 
 BASE_URL = "https://api.example.com"
@@ -958,3 +958,12 @@ def test_path_parameter_can_have_dots(value: str, sent: str) -> None:
     client.request("GET", "/files/{name}", response_map={200: None}, name=value)
 
     assert backend.requests[0]["url"] == f"/files/{sent}"
+
+
+def test_request_header_replaces_the_client_header_in_any_case() -> None:
+    client = APIClient(config=BaseConfig(base_url=BASE_URL, headers={"Authorization": "service", "X-Team": "a"}))
+    backend = configure_client_for_testing(client)
+
+    client.request("GET", "/me", response_map={200: None}, headers={"authorization": "user"})
+
+    assert backend.requests[0]["kwargs"]["headers"] == {"X-Team": "a", "authorization": "user"}

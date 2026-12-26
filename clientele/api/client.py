@@ -52,6 +52,16 @@ def _serialise_query(query: dict[str, typing.Any] | None) -> dict[str, typing.An
     return {k: _serialise_param(v) for k, v in query.items() if v is not None}
 
 
+def _merge_headers(defaults: dict[str, str], override: dict[str, str] | None) -> dict[str, str]:
+    """
+    Add the headers of one request to the client's own. Names are matched in any case: if not, a request
+    with `authorization` would send the client's `Authorization` too.
+    """
+    override = override or {}
+    replaced = {name.lower() for name in override}
+    return {**{name: value for name, value in defaults.items() if name.lower() not in replaced}, **override}
+
+
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
 
@@ -515,7 +525,7 @@ class APIClient:
         inner_type = type_utils.get_streaming_inner_type(prepared.result_annotation)
 
         # Build request kwargs
-        headers = {**self.config.headers, **(prepared.headers_override or {})}
+        headers = _merge_headers(self.config.headers, prepared.headers_override)
         request_kwargs: dict[str, typing.Any] = {
             "params": prepared.query_params,
             "headers": headers,
@@ -582,7 +592,7 @@ class APIClient:
             raise RuntimeError("HTTP backend is not configured.")
 
         # Build request kwargs
-        headers = {**self.config.headers, **(prepared.headers_override or {})}
+        headers = _merge_headers(self.config.headers, prepared.headers_override)
         request_kwargs: dict[str, typing.Any] = {
             "params": prepared.query_params,
             "headers": headers,
@@ -662,7 +672,7 @@ class APIClient:
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
-        headers = {**self.config.headers, **(headers_override or {})}
+        headers = _merge_headers(self.config.headers, headers_override)
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
         self._add_body(request_kwargs, data_payload)
@@ -701,7 +711,7 @@ class APIClient:
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
-        headers = {**self.config.headers, **(headers_override or {})}
+        headers = _merge_headers(self.config.headers, headers_override)
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
         self._add_body(request_kwargs, data_payload)
