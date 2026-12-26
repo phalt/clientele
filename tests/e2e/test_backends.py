@@ -208,7 +208,7 @@ def test_graphql_request(harness, arguments):
     if harness.is_async:
 
         @client.query(query)
-        async def get_user_async(result: dict, owner: str) -> dict:
+        async def get_user_async(result: dict, owner: str, since: datetime.datetime = NOON) -> dict:
             return result
 
         async def call() -> dict:
@@ -221,7 +221,7 @@ def test_graphql_request(harness, arguments):
     else:
 
         @client.query(query)
-        def get_user(result: dict, owner: str) -> dict:
+        def get_user(result: dict, owner: str, since: datetime.datetime = NOON) -> dict:
             return result
 
         received = get_user(*args, **kwargs, headers={"X-Test": "yes"})
@@ -229,4 +229,4 @@ def test_graphql_request(harness, arguments):
 
     assert received["path"] == "/graphql"
     assert received["header"] == "yes"
-    assert received["body"] == {"query": query, "variables": {"owner": "phalt"}}
+    assert received["body"] == {"query": query, "variables": {"owner": "phalt", "since": "2026-01-02T12:00:00Z"}}
