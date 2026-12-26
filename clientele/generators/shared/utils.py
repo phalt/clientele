@@ -303,8 +303,8 @@ def get_type(t):
         # In this case, make it an "Any"
         base_type = "typing.Any"
     else:
-        # Note: enums have type {'type': '"EXAMPLE"'} so fall through here
-        base_type = t_type
+        # Not a JSON schema type. Never write it to the client: it would be run as Python code.
+        base_type = "typing.Any"
 
     # Apply nullable wrapper if the type is nullable
     if base_type and t_nullable:

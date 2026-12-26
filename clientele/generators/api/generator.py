@@ -110,7 +110,7 @@ class APIGenerator(generators.Generator):
             template = writer.templates.get_template(client_template_file)
             content = template.render(
                 client_project_directory_path=client_project_directory_path,
-                base_url=base_url,
+                base_url=utils.string_literal(base_url),
                 env_prefix=self.env_prefix,
                 base_class=self.base_class,
             )

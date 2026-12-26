@@ -35,7 +35,7 @@ class Config(clientele_api.BaseConfig):
     # Read {{ env_prefix }}BASE_URL, {{ env_prefix }}TIMEOUT, ... so clients don't share settings
     model_config = SettingsConfigDict(env_prefix="{{ env_prefix }}")
 {% endif %}
-    base_url: str = "{{ base_url }}"
+    base_url: str = {{ base_url }}
     headers: dict[str, str] = Field(default_factory=dict)
     timeout: float | None = 5.0
     follow_redirects: bool = False
