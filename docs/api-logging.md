@@ -28,6 +28,8 @@ def send_post_data(result: dict, data: InputData) -> str:
 
 - With the logger set you will see debug information about the prepared request and the response.
 - The time it took for a request to return will also be printed.
+- Values of headers, query parameters and JSON fields with the name of a secret (e.g. `Authorization`, `X-API-Key`, `password`) are printed as `[redacted]`. A form or a file is printed as its size.
+- **Response bodies are printed in full**, and a secret with another name is not found. Don't use the logger in production if these can hold private data.
 
 ```python
 >>> send_post_data(data={"name": "hello!"})

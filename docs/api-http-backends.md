@@ -269,12 +269,11 @@ async def get_user(result: dict, user_id: int) -> dict:
 | `headers` | `dict` | `{}` | Default headers sent on every request |
 | `timeout` | `float \| None` | `5.0` | Timeout in seconds. `None` disables timeout |
 | `follow_redirects` | `bool` | `False` | Whether to follow HTTP redirects |
-| `verify` | `bool` | `True` | SSL verification. `False` to disable |
+| `verify` | `bool \| str` | `True` | SSL verification. `False` to disable, or path to CA bundle |
 
 #### Limitations
 
 - **Async only** — sync methods raise `NotImplementedError`
-- **No CA bundle path** — `verify` only accepts `bool`; to use a custom CA bundle, pass a custom `ssl.SSLContext` via a connector directly on the session
 - **No HTTP/2** — `aiohttp` does not support HTTP/2 natively
 
 ### NiquestsHTTPBackend

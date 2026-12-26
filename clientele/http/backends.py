@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import abc
-import codecs
 import dataclasses
 import decimal
 import email.message
@@ -98,22 +97,28 @@ def _buffered_response(stream_response: StreamResponse | AsyncStreamResponse, co
         status_code=stream_response.status_code,
         headers=dict(stream_response.headers),
         content=content,
-        text=content.decode(_charset(stream_response.headers), errors="replace"),
+        text=decode_body(content, _charset(stream_response.headers)),
         request_method=stream_response.request_method,
         request_url=stream_response.request_url,
     )
 
 
+def decode_body(content: bytes, charset: str) -> str:
+    """
+    Decode a body with the charset that the server gave, or as UTF-8 if Python can't use it. That can be an
+    unknown name, or a codec that isn't for text or has no replacement of errors (e.g. `zlib` or `idna`).
+    """
+    try:
+        return content.decode(charset, errors="replace")
+    except (LookupError, UnicodeError):
+        return content.decode("utf-8", errors="replace")
+
+
 def _charset(headers: typing.Mapping[str, str]) -> str:
-    """Return the charset declared in Content-Type, or utf-8 if missing or unknown."""
+    """Return the charset declared in Content-Type, or utf-8 if missing."""
     message = email.message.Message()
     message["content-type"] = headers.get("content-type", "")
-    charset = message.get_content_charset("utf-8")
-    try:
-        codecs.lookup(charset)
-    except LookupError:
-        return "utf-8"
-    return charset
+    return message.get_content_charset("utf-8")
 
 
 def join_url(base_url: str, url: str) -> str:
@@ -123,6 +128,14 @@ def join_url(base_url: str, url: str) -> str:
     if not url or url.startswith(("/", "?")):
         return base_url + url
     return f"{base_url}/{url}"
+
+
+def verify_option(verify: bool | str | None) -> bool | str:
+    """
+    The `verify` setting for an HTTP library. Only `False` turns verification off: the libraries also
+    do that for an empty string, which is what an empty `VERIFY=` environment variable gives.
+    """
+    return verify if verify or verify is False else True
 
 
 def plain_params(params: typing.Any) -> typing.Any:
