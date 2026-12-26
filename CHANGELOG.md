@@ -40,6 +40,7 @@
 - Fix clients that couldn't be imported because of a property with a character that Python names can't have, e.g. `m²`, or a digit after a dash.
 - Fix clients that couldn't be imported because of a property named after a module or type that the class uses, e.g. `uuid`.
 - Fix clients that couldn't be used because of a query parameter with the format `decimal`.
+- Fix query parameters that replaced each other, e.g. `created` and `created<`, or a path and a query parameter with one name. The second is now `created_2`.
 
 **Requests and responses**
 

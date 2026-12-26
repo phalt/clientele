@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info: {title: Parameters named like clientele's own arguments, version: "1"}
+paths:
+  /collide:
+    get:
+      operationId: get_collide
+      parameters:
+        - {name: created, in: query, schema: {type: string}}
+        - {name: "created<", in: query, schema: {type: string}}
+        - {name: "created>", in: query, schema: {type: string}}
+        - {name: "ids[]", in: query, schema: {type: array, items: {type: integer}}}
+        - {name: active, in: query, schema: {type: boolean}}
+        - {name: ratio, in: query, schema: {type: number}}
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
+  /items/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    get:
+      operationId: get_item
+      parameters: [{name: id, in: query, schema: {type: string}}]
+      responses: {"200": {$ref: "#/components/responses/Ok"}}
+components:
+  responses:
+    Ok: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Ok"}}}}
+  schemas:
+    Ok: {type: object, required: [ok], properties: {ok: {type: boolean}}}
