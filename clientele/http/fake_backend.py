@@ -35,6 +35,11 @@ class _QueuedStream:
     headers: dict[str, str]
 
 
+def _most_specific_first(paths: typing.Iterable[str]) -> list[str]:
+    """Order queued paths so a request to `/users/99` gets the response for `/users/99`, not for `/users`."""
+    return sorted(paths, key=lambda path: len(path), reverse=True)
+
+
 class FakeHTTPBackend(backends.HTTPBackend):
     """Fake HTTP backend for testing and demonstration.
 
@@ -174,7 +179,7 @@ class FakeHTTPBackend(backends.HTTPBackend):
 
     def _get_next_error(self, url: str) -> Exception | None:
         """Get next queued error for URL, or None."""
-        for path in self._error_map:
+        for path in _most_specific_first(self._error_map):
             if path in url:
                 errors = self._error_map[path]
                 if errors:
@@ -191,7 +196,7 @@ class FakeHTTPBackend(backends.HTTPBackend):
             A Response object if one is queued for this URL, otherwise None
         """
         # Try to find a matching path in the response map
-        for path in self._response_map:
+        for path in _most_specific_first(self._response_map):
             if path in url:
                 responses = self._response_map[path]
                 if responses:
@@ -319,7 +324,7 @@ class FakeHTTPBackend(backends.HTTPBackend):
 
         Falls back to a queued Response (deprecated), then to an empty 200 stream.
         """
-        for path in self._stream_map:
+        for path in _most_specific_first(self._stream_map):
             if path in url:
                 streams = self._stream_map[path]
                 if streams:
