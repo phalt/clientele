@@ -28,6 +28,7 @@
 - Read OpenAPI documents as UTF-8 on every platform.
 - Read OpenAPI 3.1 types in shared parameters, shared responses and the parameters of a path.
 - Use all the types of `type: [string, integer]`, not only the first.
+- Use the JSON schema of a response that has several media types, not the last one.
 
 **Requests and responses**
 
