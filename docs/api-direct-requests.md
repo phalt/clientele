@@ -1,8 +1,6 @@
-# 🎯 Direct requests
+# Direct requests
 
-Clientele allows you to make direct requests without decorating functions.
-
-This approach is useful if you want to make ad-hoc requests but still want the data validation and response hydration.
+Use `client.request` to send a request without a decorated function. The response is still validated.
 
 ## GET requests
 
@@ -25,8 +23,9 @@ result = client.request(
 )
 ```
 
-- The `response_map` parameter is required
-- Additional kwargs are mapped to the path parameter
+- `response_map` is required.
+- Other keyword arguments, such as `pokemon_id`, fill the path.
+- Use `query={...}` for query parameters.
 
 ## POST requests
 
@@ -41,20 +40,11 @@ result = client.request(
 
 ## Async
 
-The `arequest` method provides an identical interface but in an async context.
+`await client.arequest(...)` takes the same arguments.
 
 ## Trade-offs
 
-This approach is intended for smaller ad-hoc requests.
+Use this for one-off requests. For the operations that your code calls often, write a decorated function:
 
-This approach misses all of the benefits of binding to a decorated function:
-
-- Strongly typed inputs for input parameters
-- An abstract functional interface to the API
-- Streaming responses are not supported
-
-This approach still retains:
-
-- Strongly typed responses
-- Data validation on the responses
-- Hydration of the responses
+- Type checkers can't check the path and query arguments of a direct request, or the type that it returns.
+- Direct requests can't stream a response.

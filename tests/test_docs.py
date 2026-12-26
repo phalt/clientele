@@ -10,9 +10,11 @@ import textwrap
 import types
 import typing
 
+import pydantic
 import pytest
 
-from clientele import api, testing
+from clientele import api, cache, testing
+from clientele.cache import decorator as cache_decorator
 
 REPO_ROOT = pathlib.Path(__file__).parents[1]
 PAGES = [REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))]
@@ -85,6 +87,85 @@ async def finish(call: typing.Awaitable[typing.Any], client: api.APIClient) -> t
         await client.aclose()
 
 
+@pytest.mark.parametrize("page", ["README.md", "docs/index.md"])
+def test_home_page_examples(page, httpserver, monkeypatch, capsys):
+    """The blocks of the page build on each other, so they run in order, in one namespace."""
+    monkeypatch.setattr(cache_decorator, "_default_backend", cache.MemoryBackend())
+    httpserver.expect_request("/users", method="POST").respond_with_json({"id": 7, "name": "Ada"}, status=201)
+    httpserver.expect_request("/pokemon/25").respond_with_json({"id": 25, "name": "pikachu"})
+    names: dict[str, typing.Any] = {}
+    pokemon = []
+    for code in python_blocks(REPO_ROOT / page):
+        code = re.sub(r"https://(api\.example\.com|pokeapi\.co/api/v2)", httpserver.url_for("").rstrip("/"), code)
+        exec(code, names)
+        if not pokemon:
+            pokemon.append(names["get_pokemon"](id=25))
+
+    assert repr(pokemon[0]) == "Pokemon(id=25, name='pikachu')"
+    assert capsys.readouterr().out == "Created 7\n"
+
+
+@pytest.mark.parametrize(
+    "text, authorization",
+    [("Bearer my-token", "Bearer my-token"), ("HttpxHTTPBackend(", "Basic dXNlcm5hbWU6cGFzc3dvcmQ=")],
+)
+def test_authentication_examples(text, authorization, httpserver):
+    httpserver.expect_request("/me", headers={"Authorization": authorization}).respond_with_json({"id": 1})
+    names: dict[str, typing.Any] = {}
+    exec(example("api-authentication.md", text, httpserver.url_for("").rstrip("/")), names)
+    assert names["client"].request("GET", "/me", response_map={200: dict}) == {"id": 1}
+
+
+def test_cache_examples(httpserver):
+    httpserver.expect_request("/users/123").respond_with_json({"id": 123})
+    names: dict[str, typing.Any] = {}
+    exec(example("api-cache.md", "# Sends a request", httpserver.url_for("").rstrip("/")), names)
+    assert len(httpserver.log) == 1
+
+    exec(example("api-cache.md", "cache_backend=", ""), names)
+    assert names["client"].config.cache_backend.max_size == 1000
+
+
+def test_retries_examples(httpserver):
+    httpserver.expect_ordered_request("/status/503").respond_with_json({}, status=503)
+    httpserver.expect_ordered_request("/status/503").respond_with_json({"ok": True})
+    names: dict[str, typing.Any] = {}
+    code = example("api-retries.md", "on_status=", "")
+    exec(code.replace("https://httpbin.org", httpserver.url_for("").rstrip("/")), names)
+    assert names["get_status"](status_code=503) == {"ok": True}
+
+
+def test_testing_examples(monkeypatch):
+    """The examples import a client of the reader."""
+
+    class User(pydantic.BaseModel):
+        id: int
+        name: str
+
+    class Error(pydantic.BaseModel):
+        error: str
+
+    client = api.APIClient(base_url="https://api.example.com")
+
+    @client.get("/users/{user_id}", response_map={200: User, 404: Error})
+    def get_user(result: User | Error, user_id: int) -> User | Error:
+        return result
+
+    @client.post("/users", response_map={201: User})
+    def create_user(result: User, data: dict) -> User:
+        return result
+
+    module = types.ModuleType("my_api_client")
+    vars(module).update(client=client, get_user=get_user, create_user=create_user)
+    monkeypatch.setitem(sys.modules, "my_api_client", module)
+
+    names: dict[str, typing.Any] = {}
+    exec(example("api-testing.md", "def test_my_api", ""), names)
+    names["test_my_api"]()
+    exec(example("api-testing.md", "fetched = ", ""), {})
+    exec(example("api-testing.md", "not_found(\n", ""), {})
+
+
 @pytest.mark.parametrize(
     "backend", ["HttpxHTTPBackend", "RequestsHTTPBackend", "AiohttpHTTPBackend", "NiquestsHTTPBackend"]
 )
@@ -101,8 +182,15 @@ def test_http_backend_example(backend, httpserver):
         if name in names:
             result = names[name](user_id=1)
             if inspect.isawaitable(result):
-                result = asyncio.run(finish(result, names["api"]))
+                result = asyncio.run(finish(result, names["client"]))
             assert result == {"id": 1}
+
+
+def test_change_backend_example(httpserver):
+    httpserver.expect_request("/users/1").respond_with_json({"id": 1})
+    names: dict[str, typing.Any] = {}
+    exec(example("api-http-backends.md", "from_config(config)", httpserver.url_for("").rstrip("/")), names)
+    assert names["get_user"](user_id=1) == {"id": 1}
 
 
 def test_fake_backend_example(capsys):

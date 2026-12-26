@@ -1,8 +1,8 @@
-# 🌊 Streaming
+# Streaming
 
-Clientele supports HTTP streaming responses through the `streaming_response` parameter: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
+Set `streaming_response` to read a response while it arrives: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
 
-## Basic stream Example
+## Example
 
 ```python
 from typing import AsyncIterator
@@ -333,6 +333,6 @@ async for log_entry in await stream_logs():
     print(f"{log_entry['timestamp']}: {log_entry['message']}")
 ```
 
-The `response_parser` is called for each non-empty line received from the stream, giving you full control over how the data is transformed before being yielded to your code. With `SSE()`, it is called with a `ServerSentEvent` for each event.
+The `response_parser` is called for each non-empty line received from the stream. With `SSE()`, it is called with a `ServerSentEvent` for each event.
 
 Return `None` to skip an item. You can annotate the parser as `-> LogEntry | None` for a `result` of `AsyncIterator[LogEntry]`.

@@ -1,8 +1,8 @@
-# 🎪 Clientele by example
+# Clientele by example
 
-All these examples can be copied and pasted into a file and run in a python application.
+Each example is complete. Copy it into a file and run it.
 
-## Simple GET request
+## GET request
 
 ```python
 from clientele import api
@@ -14,8 +14,7 @@ def get_pokemon_info(result: dict, pokemon_name: str) -> dict:
     return result
 ```
 
-- The simplest logic you can do with Clientele.
-- No validation will be ran on the data.
+- `result: dict` gives you the JSON without validation.
 
 ## Receive specific data in result
 
@@ -36,9 +35,8 @@ def get_pokemon_info(result: PokemonInfo, pokemon_name: str) -> PokemonInfo:
     return result
 ```
 
-- Use Pydantic `BaseModel` to return only the data you want in the `result` parameter.
-- Pydantic's `model_validate` will be ran against the `response.json`.
-- Only values explicitly declared in the `BaseModel` will be returned.
+- Pydantic validates the response against the model.
+- The result has only the fields that the model declares.
 
 ## Return specific data after result
 
@@ -52,9 +50,8 @@ def get_pokemon_info(result: dict, pokemon_name: str) -> str:
     return result.get("name")
 ```
 
-- The return type of the decorated function does not need to match the `result` parameter.
-- You can return whatever you like.
-- This is also a good time to do logging, persistence of results, dispatching post-request actions, etc.
+- The function can return a different type from `result`.
+- You can also use the body of the function to log or store the result.
 
 ## Query parameters
 
@@ -75,8 +72,8 @@ def get_pokemon_page(result: dict, limit: int, offset: int) -> dict:
 get_pokemon_page(limit=10, offset=30)
 ```
 
-- Parameters not declared in the path string will instead become query parameters.
-- Optional or `None` values will be ignored.
+- Parameters that are not in the path become query parameters.
+- A parameter with the value `None` is not sent.
 
 ### Using query dict
 
@@ -95,12 +92,11 @@ def get_pokemon_page(result: dict) -> dict:
 get_pokemon_page(query={"limit": 10, "offset": 30})
 ```
 
-- You can pass a dict `query` to achieve the same results.
-- This does not need to be declared in your decorated function.
+- `query` works on every function. You don't declare it in the signature.
 
 ### Using aliases
 
-Some APIs use query parameter names that aren't valid, idiomatic Python identifiers (e.g. camelCase), which would trip up linters like ruff's `N803`. Use `Annotated` with `api.Query(alias=...)` to give the parameter a Python-friendly name while still sending the API's expected name over the wire:
+If the API uses a name that is not a good Python name, such as `orderBy`, set an alias:
 
 ```python
 from typing import Annotated
@@ -119,10 +115,10 @@ def get_pokemon_page(result: dict, order_by: Annotated[str, api.Query(alias="ord
 get_pokemon_page(order_by="name")
 ```
 
-- The function is called with `order_by`, but the request is sent as `?orderBy=name`.
-- Clients generated from an OpenAPI spec add this automatically whenever a query parameter's name isn't already valid snake_case.
+- The request has `?orderBy=name`.
+- Clients generated from an OpenAPI schema have aliases for all names that are not snake_case.
 
-## Simple POST request
+## POST request
 
 ```python
 from clientele import api
@@ -135,8 +131,8 @@ def post_input_data(result: dict, data: dict) -> dict:
     return result
 ```
 
-- The `data` parameter is serialized to JSON and sent in an HTTP POST request.
-- This pattern is identical in `PUT` / `PATCH` / `DELETE` decorators functions.
+- `data` is sent as JSON.
+- PUT, PATCH and DELETE work in the same way.
 
 ## Data validation
 
@@ -153,12 +149,11 @@ class InputData(BaseModel):
 
 
 @client.post("/post")
-def post_input_data(result: dict, data: InputData) -> InputData:
+def post_input_data(result: dict, data: InputData) -> dict:
     return result
 ```
 
-- Pydantic will run `model_validate` on the `data` parameter before sending the HTTP POST request.
-- This pattern is identical in `PUT` / `PATCH` / `DELETE` decorators functions.
+- Pydantic validates `data` before the request is sent.
 
 ## Forms, files and raw content
 
@@ -206,19 +201,19 @@ def put_image(result: dict, data: bytes) -> dict:
 
 ```python
 from clientele import api
-import httpx
+from clientele.http import Response
 
 client = api.APIClient(base_url="https://pokeapi.co/api/v2")
 
 
 @client.get("/pokemon/{pokemon_name}")
-def get_pokemon_info(result: dict, response: httpx.Response, pokemon_name: str) -> dict:
+def get_pokemon_info(result: dict, response: Response, pokemon_name: str) -> dict:
     print(response.headers)
     return result
 
 ```
 
-- Pass the `response` parameter to the decorated function to receive the `httpx.Response` object.
+- Declare a `response` parameter after `result` to get the `clientele.http.Response`.
 
 ## Control response parsing
 
@@ -226,12 +221,12 @@ def get_pokemon_info(result: dict, response: httpx.Response, pokemon_name: str) 
 
 ```python
 from clientele import api
-import httpx
+from clientele.http import Response
 
 client = api.APIClient(base_url="https://pokeapi.co/api/v2")
 
 
-def parse_response_myself(response: httpx.Response) -> dict:
+def parse_response_myself(response: Response) -> dict:
     data = response.json()
     return {
         "my_custom_key": data["name"],
@@ -243,15 +238,14 @@ def get_pokemon_info(result: dict, pokemon_name: str) -> str:
     return result["my_custom_key"]
 ```
 
-- Pass a callable to the `response_parser` parameter to control how http responses are parsed.
-- Clientele will no longer handle any data validation for you, but you have complete control.
-- The return type of this callback must match the type of the `result` parameter.
+- `response_parser` replaces the parsing and the validation of the response.
+- Its return type must match the type of `result`.
 
 ### Using strong types
 
 ```python
 from clientele import api
-import httpx
+from clientele.http import Response
 from pydantic import BaseModel
 
 client = api.APIClient(base_url="https://pokeapi.co/api/v2")
@@ -261,7 +255,7 @@ class MyResult(BaseModel):
     custom_key: str
 
 
-def parse_response_myself(response: httpx.Response) -> MyResult:
+def parse_response_myself(response: Response) -> MyResult:
     data = response.json()
     return MyResult(
         custom_key=data["name"],
@@ -276,7 +270,6 @@ def get_pokemon_info(result: MyResult, pokemon_name: str) -> str:
 ### Using a map
 
 ```python
-import httpx
 from pydantic import BaseModel
 
 from clientele import api
@@ -296,9 +289,8 @@ def get_pokemon_info(result: OkResult | NotFoundResult, pokemon_name: str) -> st
     return result.name
 ```
 
-- The `response_map` accepts `{int: ResponseModel}`.
-- The HTTP response status code will be matched against the model and used as validation.
-- If the http response does not match any status codes in the `response_map` then an `clientele.api.APIException` exception will be raised.
+- `response_map` gives each status code its own model.
+- A status code that is not in the map raises `clientele.api.APIException`.
 
 ## Handling errors
 
@@ -326,11 +318,9 @@ except api.APIException as e:
     print(f"Response details: {e.response}")
 ```
 
-- Unexpected response statuses will throw an `clientele.api.APIException` exception.
-- If there is no `response_map` provided then Clientele will call `raise_for_status` on the `httpx.Response` object.
-- If `response_map` is provided then the `httpx.Response` status code must match one of the keys.
-- The `APIException` will have a human readable `reason`.
-- The `APIException` will also have the `httpx.Response` that raised the exception for inspection.
+- With a `response_map`, a status code that is not in it raises `APIException`.
+- Without one, a 4xx or 5xx status code raises `HTTPStatusError`, a subclass of `APIException`.
+- See [Exception handling](api-exceptions.md) for more.
 
 ## Configuration
 
@@ -338,7 +328,6 @@ except api.APIException as e:
 
 ```python
 from clientele import api
-import httpx
 
 my_config = api.BaseConfig(base_url="https://httpbin.org")
 
@@ -350,14 +339,12 @@ def my_function(result: dict) -> dict:
     return result
 ```
 
-- Instead of providing `base_url` to `APIClient` you can instead provide a `BaseConfig` object.
-- This gives you simplified access to common http configuration options.
+- `BaseConfig` has the options for timeouts, headers, redirects and more.
 
 ### Custom headers
 
 ```python
 from clientele import api
-import httpx
 
 my_config = api.BaseConfig(
     base_url="https://httpbin.org", 
@@ -373,8 +360,7 @@ def return_headers(result: dict) -> str:
     return result["headers"]["Custom-Header"]
 ```
 
-- Headers can be configured through `BaseConfig`.
-- See full configuration options [here](api-configuration.md).
+- See all the options in [Configuration](api-configuration.md).
 
 ## Async
 
@@ -402,12 +388,11 @@ def get_all_pokemon_names():
 
 ```
 
-- Use the common `gather` / `run` pattern to build modular API calls with Clientele.
-- This example executes 151 HTTP requests in parallel.
+- This example sends 151 requests in parallel.
 
 ## Caching
 
-### Simple caching example
+### Cache a function
 
 ```python
 from clientele import api, cache
@@ -499,7 +484,7 @@ from clientele import api, cache
 
 client = api.APIClient(base_url="https://pokeapi.co/api/v2")
 
-# Cache for just 10 seconds to reduce burst traffic
+# 10 seconds
 @cache.memoize(ttl=10)
 @client.get("/pokemon/{pokemon_id}")
 def get_pokemon_burst(result: dict, pokemon_id: int) -> dict:
@@ -515,7 +500,7 @@ for _ in range(100):
 
 ## Streaming
 
-### Basic Server Sent Events example
+### Stream lines of JSON
 
 ```python
 from typing import AsyncIterator

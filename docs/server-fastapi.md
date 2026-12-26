@@ -1,8 +1,8 @@
-# ⚡️ Using Clientele with FastAPI
+# Using Clientele with FastAPI
 
-This guide shows you how to scaffold a Python client for a FastAPI application using Clientele.
+Generate a Python client for a FastAPI application with Clientele.
 
-> **💡 Working Example**: See a real FastAPI application with code examples from this guide in [`server_examples/fastapi/`](https://github.com/phalt/clientele/tree/main/server_examples/fastapi)
+A working FastAPI application with the code from this guide is in [`server_examples/fastapi/`](https://github.com/phalt/clientele/tree/main/server_examples/fastapi).
 
 ## Prerequisites
 
@@ -25,22 +25,20 @@ http://localhost:8000/openapi.json
 
 ### Downloading the Schema
 
-You can either:
-
-**Option A: Use the URL directly** (if the API is accessible):
+Use the URL if you can open it from your computer:
 
 ```sh
 clientele start-api -u http://localhost:8000/openapi.json -o my_client/
 ```
 
-**Option B: Download the schema file first**:
+Or download the schema first:
 
 ```sh
 curl http://localhost:8000/openapi.json > openapi.json
 clientele start-api -f openapi.json -o my_client/
 ```
 
-## Step 2: Scaffold the Client
+## Step 2: Generate the client
 
 ```sh
 clientele start-api -u http://localhost:8000/openapi.json -o my_client/
@@ -54,9 +52,9 @@ If your FastAPI app uses async endpoints and you want an async client:
 clientele start-api -u http://localhost:8000/openapi.json -o my_client/ --asyncio
 ```
 
-## Step 3: Use the scaffolded Client
+## Step 3: Use the client
 
-### Usage Example
+### Example
 
 ```python
 from my_client import client, schemas
@@ -79,7 +77,7 @@ match response:
         print(f"Validation error: {response.detail}")
 ```
 
-### Async usage Example
+### Async example
 
 ```python
 from my_async_client import client, schemas
@@ -135,9 +133,9 @@ See [api authentication](api-authentication.md).
 
 ## Path and Query Parameters
 
-FastAPI's path and query parameters are automatically converted to function arguments:
+FastAPI's path and query parameters become function arguments:
 
-**FastAPI Endpoint**
+FastAPI endpoint:
 
 ```python
 @app.get("/users/{user_id}")
@@ -145,7 +143,7 @@ def get_user(user_id: int, include_posts: bool = False):
     return {"user_id": user_id, "include_posts": include_posts}
 ```
 
-**Client Usage**
+Client:
 
 ```python
 # Required path parameter, optional query parameter
@@ -159,7 +157,7 @@ response = client.get_user_users_user_id_get(
 
 FastAPI's response models become Pydantic schemas in the client:
 
-**FastAPI Endpoint**
+FastAPI endpoint:
 
 ```python
 from pydantic import BaseModel
@@ -174,7 +172,7 @@ def get_user(user_id: int):
     return User(id=user_id, name="Alice", email="alice@example.com")
 ```
 
-**Generated Client Usage**
+Client:
 
 ```python
 response = client.get_user_users_user_id_get(user_id=123)
@@ -182,13 +180,9 @@ response = client.get_user_users_user_id_get(user_id=123)
 print(response.name)
 ```
 
-## Best Practices
+## Keep the client up to date
 
-1. **Use custom operationId** values for cleaner function names
-2. **Keep schemas in sync** by regenerating after API changes
-3. **Version your generated client** in git to track changes
-4. **Test thoroughly** after regenerating
-5. **Use the same Python version** for both API and client when possible
+Commit the generated client to git. When the API changes, run `start-api` again with `--regen` and review the diff.
 
 ## Next Steps
 
