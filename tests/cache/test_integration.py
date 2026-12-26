@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import time
 
+import httpx2
 import pytest
 
 from clientele import api, cache
+from clientele.http import httpx_backend
 from clientele.testing import ResponseFactory, configure_client_for_testing
 
 BASE_URL = "https://pokeapi.co/api/v2"
+_SHARED_CACHE = cache.MemoryBackend()
 
 
 class TestCachingContract:
@@ -357,3 +360,45 @@ class TestCachingContract:
         get_item(id=3)  # Cache: [1, 3] (moves 3 to end)
 
         client.close()
+
+
+class TestCallersInTheHTTPBackend:
+    """Credentials can be in the HTTP backend, not in the config. They must separate cache entries too."""
+
+    @staticmethod
+    def _who_am_i(**client_options):
+        def respond(request: httpx2.Request) -> httpx2.Response:
+            return httpx2.Response(200, json={k: request.headers.get(k) for k in ("authorization", "cookie")})
+
+        options = {"base_url": BASE_URL, "transport": httpx2.MockTransport(respond), **client_options}
+        client = api.APIClient(
+            config=api.BaseConfig(base_url=BASE_URL, http_backend=httpx_backend.HttpxHTTPBackend(options))
+        )
+
+        @cache.memoize(ttl=60, backend=_SHARED_CACHE)
+        @client.get("/me")
+        def me(result: dict) -> dict:
+            return result
+
+        return me
+
+    @pytest.mark.parametrize(
+        "option, alice, bob",
+        [
+            ("headers", {"Authorization": "alice"}, {"Authorization": "bob"}),
+            ("auth", ("alice", "a"), ("bob", "b")),
+            ("auth", httpx2.BasicAuth("alice", "a"), httpx2.BasicAuth("bob", "b")),
+            ("cookies", {"session": "alice"}, {"session": "bob"}),
+        ],
+    )
+    def test_one_user_never_gets_the_response_of_another(self, option, alice, bob):
+        _SHARED_CACHE.clear()
+
+        assert self._who_am_i(**{option: alice})() != self._who_am_i(**{option: bob})()
+
+    def test_the_same_caller_shares_an_entry(self):
+        _SHARED_CACHE.clear()
+        self._who_am_i(headers={"Authorization": "alice"})()
+        self._who_am_i(headers={"Authorization": "alice"})()
+
+        assert len(_SHARED_CACHE._cache) == 1

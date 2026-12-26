@@ -1,13 +1,44 @@
 from __future__ import annotations
 
 import abc
-import codecs
 import dataclasses
 import decimal
 import email.message
+import enum
 import typing
+from collections import abc as collections_abc
 
 from clientele.http import response as http_response
+
+
+class Unset(enum.Enum):
+    """The type of UNSET, for parameters where None has its own meaning."""
+
+    UNSET = "UNSET"
+
+
+UNSET: typing.Final = Unset.UNSET
+
+
+class Headers(collections_abc.Mapping[str, str]):
+    """Read-only response headers. Lookup ignores case; iteration keeps the names as they were received."""
+
+    __slots__ = ("_items",)
+
+    def __init__(self, headers: typing.Mapping[str, str]) -> None:
+        self._items = {name.lower(): (name, value) for name, value in headers.items()}
+
+    def __getitem__(self, name: str) -> str:
+        return self._items[name.lower()][1]
+
+    def __iter__(self) -> typing.Iterator[str]:
+        return (name for name, _ in self._items.values())
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def __repr__(self) -> str:
+        return f"Headers({dict(self)!r})"
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -20,7 +51,7 @@ class StreamResponse:
 
     Attributes:
         status_code: HTTP status code
-        headers: Response headers
+        headers: Response headers, as any mapping. Stored as Headers, so lookup ignores case
         request_method: HTTP method of the request
         request_url: Full URL of the request
         chunks: The response body as it arrives, unmodified
@@ -31,6 +62,9 @@ class StreamResponse:
     request_method: str
     request_url: str
     chunks: typing.Iterator[bytes]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "headers", Headers(self.headers))
 
     def to_response(self, content: bytes) -> http_response.Response:
         """Build a buffered Response from this stream's metadata and its body."""
@@ -50,6 +84,9 @@ class AsyncStreamResponse:
     request_url: str
     chunks: typing.AsyncIterator[bytes]
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "headers", Headers(self.headers))
+
     def to_response(self, content: bytes) -> http_response.Response:
         """Build a buffered Response from this stream's metadata and its body."""
         return _buffered_response(self, content)
@@ -60,27 +97,28 @@ def _buffered_response(stream_response: StreamResponse | AsyncStreamResponse, co
         status_code=stream_response.status_code,
         headers=dict(stream_response.headers),
         content=content,
-        text=content.decode(_charset(stream_response.headers), errors="replace"),
+        text=decode_body(content, _charset(stream_response.headers)),
         request_method=stream_response.request_method,
         request_url=stream_response.request_url,
     )
 
 
+def decode_body(content: bytes, charset: str) -> str:
+    """
+    Decode a body with the charset that the server gave, or as UTF-8 if Python can't use it. That can be an
+    unknown name, or a codec that isn't for text or has no replacement of errors (e.g. `zlib` or `idna`).
+    """
+    try:
+        return content.decode(charset, errors="replace")
+    except (LookupError, UnicodeError):
+        return content.decode("utf-8", errors="replace")
+
+
 def _charset(headers: typing.Mapping[str, str]) -> str:
-    """Return the charset declared in Content-Type, or utf-8 if missing or unknown."""
-    for name, value in headers.items():
-        if name.lower() == "content-type":
-            message = email.message.Message()
-            message["content-type"] = value
-            charset = message.get_content_charset()
-            if charset:
-                try:
-                    codecs.lookup(charset)
-                except LookupError:
-                    break
-                return charset
-            break
-    return "utf-8"
+    """Return the charset declared in Content-Type, or utf-8 if missing."""
+    message = email.message.Message()
+    message["content-type"] = headers.get("content-type", "")
+    return message.get_content_charset("utf-8")
 
 
 def join_url(base_url: str, url: str) -> str:
@@ -90,6 +128,14 @@ def join_url(base_url: str, url: str) -> str:
     if not url or url.startswith(("/", "?")):
         return base_url + url
     return f"{base_url}/{url}"
+
+
+def verify_option(verify: bool | str | None) -> bool | str:
+    """
+    The `verify` setting for an HTTP library. Only `False` turns verification off: the libraries also
+    do that for an empty string, which is what an empty `VERIFY=` environment variable gives.
+    """
+    return verify if verify or verify is False else True
 
 
 def plain_params(params: typing.Any) -> typing.Any:
@@ -194,6 +240,8 @@ class HTTPBackend(abc.ABC):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | Unset = UNSET,
         **kwargs: typing.Any,
     ) -> typing.ContextManager[StreamResponse]:
         """Open a synchronous streaming request.
@@ -213,6 +261,9 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
+            read_timeout: Seconds to wait for the response headers and for each read of the
+                body. None means no limit. UNSET means the backend's own timeout. Other
+                limits, such as connecting, always use the backend's own timeout.
             **kwargs: Additional request parameters (headers, params, json, data, etc.)
         """
 
@@ -221,6 +272,8 @@ class HTTPBackend(abc.ABC):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | Unset = UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncContextManager[AsyncStreamResponse]:
         """Open an asynchronous streaming request.
@@ -234,5 +287,8 @@ class HTTPBackend(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             url: URL to request
+            read_timeout: Seconds to wait for the response headers and for each read of the
+                body. None means no limit. UNSET means the backend's own timeout. Other
+                limits, such as connecting, always use the backend's own timeout.
             **kwargs: Additional request parameters (headers, params, json, data, etc.)
         """

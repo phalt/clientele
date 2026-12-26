@@ -17,7 +17,7 @@ from clientele.api import config as api_config
 from clientele.api import exceptions as api_exceptions
 from clientele.api import request_context, stream, type_utils
 from clientele.http import body as http_body
-from clientele.http import httpx_backend
+from clientele.http import httpx_backend, redact
 from clientele.http import response as http_response
 
 # Typing support for injected parameters
@@ -50,6 +50,23 @@ def _serialise_query(query: dict[str, typing.Any] | None) -> dict[str, typing.An
     if not query:
         return query
     return {k: _serialise_param(v) for k, v in query.items() if v is not None}
+
+
+def _merge_headers(defaults: dict[str, str], override: dict[str, str] | None) -> dict[str, str]:
+    """
+    Add the headers of one request to the client's own. Names are matched in any case: if not, a request
+    with `authorization` would send the client's `Authorization` too.
+    """
+    override = override or {}
+    replaced = {name.lower() for name in override}
+    return {**{name: value for name, value in defaults.items() if name.lower() not in replaced}, **override}
+
+
+def _loggable_body(data_payload: typing.Any) -> typing.Any:
+    if isinstance(data_payload, http_body.EncodedBody):
+        # A form can hold a password, and a file can be large
+        return f"{len(data_payload.content)} bytes of {data_payload.content_type}"
+    return redact.redact(data_payload)
 
 
 _INJECTED_PARAMS = frozenset({"result", "response"})
@@ -515,7 +532,7 @@ class APIClient:
         inner_type = type_utils.get_streaming_inner_type(prepared.result_annotation)
 
         # Build request kwargs
-        headers = {**self.config.headers, **(prepared.headers_override or {})}
+        headers = _merge_headers(self.config.headers, prepared.headers_override)
         request_kwargs: dict[str, typing.Any] = {
             "params": prepared.query_params,
             "headers": headers,
@@ -582,7 +599,7 @@ class APIClient:
             raise RuntimeError("HTTP backend is not configured.")
 
         # Build request kwargs
-        headers = {**self.config.headers, **(prepared.headers_override or {})}
+        headers = _merge_headers(self.config.headers, prepared.headers_override)
         request_kwargs: dict[str, typing.Any] = {
             "params": prepared.query_params,
             "headers": headers,
@@ -662,7 +679,7 @@ class APIClient:
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
-        headers = {**self.config.headers, **(headers_override or {})}
+        headers = _merge_headers(self.config.headers, headers_override)
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
         self._add_body(request_kwargs, data_payload)
@@ -672,9 +689,9 @@ class APIClient:
 
         if self.config.logger:
             self.config.logger.debug(f"HTTP Request: {method} {url}")
-            self.config.logger.debug(f"Request Query Params: {query_params}")
-            self.config.logger.debug(f"Request Payload: {data_payload}")
-            self.config.logger.debug(f"Request Headers: {headers}")
+            self.config.logger.debug(f"Request Query Params: {redact.redact(query_params)}")
+            self.config.logger.debug(f"Request Payload: {_loggable_body(data_payload)}")
+            self.config.logger.debug(f"Request Headers: {redact.redact(headers)}")
 
         start_time = time.perf_counter()
         response = self.config.http_backend.send_sync_request(method, url, **request_kwargs)
@@ -683,7 +700,7 @@ class APIClient:
         if self.config.logger:
             self.config.logger.debug(f"HTTP Response: {method} {url} -> {response.status_code} ({elapsed_time:.3f}s)")
             self.config.logger.debug(f"Response Content: {response.text}")
-            self.config.logger.debug(f"Response Headers: {response.headers}")
+            self.config.logger.debug(f"Response Headers: {redact.redact(response.headers)}")
 
         # Only raise for status if we don't have a response_map
         # If we have a response_map, we want to handle error responses
@@ -701,7 +718,7 @@ class APIClient:
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
-        headers = {**self.config.headers, **(headers_override or {})}
+        headers = _merge_headers(self.config.headers, headers_override)
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
         self._add_body(request_kwargs, data_payload)
@@ -830,4 +847,10 @@ class APIClient:
                 value = "true" if value else "false"
             return parse.quote(str(value), safe="")
 
-        return _PATH_PARAM_PATTERN.sub(replacer, path_template)
+        path = _PATH_PARAM_PATTERN.sub(replacer, path_template)
+        # Escaping doesn't change `.` and `..`, and HTTP libraries and servers remove them from a path: an id
+        # of `..` in `/users/{id}/keys` would call `/keys`. The values have no slash left, so segments match.
+        for template, segment in zip(path_template.split("/"), path.split("/")):
+            if segment != template and segment.partition("?")[0] in (".", ".."):
+                raise ValueError(f"A path parameter can't make the path segment '{segment}' in '{path_template}'")
+        return path

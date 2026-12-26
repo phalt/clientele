@@ -2,8 +2,9 @@
 
 ## 4.0.0 UNRELEASED
 
+- **Security:** the minimum `httpx2` version is now 2.12.0. Earlier versions have [a known problem](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m): a small compressed response can expand to use a lot of memory.
 - **Breaking:** Python 3.10 is no longer supported. Clientele needs Python 3.11 or later.
-- **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must implement the new methods.
+- **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must implement the new methods. The methods take an optional `read_timeout`, and header lookup on the stream response ignores case.
 - **Streaming:** a streamed request is sent when the decorated function is called, so `HTTPStatusError` is raised by `fn()` / `await fn()` rather than on first iteration. So are the backend's errors for failing to connect (refused, DNS) and timeouts waiting for the response headers; errors while reading the body are still raised during iteration.
 - **Streaming:** lines are decoded as UTF-8, whatever charset the response declares, and split only on `\n` (with an optional `\r`). A raw U+2028 or U+2029 inside a JSON string no longer splits a JSONL record in two.
 - **Streaming, requests backend:** lines are always `str` (they were `bytes` for responses without a declared charset), and data is delivered as it arrives rather than in 512-byte blocks.
@@ -12,6 +13,20 @@
 - **Testing:** `FakeHTTPBackend.queue_stream(path, chunks, *, status_code, headers)` queues a streaming response. Streaming a response queued with `queue_response` is deprecated. `queue_error` now also works for streams.
 - `typing_extensions.TypedDict` classes are now treated as TypedDicts, so they work in `response_map` and get the same "Expected dict" `TypeError` as `typing.TypedDict`. On Python 3.11, use them for TypedDicts nested in other types, such as `list[UserDict]`. `typing-extensions` is now a declared dependency; it was already installed with pydantic.
 - Generated clients get the same field names whichever Python runs `clientele generate`: a property named `type` is now `type_` on 3.11 too, as it already was on 3.12 and later.
+
+**Security**
+
+- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`. If you generated a client from a document that you do not trust, check its `schemas.py`, `client.py` and `config.py`.
+- **Behaviour change:** a path parameter of `.` or `..` raises a `ValueError`. HTTP libraries remove these from a URL, so an ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
+- An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off TLS certificate verification with the `requests`, `niquests` and `aiohttp` backends. Only `False` does.
+- **Behaviour change:** the `niquests` and `aiohttp` backends use a CA bundle path in `verify`. They ignored it, and trusted the default certificates.
+- A header of one request replaces the header of the client with the same name in any case. With the default backend, `headers={"authorization": ...}` was sent next to the `Authorization` of the client.
+- `@cache.memoize` no longer returns the response of one user to another when the credentials are in the HTTP backend, e.g. the `headers`, `auth` or `cookies` in the `client_options` of `HttpxHTTPBackend`.
+- `@cache.memoize` no longer uses one cache entry for two different calls when a text argument has `:` or `=` in it, or is `null`, or when a function has a parameter of its own called `headers`. Entries in a persistent cache with `:`, `=` or `%` in a text argument are not used after the upgrade.
+- The debug log and the message of `HTTPStatusError` and `APIException` no longer have the values of headers, query parameters and JSON fields with the name of a secret, e.g. `Authorization`, `X-API-Key` or `password`. The log has the size of a form or a file, not its content.
+- `MANIFEST.md` no longer has the user, password or keys of the `--url` that the client was generated from. If yours has them, change them: the file is usually committed.
+- The title and version of an OpenAPI document can no longer add lines to `MANIFEST.md`, or send control characters to the terminal.
+- A response with a charset that is not for text (e.g. `idna`) no longer raises a `UnicodeError` or `LookupError` in place of `HTTPStatusError`, for streams and the `aiohttp` backend.
 
 **Caching**
 

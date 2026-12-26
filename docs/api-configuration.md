@@ -44,7 +44,7 @@ class Config(clientele_api.BaseConfig):
 - `base_url: str` - the url for the API server
 - `headers: dict[str, str]` - headers that you want to send with http requests.
 - `timeout: float | None = 5.0` - the time to wait for an HTTP response before closing the connection.
-- `follow_redirects: bool = False` - if redirects should be followed.
+- `follow_redirects: bool = False` - if redirects should be followed. HTTP libraries remove `Authorization` when a redirect goes to another host, but not other headers: a key in `X-API-Key` is sent to that host. Keep this off if your key is in such a header.
 - `verify: bool | str = True` - if SSL connections should be verified.
 - `http2: bool = False` - if http2 should be used for making requests.
 - `request_body_exclude_unset: bool = False` - leave fields that weren't explicitly set out of request bodies (`model_dump(exclude_unset=True)`). Use it for PATCH-style partial updates, where sending `"field": null` or a default would overwrite server state. With it on, fields left at their defaults are also left out, including discriminators such as `action: Literal["add-user"] = "add-user"`, so pass those explicitly. Can be set with the `REQUEST_BODY_EXCLUDE_UNSET` environment variable (with your config's prefix, if it has one).

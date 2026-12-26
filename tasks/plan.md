@@ -59,6 +59,7 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 
 ### Phase 2: Python floor (PR 2, parallel with Phase 1)
 - [x] Task 7: Drop Python 3.10
+- [x] Task 7a: Contract changes from the gap review
 
 ### Phase 3: Decoder (PR 3)
 - [ ] Task 8: Vendor httpx2's SSE decoder and port its tests

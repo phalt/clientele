@@ -106,7 +106,7 @@ def test_generate_enum_properties_dedupes_member_names():
     generator = SchemasGenerator(spec=cicerone_parse.parse_spec_from_dict(SPEC), output_dir="", writer=None)
     values = ["AAA", "AA|A", "A|AA", "B"]
 
-    result = generator.generate_enum_properties({v: {"type": f'"{v}"'} for v in values})
+    result = generator.generate_enum_properties({v: f'"{v}"' for v in values})
 
     assert result == ('    AAA = "AAA"\n    AAA_2 = "AA|A"\n    AAA_3 = "A|AA"\n    B = "B"\n')
 
@@ -115,7 +115,7 @@ def test_generate_enum_properties_suffix_does_not_clash_with_real_value():
     generator = SchemasGenerator(spec=cicerone_parse.parse_spec_from_dict(SPEC), output_dir="", writer=None)
     values = ["X", "X|", "X_2"]
 
-    result = generator.generate_enum_properties({v: {"type": f'"{v}"'} for v in values})
+    result = generator.generate_enum_properties({v: f'"{v}"' for v in values})
 
     names = [line.split(" = ")[0].strip() for line in result.splitlines()]
     assert len(names) == len(set(names))

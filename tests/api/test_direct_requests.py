@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import typing
+
 import pytest
 from pydantic import BaseModel
 
-from clientele.api import APIClient, APIException
+from clientele.api import APIClient, APIException, BaseConfig
 from clientele.testing import ResponseFactory, configure_client_for_testing
 
 BASE_URL = "https://api.example.com"
@@ -924,3 +926,44 @@ async def test_arequest_string_response() -> None:
     assert result == "1.2.3"
 
     await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "path, params",
+    [
+        ("/users/{id}/keys", {"id": ".."}),
+        ("/users/{id}/keys", {"id": "."}),
+        ("/users/{id}", {"id": ".."}),
+        ("/users/{id}?full=1", {"id": ".."}),
+        ("/files/{name}.{extension}", {"name": ".", "extension": ""}),
+    ],
+)
+def test_path_parameter_cannot_change_the_endpoint(path: str, params: dict[str, typing.Any]) -> None:
+    client = APIClient(base_url="https://api.example.com")
+    backend = configure_client_for_testing(client)
+
+    with pytest.raises(ValueError, match="path segment"):
+        client.request("DELETE", path, response_map={200: None}, **params)
+
+    assert backend.requests == []
+
+
+@pytest.mark.parametrize(
+    "value, sent", [("...", "..."), ("a..b", "a..b"), ("../admin", "..%2Fadmin"), (".env", ".env")]
+)
+def test_path_parameter_can_have_dots(value: str, sent: str) -> None:
+    client = APIClient(base_url="https://api.example.com")
+    backend = configure_client_for_testing(client)
+
+    client.request("GET", "/files/{name}", response_map={200: None}, name=value)
+
+    assert backend.requests[0]["url"] == f"/files/{sent}"
+
+
+def test_request_header_replaces_the_client_header_in_any_case() -> None:
+    client = APIClient(config=BaseConfig(base_url=BASE_URL, headers={"Authorization": "service", "X-Team": "a"}))
+    backend = configure_client_for_testing(client)
+
+    client.request("GET", "/me", response_map={200: None}, headers={"authorization": "user"})
+
+    assert backend.requests[0]["kwargs"]["headers"] == {"X-Team": "a", "authorization": "user"}
