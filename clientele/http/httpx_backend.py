@@ -2,11 +2,17 @@ from __future__ import annotations
 
 import contextlib
 import http.cookiejar
+import socket
+import time
 import typing
 
 import httpx2
 
 from clientele.http import backends, cookies, response
+
+# Limits for the body of a refused WebSocket handshake
+_REFUSED_BODY_BYTES = 1024 * 1024
+_REFUSED_BODY_SECONDS = 5.0
 
 
 class HttpxHTTPBackend(backends.HTTPBackend):
@@ -28,6 +34,9 @@ class HttpxHTTPBackend(backends.HTTPBackend):
 
     _sync_client: httpx2.Client | None = None
     _async_client: httpx2.AsyncClient | None = None
+    # Only used if the other clients use HTTP/2, which can't do the WebSocket handshake
+    _sync_http1_client: httpx2.Client | None = None
+    _async_http1_client: httpx2.AsyncClient | None = None
 
     def __init__(self, client_options: dict[str, typing.Any] | None = None, persist_cookies: bool = False) -> None:
         self.client_options = client_options or {}
@@ -60,6 +69,26 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             self._async_client = httpx2.AsyncClient(**self.client_options)
             self._limit_cookies(self._async_client)
         return self._async_client
+
+    @property
+    def _http1_options(self) -> dict[str, typing.Any]:
+        return {**self.client_options, "http2": False}
+
+    def _websocket_client(self) -> httpx2.Client:
+        if not self.client_options.get("http2"):
+            return self.build_client()
+        if not self._sync_http1_client:
+            self._sync_http1_client = httpx2.Client(**self._http1_options)
+            self._limit_cookies(self._sync_http1_client)
+        return self._sync_http1_client
+
+    def _async_websocket_client(self) -> httpx2.AsyncClient:
+        if not self.client_options.get("http2"):
+            return self.build_async_client()
+        if not self._async_http1_client:
+            self._async_http1_client = httpx2.AsyncClient(**self._http1_options)
+            self._limit_cookies(self._async_http1_client)
+        return self._async_http1_client
 
     def _limit_cookies(self, client: httpx2.Client | httpx2.AsyncClient) -> None:
         if not self.persist_cookies and not isinstance(self.client_options.get("cookies"), http.cookiejar.CookieJar):
@@ -152,12 +181,18 @@ class HttpxHTTPBackend(backends.HTTPBackend):
         if self._sync_client is not None:
             self._sync_client.close()
             self._sync_client = None
+        if self._sync_http1_client is not None:
+            self._sync_http1_client.close()
+            self._sync_http1_client = None
 
     async def aclose(self) -> None:
         """Asynchronously close the async httpx client."""
         if self._async_client is not None:
             await self._async_client.aclose()
             self._async_client = None
+        if self._async_http1_client is not None:
+            await self._async_http1_client.aclose()
+            self._async_http1_client = None
 
     @contextlib.contextmanager
     def open_sync_stream(
@@ -205,9 +240,155 @@ class HttpxHTTPBackend(backends.HTTPBackend):
                 chunks=httpx_response.aiter_bytes(),
             )
 
+    @contextlib.contextmanager
+    def open_sync_websocket(
+        self,
+        url: str,
+        *,
+        subprotocols: typing.Sequence[str] = (),
+        max_message_size: int | None = None,
+        ping_interval: float | None = None,
+        **kwargs: typing.Any,
+    ) -> typing.Generator[backends.WebSocketResponse, None, None]:
+        """Open a synchronous WebSocket over a connection of httpx2.Client. It needs `clientele[ws]`."""
+        from clientele.http import websocket_engine
+
+        client = self._websocket_client()
+        handshake = websocket_engine.Handshake(subprotocols)
+        kwargs["headers"] = {**(kwargs.get("headers") or {}), **handshake.headers}
+        url = self._adapt_request(url, kwargs)
+        with client.stream("GET", url, **kwargs) as httpx_response:
+            accepted = httpx_response.status_code == 101
+            yield backends.WebSocketResponse(
+                status_code=httpx_response.status_code,
+                headers=dict(httpx_response.headers),
+                request_method=httpx_response.request.method,
+                request_url=str(httpx_response.request.url),
+                subprotocol=handshake.subprotocol(httpx_response.headers) if accepted else None,
+                connection=websocket_engine.Connection(
+                    _Transport(httpx_response.extensions["network_stream"], client.timeout.write),
+                    max_message_size=max_message_size,
+                    ping_interval=ping_interval,
+                )
+                if accepted
+                else None,
+                content=b"" if accepted else _refused_body(httpx_response),
+            )
+
+    @contextlib.asynccontextmanager
+    async def open_async_websocket(
+        self,
+        url: str,
+        *,
+        subprotocols: typing.Sequence[str] = (),
+        max_message_size: int | None = None,
+        ping_interval: float | None = None,
+        **kwargs: typing.Any,
+    ) -> typing.AsyncGenerator[backends.AsyncWebSocketResponse, None]:
+        """Open an asynchronous WebSocket over a connection of httpx2.AsyncClient. It needs `clientele[ws]`."""
+        from clientele.http import websocket_engine
+
+        client = self._async_websocket_client()
+        handshake = websocket_engine.Handshake(subprotocols)
+        kwargs["headers"] = {**(kwargs.get("headers") or {}), **handshake.headers}
+        url = self._adapt_request(url, kwargs)
+        async with client.stream("GET", url, **kwargs) as httpx_response:
+            accepted = httpx_response.status_code == 101
+            yield backends.AsyncWebSocketResponse(
+                status_code=httpx_response.status_code,
+                headers=dict(httpx_response.headers),
+                request_method=httpx_response.request.method,
+                request_url=str(httpx_response.request.url),
+                subprotocol=handshake.subprotocol(httpx_response.headers) if accepted else None,
+                connection=websocket_engine.AsyncConnection(
+                    _AsyncTransport(httpx_response.extensions["network_stream"], client.timeout.write),
+                    max_message_size=max_message_size,
+                    ping_interval=ping_interval,
+                )
+                if accepted
+                else None,
+                content=b"" if accepted else await _arefused_body(httpx_response),
+            )
+
     def is_timeout(self, error: Exception) -> bool:
         return isinstance(error, httpx2.TimeoutException)
 
 
 def _with_read_timeout(timeout: httpx2.Timeout, read_timeout: float | None) -> httpx2.Timeout:
     return httpx2.Timeout(connect=timeout.connect, read=read_timeout, write=timeout.write, pool=timeout.pool)
+
+
+class _Transport:
+    """Implements websocket_engine.Transport over the connection of a 101 response."""
+
+    def __init__(self, network_stream: typing.Any, write_timeout: float | None) -> None:
+        self._stream = network_stream
+        self._write_timeout = write_timeout
+
+    def read(self, timeout: float | None) -> bytes:
+        with _read_timeouts():
+            return self._stream.read(_READ_BYTES, timeout=timeout)
+
+    def write(self, data: bytes) -> None:
+        self._stream.write(data, timeout=self._write_timeout)
+
+    def close(self) -> None:
+        # Closing a socket does not wake a thread that reads from it, but this does.
+        with contextlib.suppress(OSError):
+            self._stream.get_extra_info("socket").shutdown(socket.SHUT_RDWR)
+
+
+class _AsyncTransport:
+    """Implements websocket_engine.AsyncTransport over the connection of a 101 response."""
+
+    def __init__(self, network_stream: typing.Any, write_timeout: float | None) -> None:
+        self._stream = network_stream
+        self._write_timeout = write_timeout
+
+    async def read(self, timeout: float | None) -> bytes:
+        with _read_timeouts():
+            return await self._stream.read(_READ_BYTES, timeout=timeout)
+
+    async def write(self, data: bytes) -> None:
+        await self._stream.write(data, timeout=self._write_timeout)
+
+    async def close(self) -> None:
+        await self._stream.aclose()
+
+
+_READ_BYTES = 64 * 1024
+
+
+@contextlib.contextmanager
+def _read_timeouts() -> typing.Iterator[None]:
+    import httpcore2
+
+    try:
+        yield
+    except httpcore2.ReadTimeout as error:
+        raise TimeoutError from error
+
+
+# If reading the body of a refusal fails, the refusal is still the thing to report, with what arrived.
+
+
+def _refused_body(httpx_response: httpx2.Response) -> bytes:
+    body = bytearray()
+    deadline = time.monotonic() + _REFUSED_BODY_SECONDS
+    with contextlib.suppress(httpx2.HTTPError):
+        for chunk in httpx_response.iter_bytes():
+            body += chunk
+            if len(body) >= _REFUSED_BODY_BYTES or time.monotonic() > deadline:
+                break
+    return bytes(body[:_REFUSED_BODY_BYTES])
+
+
+async def _arefused_body(httpx_response: httpx2.Response) -> bytes:
+    body = bytearray()
+    deadline = time.monotonic() + _REFUSED_BODY_SECONDS
+    with contextlib.suppress(httpx2.HTTPError):
+        async for chunk in httpx_response.aiter_bytes():
+            body += chunk
+            if len(body) >= _REFUSED_BODY_BYTES or time.monotonic() > deadline:
+                break
+    return bytes(body[:_REFUSED_BODY_BYTES])

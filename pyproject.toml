@@ -25,6 +25,8 @@ cli = [
     "jinja2>=3.1.6",
     "ruff>=0.15.5",
 ]
+# WebSockets with the default HTTP backend
+ws = ["wsproto>=1.2.0"]
 
 [project.urls]
 Homepage = "https://clientele.dev"
@@ -40,7 +42,7 @@ clientele = "clientele.mypy"
 
 [dependency-groups]
 dev = [
-    "clientele[cli]",
+    "clientele[cli,ws]",
     "ghp-import>=2.1.0",
     "fastapi[standard]>=0.127.0",
     "ty>=0.0.38",
@@ -65,6 +67,9 @@ dev = [
     "responses>=0.25.0",
     "import-linter>=2.15",
     "trustme>=1.2.1",
+    "websockets>=15.0.1",
+    "trio>=0.31.0",
+    "h2>=4.1.0",
 ]
 
 [build-system]
@@ -216,6 +221,8 @@ forbidden_modules = [
     "cicerone",
     "jinja2",
     "yaml",
+    # The [ws] extra
+    "wsproto",
     # Optional HTTP clients, and mypy, which only runs our plugin
     "aiohttp",
     "requests",
@@ -228,6 +235,8 @@ ignore_imports = [
     "clientele.http.aiohttp_backend -> aiohttp",
     "clientele.http.requests_backend -> requests",
     "clientele.http.niquests_backend -> niquests",
+    # ALLOWED: backends import the engine only when a WebSocket is opened.
+    "clientele.http.websocket_engine -> wsproto",
 ]
 broken_contract_guidance = """
 `pip install clientele` only installs httpx2, pydantic, pydantic-settings, stamina and
@@ -264,6 +273,7 @@ layers = [
     "client",
     "request_context | config",
     "params | exceptions",
+    "websocket",
     "stream",
     "type_utils",
 ]
@@ -274,6 +284,8 @@ name = "http: backends build on HTTPBackend and are independent"
 type = "layers"
 layers = [
     "clientele.http.httpx_backend | clientele.http.aiohttp_backend | clientele.http.requests_backend | clientele.http.niquests_backend | clientele.http.fake_backend",
+    "clientele.http.websocket_engine",
+    "clientele.http.keepalive",
     "clientele.http.backends",
     "clientele.http.response",
 ]
