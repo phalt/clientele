@@ -17,7 +17,7 @@ from clientele.api import config as api_config
 from clientele.api import exceptions as api_exceptions
 from clientele.api import request_context, stream, type_utils
 from clientele.http import body as http_body
-from clientele.http import httpx_backend
+from clientele.http import httpx_backend, redact
 from clientele.http import response as http_response
 
 # Typing support for injected parameters
@@ -60,6 +60,13 @@ def _merge_headers(defaults: dict[str, str], override: dict[str, str] | None) ->
     override = override or {}
     replaced = {name.lower() for name in override}
     return {**{name: value for name, value in defaults.items() if name.lower() not in replaced}, **override}
+
+
+def _loggable_body(data_payload: typing.Any) -> typing.Any:
+    if isinstance(data_payload, http_body.EncodedBody):
+        # A form can hold a password, and a file can be large
+        return f"{len(data_payload.content)} bytes of {data_payload.content_type}"
+    return redact.redact(data_payload)
 
 
 _INJECTED_PARAMS = frozenset({"result", "response"})
@@ -682,9 +689,9 @@ class APIClient:
 
         if self.config.logger:
             self.config.logger.debug(f"HTTP Request: {method} {url}")
-            self.config.logger.debug(f"Request Query Params: {query_params}")
-            self.config.logger.debug(f"Request Payload: {data_payload}")
-            self.config.logger.debug(f"Request Headers: {headers}")
+            self.config.logger.debug(f"Request Query Params: {redact.redact(query_params)}")
+            self.config.logger.debug(f"Request Payload: {_loggable_body(data_payload)}")
+            self.config.logger.debug(f"Request Headers: {redact.redact(headers)}")
 
         start_time = time.perf_counter()
         response = self.config.http_backend.send_sync_request(method, url, **request_kwargs)
@@ -693,7 +700,7 @@ class APIClient:
         if self.config.logger:
             self.config.logger.debug(f"HTTP Response: {method} {url} -> {response.status_code} ({elapsed_time:.3f}s)")
             self.config.logger.debug(f"Response Content: {response.text}")
-            self.config.logger.debug(f"Response Headers: {response.headers}")
+            self.config.logger.debug(f"Response Headers: {redact.redact(response.headers)}")
 
         # Only raise for status if we don't have a response_map
         # If we have a response_map, we want to handle error responses
