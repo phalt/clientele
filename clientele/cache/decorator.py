@@ -202,11 +202,28 @@ def _client_scope(client: api.APIClient, headers: typing.Any) -> str:
     """
     # A function can have a parameter of its own called `headers`, with any type
     request_headers = headers if isinstance(headers, dict) else {}
-    merged = {name.lower(): value for name, value in {**client.config.headers, **request_headers}.items()}
-    if not merged:
+    backend_headers, backend_identity = _backend_identity(client.config.http_backend)
+    merged: dict[str, typing.Any] = {}
+    for source in (backend_headers, client.config.headers, request_headers):
+        merged.update({name.lower(): value for name, value in source.items()})
+    if not merged and not backend_identity:
         return client.config.base_url.rstrip("/")
-    digest = hashlib.sha256(json.dumps(sorted(merged.items()), default=str).encode()).hexdigest()[:16]
+    identity: list[typing.Any] = sorted(merged.items())
+    if backend_identity:
+        identity.append(backend_identity)
+    digest = hashlib.sha256(json.dumps(identity, default=str).encode()).hexdigest()[:16]
     return f"{digest}@{client.config.base_url.rstrip('/')}"
+
+
+def _backend_identity(http_backend: typing.Any) -> tuple[dict[str, typing.Any], dict[str, str]]:
+    """
+    The headers, and the other options that identify the caller, of an HTTP backend that the user made.
+
+    An option without a readable value, such as an `httpx2.Auth`, is different for each object.
+    """
+    options = getattr(http_backend, "client_options", None) or {}
+    headers = dict(options.get("headers") or getattr(http_backend, "headers", None) or {})
+    return headers, {name: repr(options[name]) for name in ("auth", "cookies", "params") if options.get(name)}
 
 
 def _extract_cache_backend(func: typing.Callable) -> CacheBackend:

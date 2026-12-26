@@ -19,6 +19,7 @@
 - An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off TLS certificate verification with the `requests`, `niquests` and `aiohttp` backends. Only `False` does.
 - **Behaviour change:** the `niquests` and `aiohttp` backends use a CA bundle path in `verify`. They ignored it, and trusted the default certificates.
 - A header of one request replaces the header of the client with the same name in any case. With the default backend, `headers={"authorization": ...}` was sent next to the `Authorization` of the client.
+- `@cache.memoize` no longer returns the response of one user to another when the credentials are in the HTTP backend, e.g. the `headers`, `auth` or `cookies` in the `client_options` of `HttpxHTTPBackend`.
 
 **Caching**
 
