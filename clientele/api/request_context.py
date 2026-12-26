@@ -170,6 +170,10 @@ def build_request_context(
 ) -> RequestContext:
     if not isinstance(streaming, (bool, stream.Lines, stream.SSE)):
         raise TypeError(f"streaming_response must be True, False, Lines(...) or SSE(...), not {streaming!r}.")
+    if isinstance(streaming, stream.SSE) and streaming.max_reconnects != 0 and method.upper() != "GET":
+        raise TypeError(
+            f"SSE(max_reconnects=...) sends the request again, so it can't be used with {method}, only GET."
+        )
     mode = stream.Lines() if isinstance(streaming, bool) else streaming
     streaming = bool(streaming)
 

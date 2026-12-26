@@ -486,6 +486,23 @@ class TestEveryBackend:
         httpserver.expect_request("/events").respond_with_handler(handler)
         assert read_events(SSE()) == [("done", "", ""), exceptions.StreamConnectionError]
 
+    def test_reconnects_after_a_dropped_connection(self, read_events, httpserver):
+        ids = []
+
+        def handler(request: werkzeug.Request) -> werkzeug.Response:
+            ids.append(request.headers.get("Last-Event-ID"))
+            if len(ids) == 3:
+                return werkzeug.Response(status=204)
+            response = werkzeug.Response(f"id: {len(ids)}\nevent: done\ndata:\n\n", headers=EVENT_STREAM)
+            if len(ids) == 1:
+                response.automatically_set_content_length = False
+                response.headers["Content-Length"] = "1000"
+            return response
+
+        httpserver.expect_request("/events").respond_with_handler(handler)
+        assert read_events(SSE(max_reconnects=1, reconnect_delay=0)) == [("done", "", "1"), ("done", "", "2")]
+        assert ids == [None, "1", "2"]
+
     def test_json_response(self, read_events, httpserver):
         """The items are events with a name, so the JSON is read, but does not match."""
         httpserver.expect_request("/events").respond_with_json({"text": "a"})

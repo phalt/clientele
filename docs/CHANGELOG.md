@@ -1,12 +1,16 @@
 # Change log
 
+## 4.1.0 UNRELEASED
+
+- **Reconnection:** `streaming_response=SSE(max_reconnects=5)` connects again if the connection ends or fails, and continues after the last event. It is off by default, and for GET only.
+- **JSON or server-sent events:** `streaming_response=SSE(allow_json=True)` also accepts an `application/json` response, and gives it as one item. MCP servers answer with either.
+
 ## 4.0.0 UNRELEASED
 
 - **Security:** the minimum `httpx2` version is now 2.12.0. Earlier versions have [a known problem](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m): a small compressed response can expand to use a lot of memory.
 - **Breaking:** Python 3.10 is no longer supported. Clientele needs Python 3.11 or later.
 - **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must [implement the new methods](https://docs.clientele.dev/api-http-backends/#migrate-a-custom-backend-to-400). The methods take an optional `read_timeout`, and header lookup on the stream response ignores case.
 - **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
-- **JSON or server-sent events:** `streaming_response=SSE(allow_json=True)` also accepts an `application/json` response, and gives it as one item. MCP servers answer with either.
 - **Breaking, streaming:** if the connection fails while a stream is read, the loop raises `StreamConnectionError`, or its subclass `StreamTimeout`, with every HTTP backend. It raised the exception of the HTTP library, which is now the `__cause__`.
 - **Breaking, streaming:** a stream of a union (e.g. `Iterator[Cat | Dog]`) gives models. It gave dicts, without validation. A line that matches no member raises `pydantic.ValidationError`. On Python 3.11, use `typing_extensions.TypedDict` for a TypedDict in a union.
 - **Breaking, streaming:** a line longer than 10 MiB raises `LineTooLarge`, so that a server can't use all the memory. Use `streaming_response=Lines(max_line_size=...)` to change the limit.

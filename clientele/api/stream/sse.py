@@ -26,6 +26,11 @@ class SSE:
         max_event_size: The most bytes in one event, or in a JSON response. None means no limit.
         read_timeout: Seconds to wait for the response headers and for each read of the body.
             None means no limit. The default is the timeout of the HTTP backend.
+        max_reconnects: Connect again when the connection ends or fails, after the last event
+            that arrived. This is the most tries in a row before the error is raised, and None
+            means no limit. For GET requests only.
+        reconnect_delay: Seconds to wait before a new connection, unless the server sets it with
+            a retry field. The time doubles for each try in a row, up to 60 seconds.
     """
 
     sentinel: str | None = None
@@ -33,6 +38,8 @@ class SSE:
     allow_json: bool = False
     max_event_size: int | None = 1024 * 1024
     read_timeout: float | None | backends.Unset = backends.UNSET
+    max_reconnects: int | None = 0
+    reconnect_delay: float = 3.0
 
 
 def is_event_stream(content_type: str) -> bool:

@@ -40,13 +40,19 @@ def open_sync_stream(
         HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
         UnexpectedContentType: If sse is set and the response is not text/event-stream, or JSON if sse allows it.
     """
-    started = time.perf_counter()
-    with contextlib.ExitStack() as stack:
-        response = stack.enter_context(backend.open_sync_stream(method, url, **_with_read_timeout(kwargs, sse)))
-        _log_response(logger, method, url, response, started)
-        if (problem := _find_problem(response, sse)) is not None:
-            raise problem.error(response, _read_error_body(response.chunks, problem.max_bytes))
-        return stream.Stream(stack.pop_all(), backend, response, new_parser)
+    kwargs = _with_read_timeout(kwargs, sse)
+
+    def connect(last_event_id: str) -> stream.SyncConnection:
+        started = time.perf_counter()
+        with contextlib.ExitStack() as stack:
+            response = stack.enter_context(backend.open_sync_stream(method, url, **_resume(kwargs, last_event_id)))
+            _log_response(logger, method, url, response, started)
+            if (problem := _find_problem(response, sse)) is not None:
+                raise problem.error(response, _read_error_body(response.chunks, problem.max_bytes))
+            return stack.pop_all(), response
+
+    owner, response = connect("")
+    return stream.Stream(owner, backend, response, new_parser, _reconnection(sse, connect))
 
 
 async def open_async_stream(
@@ -65,15 +71,40 @@ async def open_async_stream(
         HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
         UnexpectedContentType: If sse is set and the response is not text/event-stream, or JSON if sse allows it.
     """
-    started = time.perf_counter()
-    async with contextlib.AsyncExitStack() as stack:
-        response = await stack.enter_async_context(
-            backend.open_async_stream(method, url, **_with_read_timeout(kwargs, sse))
-        )
-        _log_response(logger, method, url, response, started)
-        if (problem := _find_problem(response, sse)) is not None:
-            raise problem.error(response, await _aread_error_body(response.chunks, problem.max_bytes))
-        return stream.AsyncStream(stack.pop_all(), backend, response, new_parser)
+    kwargs = _with_read_timeout(kwargs, sse)
+
+    async def connect(last_event_id: str) -> stream.AsyncConnection:
+        started = time.perf_counter()
+        async with contextlib.AsyncExitStack() as stack:
+            response = await stack.enter_async_context(
+                backend.open_async_stream(method, url, **_resume(kwargs, last_event_id))
+            )
+            _log_response(logger, method, url, response, started)
+            if (problem := _find_problem(response, sse)) is not None:
+                raise problem.error(response, await _aread_error_body(response.chunks, problem.max_bytes))
+            return stack.pop_all(), response
+
+    owner, response = await connect("")
+    return stream.AsyncStream(owner, backend, response, new_parser, _reconnection(sse, connect))
+
+
+_ConnectionT = typing.TypeVar("_ConnectionT")
+
+
+def _reconnection(
+    sse: sse_types.SSE | None, connect: typing.Callable[[str], _ConnectionT]
+) -> stream.Reconnection[_ConnectionT] | None:
+    if sse is None or sse.max_reconnects == 0:
+        return None
+    return stream.Reconnection(sse.max_reconnects, sse.reconnect_delay, connect)
+
+
+def _resume(kwargs: dict[str, typing.Any], last_event_id: str) -> dict[str, typing.Any]:
+    """Ask for the events after this one. Without an ID, the request stays as the user made it."""
+    if not last_event_id:
+        return kwargs
+    headers = {n: v for n, v in kwargs.get("headers", {}).items() if n.lower() != "last-event-id"}
+    return {**kwargs, "headers": {**headers, "Last-Event-ID": last_event_id}}
 
 
 def _with_read_timeout(kwargs: dict[str, typing.Any], sse: sse_types.SSE | None) -> dict[str, typing.Any]:

@@ -245,7 +245,7 @@ The request has the header `Accept: text/event-stream`. It replaces an `Accept` 
 
 A response that is not `text/event-stream` raises `UnexpectedContentType` when you call the function. An event that does not match the item type raises `StreamValidationError`, which has the event in `.event`. All of these exceptions are in `clientele.api.exceptions`, and are subclasses of `StreamError`.
 
-The ID of the last event is in `.last_event_id` of the stream. Clientele does not reconnect.
+The ID of the last event is in `.last_event_id` of the stream.
 
 ### JSON or events
 
@@ -276,6 +276,34 @@ async with await call_mcp(data={"jsonrpc": "2.0", "id": 1, "method": "tools/list
 - A `202 Accepted` response without a body gives no items.
 - The request has the header `Accept: application/json, text/event-stream`.
 - A JSON response needs no `sentinel`. `max_event_size` limits its size.
+
+### Reconnection
+
+A connection can end before the stream does. Use `max_reconnects` to connect again and continue after the last event that arrived:
+
+```python
+@client.get("/prices", streaming_response=SSE(max_reconnects=5))
+def prices(result: Stream[dict]) -> Stream[dict]:
+    return result
+```
+
+- `max_reconnects`: the most tries in a row. The count starts again when the server sends something. `None` means no limit. The default is `0`: no reconnection.
+- `reconnect_delay`: the seconds to wait before a try, 3 by default. A `retry` field from the server replaces it. The time doubles for each try in a row, up to 60 seconds.
+
+The new request is the same, plus the header `Last-Event-ID` if the server sent an ID. A server that does not use this header can send the same events again.
+
+Clientele connects again if the connection fails, if nothing arrives within the read timeout, **and if the server closes the connection normally**. This is what browsers do too. So the stream ends only if:
+
+- the `sentinel` arrives
+- the server answers with `204 No Content`
+- you close the stream
+- the last try fails. The loop then raises the last error, such as `StreamConnectionError`
+
+Do not use `max_reconnects` for a stream that ends without a `sentinel` or a `204`: it would start again from the beginning.
+
+While Clientele reconnects, a status of 408, 429 or 5xx counts as a failed try. Another error status, or a wrong content type, raises immediately. The first connection is not tried again: its errors are raised by the call.
+
+The function must be a `GET`. Another method could do its work twice, so it raises a `TypeError` when you define the function. `.response` of the stream has the status and headers of the newest response.
 
 To test these functions, see [Testing](api-testing.md#streaming-responses).
 
