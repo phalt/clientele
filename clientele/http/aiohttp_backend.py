@@ -77,10 +77,16 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
     def convert_to_response(native_response: typing.Any) -> response.Response:
         # Body must be pre-read via await resp.read() before calling this
         content: bytes = native_response._body or b""
+        try:
+            text = content.decode(native_response.get_encoding(), errors="replace")
+        except LookupError:
+            # The server declared a charset that Python doesn't know
+            text = content.decode("utf-8", errors="replace")
         return response.Response(
             status_code=native_response.status,
             headers=dict(native_response.headers),
             content=content,
+            text=text,
             request_method=native_response.method.upper(),
             request_url=str(native_response.url),
         )

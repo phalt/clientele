@@ -150,7 +150,7 @@ def test_headers(harness):
     assert harness.request("GET", "/api/echo", headers={"X-Test": "yes"})["header"] == "yes"
 
 
-@pytest.mark.parametrize("charset", ["utf-8"])
+@pytest.mark.parametrize("charset", ["utf-8", "latin-1"])
 def test_text_responses(harness, charset):
     body = "café".encode(charset)
     harness.server.expect_request("/text").respond_with_data(body, content_type=f"text/plain; charset={charset}")
