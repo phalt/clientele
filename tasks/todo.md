@@ -171,7 +171,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Set `requires-python = ">=3.11"`, remove `"3.10"` from the CI matrix in `.github/workflows/ci.yml`, and run `uv lock --upgrade-package httpx2` so the dev lock gets an httpx2 with `client.sse`. (There are no classifiers or ruff `target-version` to update; ruff infers it from `requires-python`.)
 
-**Status:** Done. httpx2 2.18.2 in the dev lock; the runtime minimum stays `httpx2>=2.2.0`.
+**Status:** Done. httpx2 2.18.2 in the dev lock; the runtime minimum went to `httpx2>=2.12.0` in Task 7a, for GHSA-8xx6-hgc6-gc2m.
 
 **Acceptance criteria:**
 - [x] CI matrix starts at 3.11; `uv.lock` resolves httpx2 >= 2.5
@@ -190,6 +190,18 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 - `.github/workflows/ci.yml`
 
 **Estimated scope:** XS
+
+---
+
+## Task 7a: Contract changes from the gap review
+
+**Description:** Amendments 5 and 7 of the spec, before 4.0.0 fixes the backend contract. The later tasks also follow the amendments; the spec says which.
+
+**Status:** Done.
+
+**Acceptance criteria:**
+- [x] `StreamResponse.headers` ignores case on every backend
+- [x] `read_timeout` overrides the backend's timeout, shorter, longer and `None`, on every backend over a real socket
 
 ---
 
