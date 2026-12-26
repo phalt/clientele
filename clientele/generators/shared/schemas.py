@@ -175,6 +175,22 @@ class SchemasGenerator:
             lines.append(f"    {name} = {utils.get_type(arg_details)}\n")
         return "".join(lines)
 
+    def _write_enum_class(self, class_name: str, values: list) -> None:
+        base = "enum.Enum"
+        for value_class in (str, int):
+            if all(type(value) is value_class for value in values):
+                base = f"{value_class.__name__}, enum.Enum"
+        properties = self.generate_enum_properties(
+            {str(v): {"type": utils.string_literal(v) if isinstance(v, str) else repr(v)} for v in values}
+        )
+        self._write_class(class_name, properties, base=base)
+
+    def _write_class(self, class_name: str, properties: str, base: str) -> None:
+        self.schemas[class_name] = properties
+        template = self.writer.templates.get_template("schema_class.jinja2")
+        content = template.render(class_name=class_name, properties=properties, base=base)
+        self.writer.write_to_schemas(content, output_dir=self.output_dir)
+
     def generate_headers_class(self, properties: dict, func_name: str) -> str:
         template = self.writer.templates.get_template("schema_class.jinja2")
         class_name = f"{utils.class_name_titled(func_name)}Headers"
@@ -182,7 +198,7 @@ class SchemasGenerator:
             f"    {utils.snake_case_prop(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
             for k, v in properties.items()
         )
-        content = template.render(class_name=class_name, properties=string_props, enum=False, base=self.model_base)
+        content = template.render(class_name=class_name, properties=string_props, base=self.model_base)
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
         return f"typing.Optional[schemas.{utils.class_name_titled(func_name)}Headers]"
 
@@ -241,9 +257,7 @@ class SchemasGenerator:
                     required=input_schema["schema"].get("required", None),
                 )
                 template = self.writer.templates.get_template("schema_class.jinja2")
-                out_content = template.render(
-                    class_name=class_name, properties=properties, enum=False, base=self.model_base
-                )
+                out_content = template.render(class_name=class_name, properties=properties, base=self.model_base)
                 self.writer.write_to_schemas(out_content, output_dir=self.output_dir)
                 self.schemas[class_name] = properties
 
@@ -261,7 +275,6 @@ class SchemasGenerator:
 
     def make_schema_class(self, schema_key: str, schema: dict) -> None:
         schema_key = utils.class_name_titled(schema_key)
-        enum = False
         properties: str = ""
 
         if one_of := schema.get("oneOf"):
@@ -289,6 +302,10 @@ class SchemasGenerator:
             self.schemas[schema_key] = ""
             return
 
+        if schema.get("enum"):
+            self._write_enum_class(schema_key, schema["enum"])
+            return
+
         if all_of := schema.get("allOf"):
             property_parts = []
             for other_ref in all_of:
@@ -314,20 +331,12 @@ class SchemasGenerator:
                             )
                         )
             properties = "".join(property_parts)
-        elif schema.get("enum"):
-            enum = True
-            properties = self.generate_enum_properties(
-                {v: {"type": utils.string_literal(str(v))} for v in schema["enum"]}
-            )
         else:
             properties = self.generate_class_properties(
                 properties=schema.get("properties", {}),
                 required=schema.get("required", None),
             )
-        self.schemas[schema_key] = properties
-        template = self.writer.templates.get_template("schema_class.jinja2")
-        content = template.render(class_name=schema_key, properties=properties, enum=enum, base=self.model_base)
-        self.writer.write_to_schemas(content, output_dir=self.output_dir)
+        self._write_class(schema_key, properties, base=self.model_base)
 
     def write_helpers(self) -> None:
         template = self.writer.templates.get_template("schema_helpers.jinja2")
