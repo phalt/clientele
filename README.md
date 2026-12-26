@@ -9,7 +9,7 @@ Focus on the functionality and the data you want from an API, and let Clientele 
 Build, test, and maintain API integrations confidently.
 
 [![Package version](https://img.shields.io/pypi/v/clientele?color=%2334D058&label=latest%20version)](https://pypi.org/project/clientele)
-![Python versions](https://img.shields.io/badge/python-3.10+-blue)
+![Python versions](https://img.shields.io/badge/python-3.11+-blue)
 ![PyPI - License](https://img.shields.io/pypi/l/clientele)
 [![codecov](https://codecov.io/github/phalt/clientele/graph/badge.svg?token=7OH7QLCGBM)](https://codecov.io/github/phalt/clientele)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/clientele?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=Downloads)](https://pepy.tech/projects/clientele)

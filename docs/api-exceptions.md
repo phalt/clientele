@@ -75,7 +75,7 @@ except http.APIException as e:
 1. **Always catch APIException** when calling API functions that might return unexpected responses
 2. **Log the full response** for debugging - it contains valuable information
 3. **Check the OpenAPI schema** if you consistently get `APIException` for a specific endpoint - the schema might be incomplete
-4. **Use pattern matching** (Python 3.10+) for clean error handling:
+4. **Use pattern matching** for clean error handling:
 
 ```python
 try:

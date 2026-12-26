@@ -139,7 +139,7 @@ def _extract_query_alias_map(type_hints: dict[str, typing.Any]) -> dict[str, str
     """
     alias_map: dict[str, str] = {}
     for name, annotation in type_hints.items():
-        # Python 3.10 returns `Optional[Annotated[...]]` for a parameter that is None by default
+        # `Annotated[...]` can also be inside a union, such as `Optional[Annotated[...]]`
         is_union = typing.get_origin(annotation) is typing.Union
         for candidate in typing.get_args(annotation) if is_union else (annotation,):
             if typing.get_origin(candidate) is not typing.Annotated:

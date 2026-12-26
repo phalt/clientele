@@ -14,7 +14,7 @@ Build, test, and maintain API integrations confidently.
     <a href="https://pypi.org/project/clientele">
     <img alt="Package version" src="https://img.shields.io/pypi/v/clientele?color=%2334D058&label=latest%20version">
     </a>
-    <img alt="Python versions" src="https://img.shields.io/badge/python-3.10+-blue">
+    <img alt="Python versions" src="https://img.shields.io/badge/python-3.11+-blue">
     <img alt="PyPI - License" src="https://img.shields.io/pypi/l/clientele">
     <a href="https://codecov.io/github/phalt/clientele">
     <img alt="codecov" src="https://codecov.io/github/phalt/clientele/graph/badge.svg?token=7OH7QLCGBM">

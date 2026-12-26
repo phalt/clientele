@@ -50,7 +50,9 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         self.stream_timeout = aiohttp_lib.ClientTimeout(total=None, connect=timeout, sock_read=timeout)
         self.follow_redirects = follow_redirects
         # aiohttp uses ssl=False to disable; str CA paths are not supported here
-        self._ssl: bool | None = None if verify else False
+        # None, not True, although aiohttp's types ask for True: aiohttp 3.9.0, which we allow,
+        # reads any value except None as "don't verify".
+        self._ssl = typing.cast(bool, None if verify else False)
 
     @classmethod
     def from_config(cls, config: typing.Any) -> "AiohttpHTTPBackend":
