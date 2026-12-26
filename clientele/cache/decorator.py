@@ -69,6 +69,7 @@ def memoize(
             cache_backend = backend
 
         path_template, http_method = _extract_request_context(func)
+        client = _extract_client(func)
 
         def _generate_cache_key(args: tuple, kwargs: dict) -> str:
             """Generate cache key from arguments (shared by sync and async wrappers)."""
@@ -83,6 +84,9 @@ def memoize(
                 return key(**key_args)
             else:
                 cache_key = generate_cache_key(func, args, kwargs, path_template)
+                if client is not None:
+                    # Two clients can have the same paths, and share a cache backend
+                    cache_key = f"{client.config.base_url.rstrip('/')}{cache_key}"
                 return f"{http_method}:{cache_key}" if http_method else cache_key
 
         @functools.wraps(func)
@@ -180,17 +184,20 @@ def _extract_request_context(func: typing.Callable) -> tuple[typing.Optional[str
         return (None, None)
 
 
+def _extract_client(func: typing.Callable) -> typing.Optional[api.APIClient]:
+    """The APIClient that a decorated function sends its requests with, if there is one."""
+    for cell in getattr(func, "__closure__", None) or ():
+        try:
+            if isinstance(cell.cell_contents, api.APIClient):
+                return cell.cell_contents
+        except ValueError:  # an empty cell
+            continue
+    return None
+
+
 def _extract_cache_backend(func: typing.Callable) -> CacheBackend:
-    try:
-        closure = getattr(func, "__closure__", None)
-        if closure is None:
-            return _default_backend
-        for cell in closure:
-            cell_contents = cell.cell_contents
-            if isinstance(cell_contents, api.APIClient):
-                backend = cell_contents.config.cache_backend
-                # Use config backend if it is set
-                return backend if backend is not None else _default_backend
-    except (AttributeError, TypeError):
-        return _default_backend
+    client = _extract_client(func)
+    # Use config backend if it is set
+    if client is not None and client.config.cache_backend is not None:
+        return client.config.cache_backend
     return _default_backend

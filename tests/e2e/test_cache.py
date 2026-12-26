@@ -35,3 +35,10 @@ def test_the_same_request_is_cached(server):
 
     assert get_item() == get_item()
     assert len(server.log) == 1
+
+
+def test_clients_of_different_apis_do_not_share_responses(server):
+    first, second = memoized_get(server, "/one"), memoized_get(server, "/two")
+
+    assert first()["url"].startswith("/one/item")
+    assert second()["url"].startswith("/two/item")
