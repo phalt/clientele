@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import contextlib
+import os
+import ssl
 import typing
 
 try:
@@ -25,8 +27,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         timeout: Request timeout in seconds. None means no timeout. Applies to the whole
             request, except for streams, where it limits connecting and the wait for each read.
         follow_redirects: Whether to follow HTTP redirects.
-        verify: SSL certificate verification. False to disable; str CA bundle paths
-            are not supported (use an ssl.SSLContext via a custom connector instead).
+        verify: SSL certificate verification. True, False, or path to CA bundle.
     """
 
     _async_client: aiohttp_lib.ClientSession | None = None
@@ -49,8 +50,7 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         # for that long. connect also covers waiting for a pooled connection, as httpx2's does.
         self.stream_timeout = aiohttp_lib.ClientTimeout(total=None, connect=timeout, sock_read=timeout)
         self.follow_redirects = follow_redirects
-        # aiohttp uses ssl=False to disable; str CA paths are not supported here
-        self._ssl: bool | None = None if verify else False
+        self._ssl = _ssl_option(backends.verify_option(verify))
 
     @classmethod
     def from_config(cls, config: typing.Any) -> "AiohttpHTTPBackend":
@@ -159,3 +159,12 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         if self._async_client and not self._async_client.closed:
             await self._async_client.close()
             self._async_client = None
+
+
+def _ssl_option(verify: bool | str) -> ssl.SSLContext | bool | None:
+    """Convert `verify` to aiohttp's `ssl` argument, where None is the default verification."""
+    if isinstance(verify, str):
+        if os.path.isdir(verify):
+            return ssl.create_default_context(capath=verify)
+        return ssl.create_default_context(cafile=verify)
+    return None if verify else False

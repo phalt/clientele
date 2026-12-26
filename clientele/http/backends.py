@@ -92,6 +92,14 @@ def join_url(base_url: str, url: str) -> str:
     return f"{base_url}/{url}"
 
 
+def verify_option(verify: bool | str | None) -> bool | str:
+    """
+    The `verify` setting for an HTTP library. Only `False` turns verification off: the libraries also
+    do that for an empty string, which is what an empty `VERIFY=` environment variable gives.
+    """
+    return verify if verify or verify is False else True
+
+
 def plain_params(params: typing.Any) -> typing.Any:
     """
     Convert query values that the HTTP libraries don't agree on to text, so every backend sends the

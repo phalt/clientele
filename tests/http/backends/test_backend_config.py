@@ -1,11 +1,22 @@
 """Tests for HTTP backend support."""
 
+import pathlib
+import ssl
+
 import pytest
 import respx
 
 from clientele.api import client as api_client
 from clientele.api import config as api_config
-from clientele.http import Response, fake_backend, httpx_backend
+from clientele.http import (
+    Response,
+    aiohttp_backend,
+    backends,
+    fake_backend,
+    httpx_backend,
+    niquests_backend,
+    requests_backend,
+)
 
 BASE_URL = "https://api.example.com"
 
@@ -76,3 +87,33 @@ class TestBackendIntegration:
         assert "headers" in result
 
         client.close()
+
+
+class TestVerify:
+    """A setting that isn't `False` must never turn off, or ignore, certificate verification."""
+
+    @pytest.mark.parametrize("value, expected", [("", True), (None, True), (True, True), (False, False), ("ca", "ca")])
+    def test_only_false_turns_verification_off(self, value, expected):
+        assert backends.verify_option(value) is expected
+
+    def test_empty_environment_variable_keeps_verification_on(self, monkeypatch: pytest.MonkeyPatch):
+        monkeypatch.setenv("VERIFY", "")
+        config = api_config.BaseConfig(base_url=BASE_URL)
+
+        assert config.verify == ""
+        assert requests_backend.RequestsHTTPBackend.from_config(config).build_client().verify is True
+        assert niquests_backend.NiquestsHTTPBackend.from_config(config).build_client().verify is True
+        assert aiohttp_backend.AiohttpHTTPBackend.from_config(config)._ssl is None
+
+    def test_ca_bundle_path_is_used(self, tmp_path: pathlib.Path):
+        missing = str(tmp_path / "missing.pem")
+        config = api_config.BaseConfig(base_url=BASE_URL, verify=missing)
+
+        assert requests_backend.RequestsHTTPBackend.from_config(config).build_client().verify == missing
+        assert niquests_backend.NiquestsHTTPBackend.from_config(config).build_client().verify == missing
+        with pytest.raises(FileNotFoundError):
+            aiohttp_backend.AiohttpHTTPBackend.from_config(config)
+
+    def test_aiohttp_accepts_a_ca_directory(self, tmp_path: pathlib.Path):
+        backend = aiohttp_backend.AiohttpHTTPBackend(base_url=BASE_URL, verify=str(tmp_path))
+        assert isinstance(backend._ssl, ssl.SSLContext)
