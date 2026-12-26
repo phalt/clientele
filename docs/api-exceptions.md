@@ -51,6 +51,7 @@ These exceptions are in `clientele.api.exceptions`. All of them are subclasses o
 | `UnexpectedContentType` | by the call | The response of an `SSE()` function is not `text/event-stream`. `response` has the first 4 KiB of the body |
 | `StreamValidationError` | while you read | An event does not match the item type. The event is in `.event`, and the `pydantic.ValidationError` in `.__cause__` |
 | `EventTooLarge` | while you read | An event is larger than `SSE(max_event_size=...)` |
+| `LineTooLarge` | while you read | A line of a stream without `SSE()` is larger than `Lines(max_line_size=...)` |
 | `StreamIncomplete` | while you read | The body ended before the sentinel of `SSE(sentinel=...)` |
 | `StreamConnectionError` | while you read | The connection failed. The exception from the HTTP library is in `.__cause__` |
 | `StreamTimeout` | while you read | Nothing arrived within the read timeout. A subclass of `StreamConnectionError` |

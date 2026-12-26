@@ -15,6 +15,7 @@ This is a major release: entries marked **Breaking** or **Behaviour change** nee
 - **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
 - **Breaking, streaming:** if the connection fails while a stream is read, the loop raises `StreamConnectionError`, or its subclass `StreamTimeout`, with every HTTP backend. It raised the exception of the HTTP library, which is now the `__cause__`.
 - **Breaking, streaming:** a stream of a union (e.g. `Iterator[Cat | Dog]`) gives models. It gave dicts, without validation. A line that matches no member raises `pydantic.ValidationError`. On Python 3.11, use `typing_extensions.TypedDict` for a TypedDict in a union.
+- **Breaking, streaming:** a line longer than 10 MiB raises `LineTooLarge`, so that a server can't use all the memory. Use `streaming_response=Lines(max_line_size=...)` to change the limit.
 - **Breaking, streaming:** if a `response_parser` returns `None`, the line is skipped. It gave `None`.
 - **Breaking, streaming:** a 3xx response raises `HTTPStatusError`. Its body was read as the stream.
 - **Breaking, streaming:** `@cache.memoize` raises a `TypeError` for a streamed function. It returned a stream that was already read.

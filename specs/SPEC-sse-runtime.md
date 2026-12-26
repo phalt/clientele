@@ -454,6 +454,8 @@ Decisions made in PR 4:
 - `SSE(ignore_unknown=True)` with a `response_parser` raises `TypeError`, because the parser replaces validation.
 - mypy and ty reject `*, result` when no positional parameter is before it, in every mode. This was so before this spec. The docs for SSE put `result` first.
 
+After the spec was finished, Paul asked for the parts that it left out. Lines have a limit: `streaming_response=Lines(max_line_size=...)`, 10 MiB by default.
+
 Endpoints that answer the same request with JSON or SSE, as MCP servers may, are not supported yet.
 
 ## Open Questions
