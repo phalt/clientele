@@ -127,7 +127,8 @@ class ClientsGenerator:
                     # The sanitized Python name differs from the name the API expects, so
                     # record it via Query(alias=...) to keep the request sent with the correct
                     # wire-format name (see clientele.api.request_context.query_alias_map).
-                    param_type = f'typing.Annotated[{param_type}, clientele_api.Query(alias="{original_name}")]'
+                    alias = utils.string_literal(original_name)
+                    param_type = f"typing.Annotated[{param_type}, clientele_api.Query(alias={alias})]"
                 query_args[clean_key] = param_type
             elif in_ == "path":
                 # Function arguments
@@ -371,7 +372,7 @@ class ClientsGenerator:
             response_types=response_types,
             data_class_name=data_class_name,
             header_class_name=header_class_name,
-            api_url=api_url,
+            api_url=utils.string_literal(api_url),
             method=method,
             summary=operation.get("summary", summary),
             description=operation.get("description"),

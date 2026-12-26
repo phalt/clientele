@@ -1,4 +1,5 @@
 import functools
+import json
 import keyword
 import os
 import pathlib
@@ -24,6 +25,11 @@ def default_env_prefix(output_dir: str) -> str:
     """
     name = re.sub(r"[^A-Za-z0-9]+", "_", pathlib.Path(output_dir).resolve().name).strip("_").upper()
     return f"{name}_" if name else ""
+
+
+def string_literal(value: str) -> str:
+    """Python source for a string, in double quotes, with anything special escaped."""
+    return json.dumps(value, ensure_ascii=False)
 
 
 def get_client_project_directory_path(output_dir: str) -> str:

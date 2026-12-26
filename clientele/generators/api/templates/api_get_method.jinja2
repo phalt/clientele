@@ -2,9 +2,9 @@
 
 
 {% if response_map %}
-@client.{{method}}("{{api_url}}", response_map={{response_map}})
+@client.{{method}}({{api_url}}, response_map={{response_map}})
 {% else %}
-@client.{{method}}("{{api_url}}")
+@client.{{method}}({{api_url}})
 {% endif %}
 {{asyncio and "async " or ""}}def {{func_name}}(result: {{response_types}}{% if function_arguments.get_required_args_as_string() %}, {{function_arguments.get_required_args_as_string()}}{% endif %}{% if function_arguments.get_optional_args_as_string() %}, {{function_arguments.get_optional_args_as_string()}}{% endif %}) -> {{response_types}}:
     {% if summary or description or deprecated %}"""{% if summary %}{{summary}}{% endif %}{% if description %}

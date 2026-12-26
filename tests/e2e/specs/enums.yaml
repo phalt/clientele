@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info: {title: Enums, version: "1"}
+paths:
+  /colours/{colour}:
+    get:
+      operationId: get_colour
+      parameters:
+        - {name: colour, in: path, required: true, schema: {$ref: "#/components/schemas/Colour"}}
+        - {name: other, in: query, schema: {$ref: "#/components/schemas/Colour"}}
+        - {name: many, in: query, schema: {type: array, items: {$ref: "#/components/schemas/Colour"}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Palette"}}}}
+components:
+  schemas:
+    Colour: {type: string, enum: [red, dark-blue]}
+    Quoted: {type: string, enum: ['say "hi"', 'back\slash', "it's"]}
+    Palette:
+      type: object
+      properties:
+        main: {$ref: "#/components/schemas/Colour"}
+        quoted: {$ref: "#/components/schemas/Quoted"}
+        with_default: {type: string, enum: [x, y], default: x}

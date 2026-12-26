@@ -179,7 +179,7 @@ class SchemasGenerator:
         template = self.writer.templates.get_template("schema_class.jinja2")
         class_name = f"{utils.class_name_titled(func_name)}Headers"
         string_props = "\n".join(
-            f'    {utils.snake_case_prop(k)}: {v} = pydantic.Field(serialization_alias="{k}")'
+            f"    {utils.snake_case_prop(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
             for k, v in properties.items()
         )
         content = template.render(class_name=class_name, properties=string_props, enum=False, base=self.model_base)
@@ -191,41 +191,31 @@ class SchemasGenerator:
         has_aliases = False
 
         for arg, arg_details in properties.items():
-            sanitized_arg = utils.snake_case_prop(arg)
             arg_type = utils.get_type(arg_details)
             # Per OpenAPI, a property is required only if it is listed in `required`.
             # A missing or empty `required` array means every property is optional.
             is_optional = arg not in (required or [])
-            has_default = "default" in arg_details
 
-            needs_alias = sanitized_arg != arg
-            if needs_alias:
-                has_aliases = True
-
-            if has_default:
-                py_default = repr(arg_details["default"])
-                if needs_alias:
-                    type_string = f'{arg_type} = pydantic.Field(default={py_default}, alias="{arg}")'
-                else:
-                    type_string = f"{arg_type} = {py_default}"
+            default = None
+            if "default" in arg_details:
+                default = repr(arg_details["default"])
             elif is_optional and not arg_type.startswith("typing.Optional["):
                 # Don't wrap a type that already admits None (e.g. `int | None`) in Optional again
-                optional_type = arg_type if _admits_null(arg_details) else f"typing.Optional[{arg_type}]"
-                if needs_alias:
-                    type_string = f'{optional_type} = pydantic.Field(default=None, alias="{arg}")'
-                else:
-                    type_string = f"{optional_type} = None"
+                arg_type = arg_type if _admits_null(arg_details) else f"typing.Optional[{arg_type}]"
+                default = "None"
             elif arg_type.startswith("typing.Optional["):
-                if needs_alias:
-                    type_string = f'{arg_type} = pydantic.Field(default=None, alias="{arg}")'
-                else:
-                    type_string = f"{arg_type} = None"
+                default = "None"
+
+            name = utils.snake_case_prop(arg)
+            if name != arg:
+                has_aliases = True
+                alias = f"alias={utils.string_literal(arg)}"
+                field_arguments = alias if default is None else f"default={default}, {alias}"
+                lines.append(f"    {name}: {arg_type} = pydantic.Field({field_arguments})\n")
+            elif default is not None:
+                lines.append(f"    {name}: {arg_type} = {default}\n")
             else:
-                if needs_alias:
-                    type_string = f'{arg_type} = pydantic.Field(alias="{arg}")'
-                else:
-                    type_string = arg_type
-            lines.append(f"    {sanitized_arg}: {type_string}\n")
+                lines.append(f"    {name}: {arg_type}\n")
 
         if has_aliases:
             lines.append("\n    model_config = pydantic.ConfigDict(populate_by_name=True, serialize_by_alias=True)\n")
@@ -326,7 +316,9 @@ class SchemasGenerator:
             properties = "".join(property_parts)
         elif schema.get("enum"):
             enum = True
-            properties = self.generate_enum_properties({v: {"type": f'"{v}"'} for v in schema["enum"]})
+            properties = self.generate_enum_properties(
+                {v: {"type": utils.string_literal(str(v))} for v in schema["enum"]}
+            )
         else:
             properties = self.generate_class_properties(
                 properties=schema.get("properties", {}),
