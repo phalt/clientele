@@ -92,6 +92,14 @@ make test-openapi-directory
 
 This command clones the openapi-directory, generates test clients for all schemas, and reports results. This is useful for ensuring clientele works with real-world OpenAPI schemas.
 
+The end-to-end tests in `tests/e2e` run the real CLI, call every generated function against a real HTTP server, and compare each request and result with the OpenAPI document. `make test` runs them, and you can also run them alone:
+
+```sh
+make test-e2e
+```
+
+To cover a bug in a generated client, add a small OpenAPI document to `tests/e2e/specs`. It needs no test code.
+
 ### Preparing changes for review
 
 Once you've made changes, here's a good checklist to run through before publishing for review:

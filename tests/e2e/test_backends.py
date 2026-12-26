@@ -1,0 +1,147 @@
+"""
+Every HTTP backend must send the same request, and read the same response, for the same call.
+
+Each test runs against a real HTTP server, for each backend in each mode (sync or async) it supports.
+"""
+
+import asyncio
+import datetime
+import json
+import typing
+from urllib import parse
+
+import pydantic
+import pytest
+from werkzeug import Request, Response
+
+from clientele import api
+from clientele.http import aiohttp_backend, httpx_backend, niquests_backend, requests_backend
+
+BACKENDS = {
+    "httpx-sync": httpx_backend.HttpxHTTPBackend,
+    "httpx-async": httpx_backend.HttpxHTTPBackend,
+    "requests-sync": requests_backend.RequestsHTTPBackend,
+    "aiohttp-async": aiohttp_backend.AiohttpHTTPBackend,
+    "niquests-sync": niquests_backend.NiquestsHTTPBackend,
+    "niquests-async": niquests_backend.NiquestsHTTPBackend,
+}
+NOON = datetime.datetime(2026, 1, 2, 12, tzinfo=datetime.timezone.utc)
+
+
+class Event(pydantic.BaseModel):
+    at: datetime.datetime
+    kind: str = "event"
+
+
+class Harness:
+    """Make one call with one backend, in its sync or async mode."""
+
+    def __init__(self, name: str, server) -> None:
+        self.backend = BACKENDS[name]
+        self.is_async = name.endswith("async")
+        self.server = server
+
+    def client(self, base_path: str = "", client_class: typing.Any = api.APIClient, **options) -> typing.Any:
+        config = api.BaseConfig(base_url=self.server.url_for(base_path), **options)
+        config.http_backend = self.backend.from_config(config)
+        return client_class(config=config)
+
+    def request(self, method: str, path: str, *, base_path: str = "", **options) -> typing.Any:
+        """Use `request()` or `arequest()`, and return the body of the response."""
+        client = self.client(base_path)
+        options.setdefault("response_map", {200: typing.Any})
+        if not self.is_async:
+            try:
+                return client.request(method, path, **options)
+            finally:
+                client.close()
+
+        async def call() -> typing.Any:
+            try:
+                return await client.arequest(method, path, **options)
+            finally:
+                await client.aclose()
+
+        return asyncio.run(call())
+
+
+def echo(request: Request) -> Response:
+    body = {
+        "method": request.method,
+        "path": request.path,
+        "query": parse.unquote_plus(request.query_string.decode()),
+        "body": json.loads(request.data) if request.data else None,
+        "header": request.headers.get("X-Test"),
+    }
+    return Response(json.dumps(body), content_type="application/json")
+
+
+@pytest.fixture(params=BACKENDS)
+def harness(request, httpserver) -> Harness:
+    httpserver.expect_request("/api/echo").respond_with_handler(echo)
+    return Harness(request.param, httpserver)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ([1, 2], "q=1&q=2"),
+        ("a b&c", "q=a b&c"),
+    ],
+    ids=str,
+)
+def test_query_values(harness, value, expected):
+    assert harness.request("GET", "/api/echo", query={"q": value})["query"] == expected
+
+
+@pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (Event(at=NOON), {"at": "2026-01-02T12:00:00Z", "kind": "event"}),
+    ],
+    ids=["model"],
+)
+def test_json_bodies(harness, method, data, expected):
+    received = harness.request(method, "/api/echo", data=data)
+    assert (received["method"], received["body"]) == (method, expected)
+
+
+def test_headers(harness):
+    assert harness.request("GET", "/api/echo", headers={"X-Test": "yes"})["header"] == "yes"
+
+
+@pytest.mark.parametrize("charset", ["utf-8"])
+def test_text_responses(harness, charset):
+    body = "café".encode(charset)
+    harness.server.expect_request("/text").respond_with_data(body, content_type=f"text/plain; charset={charset}")
+    assert harness.request("GET", "/text") == "café"
+
+
+def test_streamed_lines(harness):
+    harness.server.expect_request("/lines").respond_with_data(b'{"n": 1}\n\n{"n": 2}\n', content_type="text/plain")
+    client = harness.client()
+
+    if harness.is_async:
+
+        @client.get("/lines", streaming_response=True)
+        async def stream_async(result: typing.AsyncIterator[dict]) -> typing.AsyncIterator[dict]:
+            return result
+
+        async def collect() -> list[dict]:
+            try:
+                return [item async for item in await stream_async()]
+            finally:
+                await client.aclose()
+
+        items = asyncio.run(collect())
+    else:
+
+        @client.get("/lines", streaming_response=True)
+        def stream(result: typing.Iterator[dict]) -> typing.Iterator[dict]:
+            return result
+
+        items = list(stream())
+        client.close()
+
+    assert items == [{"n": 1}, {"n": 2}]
