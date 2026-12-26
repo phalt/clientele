@@ -374,8 +374,8 @@ class ClientsGenerator:
             header_class_name=header_class_name,
             api_url=utils.string_literal(api_url),
             method=method,
-            summary=operation.get("summary", summary),
-            description=operation.get("description"),
+            summary=utils.docstring_text(operation.get("summary") or summary or ""),
+            description=utils.docstring_text(operation.get("description") or ""),
             deprecated=operation.get("deprecated", False),
             response_map=response_map,
         )
