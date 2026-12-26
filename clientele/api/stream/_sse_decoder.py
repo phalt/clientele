@@ -46,9 +46,10 @@ class SSEDecoder:
 
     Args:
         max_event_size: The most bytes to hold for one event. None means no limit.
+        last_event_id: The last event ID of the connection before this one.
     """
 
-    def __init__(self, max_event_size: int | None = None) -> None:
+    def __init__(self, max_event_size: int | None = None, last_event_id: str = "") -> None:
         self._max_event_size = max_event_size
         self._at_start = True
         self._skip_line_feed = False
@@ -56,8 +57,10 @@ class SSEDecoder:
         # spread over many chunks is joined once, not re-copied per chunk.
         self._pending: list[bytes] = []
         self._pending_size = 0
-        self._last_event_id = ""
-        self._id = ""
+        self._last_event_id = last_event_id
+        self._id = last_event_id
+        # The last retry field so far, in milliseconds. It also counts without an event.
+        self.reconnection_time: int | None = None
         self._reset_event()
 
     @property
@@ -137,7 +140,7 @@ class SSEDecoder:
                 self._id = value
         elif name == "retry" and value.isascii() and value.isdigit():
             try:
-                self._retry = int(value)
+                self._retry = self.reconnection_time = int(value)
             except ValueError:
                 # Python refuses to convert thousands of digits
                 pass

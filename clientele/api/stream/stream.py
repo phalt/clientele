@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import dataclasses
+import threading
 import types
 import typing
 import warnings
@@ -15,6 +16,10 @@ from clientele.http import response as http_response
 
 _T = typing.TypeVar("_T")
 _END: typing.Any = object()
+_MIN_BACKOFF_SECONDS = 0.05
+_MAX_BACKOFF_SECONDS = 60.0
+# A longer time from the server can't be right, and could be more than a timer accepts
+_MAX_SERVER_DELAY_MS = 24 * 60 * 60 * 1000
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -39,10 +44,14 @@ class BodyParser(typing.Protocol[_T]):
 
     @property
     def finished(self) -> bool:
-        """True if the stream ended before the body did."""
+        """True if the server has sent the whole stream, even if there is more in the body."""
 
     @property
     def last_event_id(self) -> str: ...
+
+    @property
+    def reconnection_time(self) -> int | None:
+        """The milliseconds that the server wants us to wait before we connect again."""
 
     def feed(self, chunk: bytes) -> typing.Iterator[_T]: ...
 
@@ -50,7 +59,29 @@ class BodyParser(typing.Protocol[_T]):
         """The items that are left when the body ends."""
 
 
-ParserFactory = typing.Callable[[http_response.Response], BodyParser[typing.Any]]
+ParserFactory = typing.Callable[[http_response.Response, str], BodyParser[typing.Any]]
+"""Takes the response, and the last event ID of the connection before it, or an empty string."""
+
+_ConnectionT = typing.TypeVar("_ConnectionT")
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class Reconnection(typing.Generic[_ConnectionT]):
+    """How a stream connects again.
+
+    Attributes:
+        max_tries: The most tries in a row. None means no limit
+        delay: Seconds to wait before the first try
+        connect: Sends the request again, with this last event ID
+    """
+
+    max_tries: int | None
+    delay: float
+    connect: typing.Callable[[str], _ConnectionT]
+
+
+SyncConnection = tuple[contextlib.ExitStack, backends.StreamResponse]
+AsyncConnection = tuple[contextlib.AsyncExitStack, backends.AsyncStreamResponse]
 
 
 class _BaseStream(typing.Generic[_T]):
@@ -64,8 +95,21 @@ class _BaseStream(typing.Generic[_T]):
         backend: backends.HTTPBackend,
         stream_response: backends.StreamResponse | backends.AsyncStreamResponse,
         new_parser: ParserFactory,
+        reconnection: Reconnection[typing.Any] | None,
     ) -> None:
         self._backend = backend
+        self._new_parser = new_parser
+        self._reconnection = reconnection
+        self._delay = reconnection.delay if reconnection else 0.0
+        # Tries to connect again since the server last sent something
+        self._tries = 0
+        self._start(stream_response, last_event_id="")
+        self._closed = False
+
+    def _start(
+        self, stream_response: backends.StreamResponse | backends.AsyncStreamResponse, last_event_id: str
+    ) -> None:
+        """Begin to parse the body of a new response."""
         self._response = StreamInfo(
             status_code=stream_response.status_code,
             headers=stream_response.headers,
@@ -74,15 +118,14 @@ class _BaseStream(typing.Generic[_T]):
         )
         # Exceptions need a Response, and the body of a stream is not kept.
         self._error_response = stream_response.to_response(b"")
-        self._parser = new_parser(self._error_response)
+        self._parser = self._new_parser(self._error_response, last_event_id)
         self._items: typing.Iterator[_T] = iter(())
         # A 204 response has no body, so it has no sentinel or content type either.
         self._body_ended = stream_response.status_code == 204
-        self._closed = False
 
     @property
     def response(self) -> StreamInfo:
-        """The status, headers and request of this stream."""
+        """The status, headers and request of this stream. After a reconnection, those of the new response."""
         return self._response
 
     @property
@@ -102,8 +145,40 @@ class _BaseStream(typing.Generic[_T]):
         if chunk is None:
             self._body_ended = True
             self._items = self._parser.end()
+            if self._reconnection is not None and not self._parser.finished:
+                raise errors.StreamConnectionError(self._error_response, "The server closed the connection")
         else:
+            self._tries = 0
             self._items = self._parser.feed(chunk)
+
+    def _next_delay(self, error: http_response.APIException) -> float:
+        """The seconds to wait before the next try to connect. Raises the error if there are no more tries."""
+        reconnection = self._reconnection
+        if reconnection is None or (reconnection.max_tries is not None and self._tries >= reconnection.max_tries):
+            raise error
+        if self._parser.reconnection_time is not None:
+            self._delay = min(self._parser.reconnection_time, _MAX_SERVER_DELAY_MS) / 1000
+        backoff = 0.0
+        if self._tries:
+            # Failed tries need a wait even if the delay is 0.
+            backoff = min(max(self._delay, _MIN_BACKOFF_SECONDS) * 2 ** min(self._tries, 10), _MAX_BACKOFF_SECONDS)
+        self._tries += 1
+        return max(self._delay, backoff)
+
+    def _failed_try(self, error: Exception) -> http_response.APIException:
+        """The error of a try to connect that failed. Raises it if another try can't help."""
+        if not isinstance(error, http_response.APIException):
+            connection_error = self._connection_error(error)
+            connection_error.__cause__ = error
+            if isinstance(error, UnicodeError):
+                # Most HTTP libraries refuse a last event ID that is not ASCII.
+                raise connection_error
+            return connection_error
+        if isinstance(error, http_response.HTTPStatusError) and (
+            error.response.status_code >= 500 or error.response.status_code in (408, 429)
+        ):
+            return error
+        raise error
 
     def _connection_error(self, error: Exception) -> errors.StreamConnectionError:
         if self._backend.is_timeout(error):
@@ -140,8 +215,11 @@ class Stream(_BaseStream[_T], typing.Iterator[_T]):
         backend: backends.HTTPBackend,
         stream_response: backends.StreamResponse,
         new_parser: ParserFactory,
+        reconnection: Reconnection[SyncConnection] | None = None,
     ) -> None:
-        super().__init__(backend, stream_response, new_parser)
+        # Set by close(), to stop a wait before a reconnection in another thread
+        self._closing = threading.Event()
+        super().__init__(backend, stream_response, new_parser, reconnection)
         self._owner = owner
         self._chunks = stream_response.chunks
 
@@ -153,7 +231,7 @@ class Stream(_BaseStream[_T], typing.Iterator[_T]):
             raise StopIteration
         try:
             while (item := self._next_item()) is _END and not self._finished:
-                self._receive(self._read())
+                self._advance()
         except BaseException as error:
             if self._closed and isinstance(error, Exception):
                 # close() in another thread is what made the read fail.
@@ -165,6 +243,33 @@ class Stream(_BaseStream[_T], typing.Iterator[_T]):
             raise StopIteration
         return item
 
+    def _advance(self) -> None:
+        try:
+            self._receive(self._read())
+        except (errors.StreamConnectionError, errors.StreamIncomplete) as error:
+            if self._reconnection is None or self._closed:
+                raise
+            self._reconnect(self._reconnection, error)
+
+    def _reconnect(self, reconnection: Reconnection[SyncConnection], error: http_response.APIException) -> None:
+        with contextlib.suppress(Exception):
+            self._owner.close()
+        while True:
+            if self._closing.wait(self._next_delay(error)):
+                raise error
+            try:
+                self._owner, response = reconnection.connect(self.last_event_id)
+            except Exception as failure:
+                error = self._failed_try(failure)
+                continue
+            if self._closed:
+                # close() may have run too early to see the new connection.
+                self._owner.close()
+                raise error
+            self._start(response, self.last_event_id)
+            self._chunks = response.chunks
+            return
+
     def _read(self) -> bytes | None:
         try:
             return next(self._chunks, None)
@@ -175,6 +280,7 @@ class Stream(_BaseStream[_T], typing.Iterator[_T]):
         """Close the response. Does nothing if it is closed already."""
         if not self._closed:
             self._closed = True
+            self._closing.set()
             self._owner.close()
 
     def __enter__(self) -> typing.Self:
@@ -212,8 +318,9 @@ class AsyncStream(_BaseStream[_T], typing.AsyncIterator[_T]):
         backend: backends.HTTPBackend,
         stream_response: backends.AsyncStreamResponse,
         new_parser: ParserFactory,
+        reconnection: Reconnection[typing.Awaitable[AsyncConnection]] | None = None,
     ) -> None:
-        super().__init__(backend, stream_response, new_parser)
+        super().__init__(backend, stream_response, new_parser, reconnection)
         self._owner = owner
         self._chunks = stream_response.chunks
         self._reading = False
@@ -233,7 +340,7 @@ class AsyncStream(_BaseStream[_T], typing.AsyncIterator[_T]):
         self._reader = current_task()
         try:
             while (item := self._next_item()) is _END and not self._finished:
-                self._receive(await self._read())
+                await self._advance()
         except BaseException:
             if self._reader_left is not None:
                 self._forget_interruption()
@@ -249,6 +356,30 @@ class AsyncStream(_BaseStream[_T], typing.AsyncIterator[_T]):
             await self.aclose()
             raise StopAsyncIteration
         return item
+
+    async def _advance(self) -> None:
+        try:
+            self._receive(await self._read())
+        except (errors.StreamConnectionError, errors.StreamIncomplete) as error:
+            if self._reconnection is None or self._closed:
+                raise
+            await self._reconnect(self._reconnection, error)
+
+    async def _reconnect(
+        self, reconnection: Reconnection[typing.Awaitable[AsyncConnection]], error: http_response.APIException
+    ) -> None:
+        with contextlib.suppress(Exception):
+            await self._owner.aclose()
+        while True:
+            await asyncio.sleep(self._next_delay(error))
+            try:
+                self._owner, response = await reconnection.connect(self.last_event_id)
+            except Exception as failure:
+                error = self._failed_try(failure)
+                continue
+            self._start(response, self.last_event_id)
+            self._chunks = response.chunks
+            return
 
     async def _read(self) -> bytes | None:
         try:
