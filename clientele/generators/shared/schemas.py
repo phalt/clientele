@@ -43,8 +43,7 @@ def build_union_type_string(
 
     # Wrap with Annotated + Field(discriminator=...) if discriminator is present
     if discriminator:
-        field_name = utils.model_field_name(discriminator)
-        return f'typing.Annotated[{union_str}, pydantic.Field(discriminator="{field_name}")]'
+        return utils.discriminated_union(union_str, schema_options, discriminator)
 
     return union_str
 
@@ -157,6 +156,57 @@ class SchemasGenerator:
         # Dotted path (`my_pkg.models.Base`) of a user-supplied base class for generated models.
         # schemas_py.jinja2 imports it as `_ClienteleBase` so it can't clash with a component name.
         self.base_class = base_class
+        self._discriminator_tags = self._collect_discriminator_tags()
+
+    def _collect_discriminator_tags(self) -> dict[str, dict[str, list[str]]]:
+        """
+        Find the discriminator values of each component used in a discriminated union, as
+        `{class name: {property name: [values]}}`.
+
+        In OpenAPI the values can be in the union's `mapping`, or be the component names, while the
+        component itself only says `type: string`. pydantic needs a `Literal` there, so the
+        component's class is generated with these values.
+        """
+        tags: dict[str, dict[str, list[str]]] = {}
+
+        def walk(node: typing.Any) -> None:
+            if isinstance(node, list):
+                for item in node:
+                    walk(item)
+            if not isinstance(node, dict):
+                return
+            discriminator, members = node.get("discriminator"), node.get("oneOf")
+            if isinstance(discriminator, dict) and discriminator.get("propertyName") and isinstance(members, list):
+                mapping = {
+                    tag: utils.schema_ref(target) for tag, target in (discriminator.get("mapping") or {}).items()
+                }
+                for component in utils.discriminated_components(members):
+                    values = [str(tag) for tag, target in mapping.items() if target == component] or [component]
+                    known = tags.setdefault(utils.class_name_titled(component), {})
+                    known = known.setdefault(discriminator["propertyName"], [])
+                    known.extend(value for value in values if value not in known)
+            for value in node.values():
+                walk(value)
+
+        if self.spec.components:
+            for schema in self.spec.components.schemas.values():
+                walk(cicerone_compat.schema_to_dict(schema))
+            for response in self.spec.components.responses.values():
+                walk(cicerone_compat.response_to_dict(response))
+        if self.spec.paths:
+            for path_item in self.spec.paths.items.values():
+                walk(cicerone_compat.path_item_to_operations_dict(path_item))
+        return tags
+
+    def _with_discriminators(self, class_name: str, properties: dict, required: list) -> tuple[dict, list]:
+        """Make a union member's discriminator property a required `Literal`, as pydantic needs."""
+        for name, values in self._discriminator_tags.get(class_name, {}).items():
+            definition = {k: v for k, v in properties.get(name, {}).items() if k != "nullable"}
+            if "$ref" in definition or not ("const" in definition or "enum" in definition):
+                definition = {"type": "string", "enum": values}
+            properties = {**properties, name: definition}
+            required = [*required, name]
+        return properties, required
 
     @property
     def model_base(self) -> str:
@@ -353,7 +403,7 @@ class SchemasGenerator:
             self._write_enum_class(schema_key, schema["enum"])
             return
 
-        properties, required = self._object_properties(schema)
+        properties, required = self._with_discriminators(schema_key, *self._object_properties(schema))
         self._write_class(
             schema_key, self.generate_class_properties(properties, required=required), base=self.model_base
         )
