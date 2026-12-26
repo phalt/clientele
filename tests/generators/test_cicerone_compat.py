@@ -374,3 +374,26 @@ def test_normalize_openapi_31_spec_non_dict_parameter():
     }
     result = normalize_openapi_31_spec(spec)
     assert result["paths"]["/test"]["get"]["parameters"][0] == "not a dict"
+
+
+def test_normalize_openapi_31_spec_shared_components():
+    """Parameters of a path, and shared parameters, responses and request bodies, have schemas too."""
+    schema = {"schema": {"type": ["string", "null"]}}
+    normalized = {"schema": {"type": "string", "nullable": True}}
+    result = normalize_openapi_31_spec(
+        {
+            "openapi": "3.1.0",
+            "paths": {"/things": {"parameters": [{"name": "cursor", "in": "query", **schema}]}},
+            "components": {
+                "parameters": {"Cursor": {"name": "cursor", "in": "query", **schema}},
+                "responses": {"Thing": {"content": {"application/json": schema}}},
+                "requestBodies": {"Thing": {"content": {"application/json": schema}}},
+            },
+        }
+    )
+    assert result["paths"]["/things"]["parameters"] == [{"name": "cursor", "in": "query", **normalized}]
+    assert result["components"] == {
+        "parameters": {"Cursor": {"name": "cursor", "in": "query", **normalized}},
+        "responses": {"Thing": {"content": {"application/json": normalized}}},
+        "requestBodies": {"Thing": {"content": {"application/json": normalized}}},
+    }
