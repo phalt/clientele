@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import pathlib
+import socket
 import ssl
 import subprocess
 import sys
 import threading
 import typing
+from concurrent import futures
 
+import httpx2
 import pytest
 import trustme
 
@@ -34,12 +37,17 @@ def ca_bundle(authority: trustme.CA, tmp_path_factory: pytest.TempPathFactory) -
 
 
 @pytest.fixture(scope="module")
-def tls_server(authority: trustme.CA) -> typing.Iterator[websocket_server.Server]:
+def tls_context(authority: trustme.CA) -> ssl.SSLContext:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     # A server that prefers HTTP/2, as most public ones do
     context.set_alpn_protocols(["h2", "http/1.1"])
     authority.issue_cert("localhost").configure_cert(context)
-    with websocket_server.Server("https", "localhost", context) as server:
+    return context
+
+
+@pytest.fixture(scope="module")
+def tls_server(tls_context: ssl.SSLContext) -> typing.Iterator[websocket_server.Server]:
+    with websocket_server.Server("https", "localhost", tls_context) as server:
         yield server
 
 
@@ -123,7 +131,8 @@ def test_a_base_url_with_a_websocket_scheme(backend):
 class Proxy:
     """A forward proxy that knows only CONNECT."""
 
-    def __init__(self) -> None:
+    def __init__(self, ssl_context: ssl.SSLContext | None = None) -> None:
+        self._ssl = ssl_context
         self.targets: list[str] = []
 
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -147,8 +156,8 @@ class Proxy:
         await asyncio.gather(copy(reader, server_writer), copy(server_reader, writer))
 
     async def __aenter__(self) -> str:
-        self._server = await asyncio.start_server(self._handle, "127.0.0.1", 0)
-        return f"http://127.0.0.1:{self._server.sockets[0].getsockname()[1]}"
+        self._server = await asyncio.start_server(self._handle, "localhost", 0, family=socket.AF_INET, ssl=self._ssl)
+        return f"{'https' if self._ssl else 'http'}://localhost:{self._server.sockets[0].getsockname()[1]}"
 
     async def __aexit__(self, *exc_info: object) -> None:
         self._server.close()
@@ -170,6 +179,45 @@ def test_proxy(tls_server, ca_bundle):
 
     assert asyncio.run(main()) == (["a"], ["b"])
     assert proxy.targets == [tls_server.url.removeprefix("https://")] * 2
+
+
+def send_and_receive_many(client: api.APIClient, connections: int) -> None:
+    """One thread sends small messages while another one receives them."""
+
+    @client.websocket("/echo")
+    def connect(result: WebSocket[str, str]) -> WebSocket[str, str]:
+        return result
+
+    messages = [str(number) for number in range(30)]
+    for _ in range(connections):
+        with connect() as opened, futures.ThreadPoolExecutor() as pool:
+            sending = pool.submit(lambda opened=opened: [opened.send(message) for message in messages])
+            assert [opened.receive(timeout=10) for _ in messages] == messages
+            sending.result()
+    client.close()
+
+
+def test_sync_tls_with_a_thread_that_sends(tls_server, ca_bundle):
+    # OpenSSL calls that overlapped ended about 5% of the connections, most often at the start
+    send_and_receive_many(make_client(httpx_backend.HttpxHTTPBackend, tls_server.url, verify=ca_bundle), 100)
+
+
+def test_sync_tls_through_a_tls_proxy(tls_server, ca_bundle, tls_context):
+    def client() -> api.APIClient:
+        trust = ssl.create_default_context(cafile=ca_bundle)
+        backend = httpx_backend.HttpxHTTPBackend(
+            {"base_url": tls_server.url, "proxy": httpx2.Proxy(url, ssl_context=trust), "verify": trust}
+        )
+        return api.APIClient(config=api.BaseConfig(base_url=tls_server.url, http_backend=backend))
+
+    async def main() -> None:
+        nonlocal url
+        async with Proxy(tls_context) as url:
+            await asyncio.to_thread(send_and_receive_many, client(), 30)
+            assert await asyncio.to_thread(echo, client(), *[LARGE] * 3) == [LARGE] * 3
+
+    url = ""
+    asyncio.run(main())
 
 
 def test_without_wsproto():

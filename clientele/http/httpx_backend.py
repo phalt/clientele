@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import contextlib
 import http.cookiejar
+import selectors
 import socket
+import ssl
+import threading
 import time
 import typing
 
@@ -13,6 +16,8 @@ from clientele.http import backends, cookies, response
 # Limits for the body of a refused WebSocket handshake
 _REFUSED_BODY_BYTES = 1024 * 1024
 _REFUSED_BODY_SECONDS = 5.0
+
+T = typing.TypeVar("T")
 
 
 class HttpxHTTPBackend(backends.HTTPBackend):
@@ -319,23 +324,85 @@ def _with_read_timeout(timeout: httpx2.Timeout, read_timeout: float | None) -> h
 
 
 class _Transport:
-    """Implements websocket_engine.Transport over the connection of a 101 response."""
+    """Implements websocket_engine.Transport over the connection of a 101 response.
+
+    One thread can read while another one writes, but OpenSSL allows only one call at a time for a connection.
+    So each call is short and holds a lock, and a thread waits for the socket without the lock.
+    """
 
     def __init__(self, network_stream: typing.Any, write_timeout: float | None) -> None:
         self._stream = network_stream
         self._write_timeout = write_timeout
+        self._socket: socket.socket = network_stream.get_extra_info("socket")
+        self._lock = threading.Lock()
+        # With an https:// proxy, the socket has only the TLS of the proxy, and the stream adds the server's
+        self._tls_in_tls = isinstance(network_stream.get_extra_info("ssl_object"), ssl.SSLObject)
+        if not self._tls_in_tls:
+            self._socket.setblocking(False)
 
     def read(self, timeout: float | None) -> bytes:
-        with _read_timeouts():
-            return self._stream.read(_READ_BYTES, timeout=timeout)
+        return self._perform(self._read_now, selectors.EVENT_READ, timeout)
 
     def write(self, data: bytes) -> None:
-        self._stream.write(data, timeout=self._write_timeout)
+        import httpcore2
+
+        view = memoryview(data)
+        while view:
+            try:
+                sent = self._perform(lambda: self._write_now(view), selectors.EVENT_WRITE, self._write_timeout)
+            except TimeoutError as error:
+                # Not a TimeoutError, which means that a read can be tried again
+                raise httpcore2.WriteTimeout("The server does not read the data") from error
+            view = view[sent:]
 
     def close(self) -> None:
-        # Closing a socket does not wake a thread that reads from it, but this does.
+        # Closing a socket does not wake a thread that reads from it, but this does. SSLSocket.shutdown would
+        # also remove the TLS, and that thread could then read encrypted data.
         with contextlib.suppress(OSError):
-            self._stream.get_extra_info("socket").shutdown(socket.SHUT_RDWR)
+            socket.socket.shutdown(self._socket, socket.SHUT_RDWR)
+
+    def _perform(self, operation: typing.Callable[[], T], event: int, timeout: float | None) -> T:
+        """Call `operation` until it does not raise BlockingIOError or its TLS counterparts."""
+        deadline = None if timeout is None else time.monotonic() + timeout
+        while True:
+            wait_for = event
+            with self._lock:
+                try:
+                    return operation()
+                except ssl.SSLWantReadError:
+                    wait_for = selectors.EVENT_READ
+                except ssl.SSLWantWriteError:
+                    wait_for = selectors.EVENT_WRITE
+                except BlockingIOError:
+                    pass
+            remaining = None if deadline is None else deadline - time.monotonic()
+            if remaining is not None and remaining <= 0:
+                raise TimeoutError
+            self._wait(wait_for, remaining)
+
+    def _wait(self, event: int, timeout: float | None) -> bool:
+        with selectors.DefaultSelector() as selector:
+            selector.register(self._socket, event)
+            return bool(selector.select(timeout))
+
+    def _read_now(self) -> bytes:
+        if not self._tls_in_tls:
+            return self._socket.recv(_READ_BYTES)
+        try:
+            with _read_timeouts():
+                return self._stream.read(_READ_BYTES, timeout=0.001)
+        except TimeoutError as error:
+            raise BlockingIOError from error
+
+    def _write_now(self, data: memoryview) -> int:
+        if not self._tls_in_tls:
+            return self._socket.send(data)
+        # The stream can't write a part and return, so write only what the socket has space for
+        if not self._wait(selectors.EVENT_WRITE, 0):
+            raise BlockingIOError
+        part = data[:_TLS_RECORD_BYTES]
+        self._stream.write(part, timeout=self._write_timeout)
+        return len(part)
 
 
 class _AsyncTransport:
@@ -357,6 +424,7 @@ class _AsyncTransport:
 
 
 _READ_BYTES = 64 * 1024
+_TLS_RECORD_BYTES = 16 * 1024
 
 
 @contextlib.contextmanager
