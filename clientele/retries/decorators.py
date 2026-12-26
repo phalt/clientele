@@ -6,12 +6,14 @@ import stamina
 
 from clientele.api import exceptions as api_exceptions
 
+F = typing.TypeVar("F", bound=typing.Callable[..., typing.Any])
+
 
 def retry(
     *,
     attempts: int,
     on_status: typing.List[int] | None = None,
-):
+) -> typing.Callable[[F], F]:
     """Decorator to retry API calls with configurable exception handling.
 
     This is a wrapper around stamina.retry that allows you to specify which
