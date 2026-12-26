@@ -7,6 +7,7 @@ import pytest
 from pydantic import BaseModel
 
 from clientele.api import request_context
+from clientele.api.params import Query
 from clientele.http import response as http_response
 
 
@@ -482,3 +483,11 @@ class TestResponseMapUnions:
 
         with pytest.raises(ValueError, match="is not in the 'result' parameter's type annotation"):
             request_context._validate_response_map({200: self.Item}, func, {"result": SampleModel})
+
+
+def test_query_alias_inside_optional():
+    """Python 3.10 wraps the annotation of a parameter that is None by default in `Optional`."""
+    annotated = typing.Annotated[str | None, Query(alias="orderBy")]
+    type_hints = {"order_by": typing.Optional[annotated], "sort": annotated, "plain": str}
+
+    assert request_context._extract_query_alias_map(type_hints) == {"order_by": "orderBy", "sort": "orderBy"}
