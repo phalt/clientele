@@ -38,7 +38,7 @@ def open_sync_stream(
 
     Raises:
         HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
-        UnexpectedContentType: If sse is set and the response is not text/event-stream.
+        UnexpectedContentType: If sse is set and the response is not text/event-stream, or JSON if sse allows it.
     """
     started = time.perf_counter()
     with contextlib.ExitStack() as stack:
@@ -63,7 +63,7 @@ async def open_async_stream(
 
     Raises:
         HTTPStatusError: If the response status is 3xx, 4xx or 5xx.
-        UnexpectedContentType: If sse is set and the response is not text/event-stream.
+        UnexpectedContentType: If sse is set and the response is not text/event-stream, or JSON if sse allows it.
     """
     started = time.perf_counter()
     async with contextlib.AsyncExitStack() as stack:
@@ -114,11 +114,19 @@ def _find_problem(
     if sse is None or response.status_code == 204:
         return None
     content_type = response.headers.get("content-type", "")
-    if content_type.partition(";")[0].strip().lower() == "text/event-stream":
+    if sse_types.is_event_stream(content_type):
         return None
+    expected, hint = "text/event-stream", ""
+    if sse.allow_json:
+        # A 202 response usually has no body, and so no content type.
+        if sse_types.is_json(content_type) or (response.status_code == 202 and not content_type):
+            return None
+        expected = "text/event-stream or application/json"
+    elif sse_types.is_json(content_type):
+        hint = ". Use SSE(allow_json=True) to accept JSON too"
     return _Problem(
         errors.UnexpectedContentType,
-        f"Expected a text/event-stream response, but the content type is {content_type!r}",
+        f"Expected a {expected} response, but the content type is {content_type!r}{hint}",
         _CONTENT_TYPE_ERROR_BYTES,
     )
 

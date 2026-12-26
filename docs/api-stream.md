@@ -237,14 +237,45 @@ FastAPI sends a `str` that you `yield` as JSON, so an item of `Stream[str]` has 
 
 - `sentinel`: the data of the event that ends the stream. If the body ends without it, the loop raises `StreamIncomplete`.
 - `ignore_unknown`: skip the events that no member of a discriminated union accepts. Events named `error` still raise.
+- `allow_json`: accept a JSON response too. See [JSON or events](#json-or-events).
 - `max_event_size`: the most bytes in one event, 1 MiB by default. A larger event raises `EventTooLarge`.
 - `read_timeout`: the longest time to wait for data, in seconds. The default is the timeout of the client, 5 seconds. Many servers are quiet for longer than that (FastAPI sends a comment every 15 seconds), so set it to suit your server. `None` means no limit.
 
-The request has the header `Accept: text/event-stream`. It replaces an `Accept` in `BaseConfig.headers` that does not contain `text/event-stream`. To send another one, use `headers=` in the call. MCP servers need both types: `application/json, text/event-stream`. Clientele can't read an answer that is JSON from a function with `SSE()`.
+The request has the header `Accept: text/event-stream`. It replaces an `Accept` in `BaseConfig.headers` that does not contain `text/event-stream`. To send another one, use `headers=` in the call.
 
 A response that is not `text/event-stream` raises `UnexpectedContentType` when you call the function. An event that does not match the item type raises `StreamValidationError`, which has the event in `.event`. All of these exceptions are in `clientele.api.exceptions`, and are subclasses of `StreamError`.
 
 The ID of the last event is in `.last_event_id` of the stream. Clientele does not reconnect.
+
+### JSON or events
+
+Some endpoints answer the same request with `application/json` or with `text/event-stream`. The server chooses. [MCP](https://modelcontextprotocol.io/) servers do this. Use `allow_json=True` to accept both:
+
+```python
+class RPCMessage(BaseModel):
+    jsonrpc: Literal["2.0"]
+    id: int | str | None = None
+    method: str | None = None
+    params: dict | None = None
+    result: dict | None = None
+    error: dict | None = None
+
+
+@client.post("/mcp", streaming_response=SSE(allow_json=True))
+async def call_mcp(result: AsyncStream[RPCMessage], data: dict) -> AsyncStream[RPCMessage]:
+    return result
+```
+
+```python
+async with await call_mcp(data={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) as messages:
+    async for message in messages:
+        print(message.result)
+```
+
+- A JSON response gives one item, as if its body was the data of one event. So the code that reads the stream is the same.
+- A `202 Accepted` response without a body gives no items.
+- The request has the header `Accept: application/json, text/event-stream`.
+- A JSON response needs no `sentinel`. `max_event_size` limits its size.
 
 To test these functions, see [Testing](api-testing.md#streaming-responses).
 

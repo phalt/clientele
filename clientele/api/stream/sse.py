@@ -21,15 +21,31 @@ class SSE:
             ends without it.
         ignore_unknown: Skip the events that no member of the discriminated union accepts,
             except those named "error". Other invalid events still raise.
-        max_event_size: The most bytes in one event. None means no limit.
+        allow_json: Also accept an application/json response, and give its body as one event.
+            For endpoints that answer the same request with JSON or with events, as MCP servers do.
+        max_event_size: The most bytes in one event, or in a JSON response. None means no limit.
         read_timeout: Seconds to wait for the response headers and for each read of the body.
             None means no limit. The default is the timeout of the HTTP backend.
     """
 
     sentinel: str | None = None
     ignore_unknown: bool = False
+    allow_json: bool = False
     max_event_size: int | None = 1024 * 1024
     read_timeout: float | None | backends.Unset = backends.UNSET
+
+
+def is_event_stream(content_type: str) -> bool:
+    return _media_type(content_type) == "text/event-stream"
+
+
+def is_json(content_type: str) -> bool:
+    media_type = _media_type(content_type)
+    return media_type == "application/json" or (media_type.startswith("application/") and media_type.endswith("+json"))
+
+
+def _media_type(content_type: str) -> str:
+    return content_type.partition(";")[0].strip().lower()
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

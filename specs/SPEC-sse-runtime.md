@@ -456,7 +456,7 @@ Decisions made in PR 4:
 
 After the spec was finished, Paul asked for the parts that it left out. Lines have a limit: `streaming_response=Lines(max_line_size=...)`, 10 MiB by default.
 
-Endpoints that answer the same request with JSON or SSE, as MCP servers may, are not supported yet.
+`SSE(allow_json=True)` reads an endpoint that answers the same request with JSON or SSE, as MCP servers do. The JSON body is the data of one event.
 
 ## Open Questions
 
