@@ -376,6 +376,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "stamina" },
+    { name = "typing-extensions" },
 ]
 
 [package.optional-dependencies]
@@ -429,6 +430,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'cli'", specifier = ">=0.15.5" },
     { name = "stamina", specifier = ">=25.2.0" },
     { name = "types-pyyaml", marker = "extra == 'cli'", specifier = ">=6.0.12.20250915" },
+    { name = "typing-extensions", specifier = ">=4.14.1" },
 ]
 provides-extras = ["core", "cli"]
 

@@ -1,5 +1,17 @@
 # Change log
 
+## 4.0.0 UNRELEASED
+
+- **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must implement the new methods.
+- **Streaming:** a streamed request is sent when the decorated function is called, so `HTTPStatusError` is raised by `fn()` / `await fn()` rather than on first iteration. So are the backend's errors for failing to connect (refused, DNS) and timeouts waiting for the response headers; errors while reading the body are still raised during iteration.
+- **Streaming:** lines are decoded as UTF-8, whatever charset the response declares, and split only on `\n` (with an optional `\r`). A raw U+2028 or U+2029 inside a JSON string no longer splits a JSONL record in two.
+- **Streaming, requests backend:** lines are always `str` (they were `bytes` for responses without a declared charset), and data is delivered as it arrives rather than in 512-byte blocks.
+- **Streaming, known limitation:** gzip- or deflate-compressed streams can arrive late with the niquests backend, and with the requests backend if `niquests` is installed (it replaces `urllib3` with `urllib3-future`). Send `Accept-Encoding: identity` if the server compresses them.
+- **Streaming, aiohttp backend:** the timeout limits connecting and the wait for each read instead of the whole stream, so long-lived streams no longer die after the timeout. A stream that goes quiet for longer than the timeout raises `aiohttp.SocketTimeoutError` (a subclass of `asyncio.TimeoutError`) instead of a bare `asyncio.TimeoutError`.
+- **Testing:** `FakeHTTPBackend.queue_stream(path, chunks, *, status_code, headers)` queues a streaming response. Streaming a response queued with `queue_response` is deprecated. `queue_error` now also works for streams.
+- `typing_extensions.TypedDict` classes are now treated as TypedDicts, so they work in `response_map` and get the same "Expected dict" `TypeError` as `typing.TypedDict`. On Python 3.11, use them for TypedDicts nested in other types, such as `list[UserDict]`. `typing-extensions` is now a declared dependency; it was already installed with pydantic.
+- Generated clients get the same field names whichever Python runs `clientele generate`: a property named `type` is now `type_` on 3.11 too, as it already was on 3.12 and later.
+
 ## 3.0.0
 
 A major release: entries marked **Breaking**, **Behaviour change** or **Typing change** need attention when upgrading. Regenerate your clients and review the diff; an existing `config.py` is never overwritten.
@@ -14,6 +26,7 @@ A major release: entries marked **Breaking**, **Behaviour change** or **Typing c
 - New `start-api --base-class` option to set the base class of generated models ([#282](https://github.com/phalt/clientele/issues/282), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/282.md)).
 - `APIException` and `HTTPStatusError` now live in `clientele.http`, and `CacheBackend` in `clientele.api.config`; the old import paths still work.
 - Fix generated clients left unformatted when `ruff` isn't on `PATH` ([#279](https://github.com/phalt/clientele/issues/279), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/279.md)).
+- Fix request bodies with more than one content type (e.g. JSON and form data) generating the wrong input classes. Only the last content type's class was written, sometimes more than once, and if that content type used a `$ref`, the class written was an empty copy that replaced the real model ([#273](https://github.com/phalt/clientele/pull/273)).
 - Fix duplicate enum members when values differ only by punctuation ([#277](https://github.com/phalt/clientele/issues/277), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/277.md)).
 - Fix `schemas.py` failing to import when a `oneOf`/`anyOf` alias or array model comes before a component it references ([#291](https://github.com/phalt/clientele/issues/291), [spec](https://github.com/phalt/clientele/blob/main/specs/issues/291.md)).
 

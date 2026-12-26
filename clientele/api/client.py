@@ -502,9 +502,11 @@ class APIClient:
 
         if not self.config.http_backend:
             raise RuntimeError("HTTP backend is not configured.")
-        lines = self.config.http_backend.handle_async_stream(
-            method=context.method,
-            url=prepared.url_path,
+        # Sends the request and raises HTTPStatusError now, not on first iteration.
+        lines = await stream.open_async_lines(
+            self.config.http_backend,
+            context.method,
+            prepared.url_path,
             **request_kwargs,
         )
         stream_generator = stream.hydrate_async_stream(lines, inner_type, streaming_parser)
@@ -512,12 +514,17 @@ class APIClient:
         # Inject the generator as 'result' and call the user's function
         prepared.call_arguments["result"] = stream_generator
 
-        # The user's function should just return the result
-        result = prepared.context.func(**prepared.call_arguments)
+        try:
+            # The user's function should just return the result
+            result = prepared.context.func(**prepared.call_arguments)
 
-        # The user function should return the generator (or yield from it)
-        if inspect.isawaitable(result):
-            result = await result
+            # The user function should return the generator (or yield from it)
+            if inspect.isawaitable(result):
+                result = await result
+        except BaseException:
+            # The caller never gets the stream, so nobody else can close it.
+            await lines.aclose()
+            raise
 
         return result
 
@@ -561,9 +568,11 @@ class APIClient:
             typing.Callable[[str], typing.Any] | None, context.response_parser
         )
 
-        lines = self.config.http_backend.handle_sync_stream(
-            method=context.method,
-            url=prepared.url_path,
+        # Sends the request and raises HTTPStatusError now, not on first iteration.
+        lines = stream.open_sync_lines(
+            self.config.http_backend,
+            context.method,
+            prepared.url_path,
             **request_kwargs,
         )
         stream_generator = stream.hydrate_sync_stream(lines, inner_type, streaming_parser)
@@ -571,10 +580,13 @@ class APIClient:
         # Inject the generator as 'result' and call the user's function
         prepared.call_arguments["result"] = stream_generator
 
-        # The user's function should just return the result
-        result = prepared.context.func(**prepared.call_arguments)
-
-        return result
+        try:
+            # The user's function should just return the result
+            return prepared.context.func(**prepared.call_arguments)
+        except BaseException:
+            # The caller never gets the stream, so nobody else can close it.
+            lines.close()
+            raise
 
     def _prepare_body(
         self, call_arguments: dict[str, typing.Any], data_param: inspect.Parameter | None, data_annotation: typing.Any
