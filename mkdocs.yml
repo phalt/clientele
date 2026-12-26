@@ -49,6 +49,7 @@ nav:
     - 🪵 Logging: api-logging.md
     - 🧪 Testing: api-testing.md
     - 🎯 Direct requests: api-direct-requests.md
+    - 🤖 LLM tools: api-llm-tools.md
     - 💉 Injected parameters & typing: injected-parameters.md
   - 📟 Command line tools:
     - 🏗️ Client creator: openapi-cli.md
@@ -63,6 +64,8 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.snippets
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - admonition
   - pymdownx.details
   - codehilite
