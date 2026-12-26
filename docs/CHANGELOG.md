@@ -46,6 +46,7 @@
 - Fix clients that couldn't be imported because of an operation name that isn't valid in Python, or that hides a name the module needs, e.g. `import`, `jobs:list` or `client`.
 - Fix clients that couldn't be imported because of a component name that isn't valid in Python, or that hides a name the module needs, e.g. `3dModel`, `None` or `ListResponse`.
 - Fix `allOf` losing properties from nested `allOf`, from parts without a `type`, and next to `allOf`.
+- Fix clients that couldn't be imported because of a discriminator that isn't snake_case, or is a reserved word (e.g. `petType`, `type`).
 
 **Requests and responses**
 

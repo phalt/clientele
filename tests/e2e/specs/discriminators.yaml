@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info: {title: Discriminated unions, version: "1"}
+paths:
+  /camel:
+    post:
+      operationId: create_camel
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Camel"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Camel"}}}}
+  /reserved:
+    get:
+      operationId: get_reserved
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Holder"}}}}
+components:
+  schemas:
+    Camel:
+      oneOf: [{$ref: "#/components/schemas/Cat"}, {$ref: "#/components/schemas/Dog"}]
+      discriminator: {propertyName: petType}
+    Cat: {type: object, required: [petType], properties: {petType: {type: string, enum: [Cat]}, meow: {type: string}}}
+    Dog: {type: object, required: [petType], properties: {petType: {type: string, enum: [Dog]}, bark: {type: string}}}
+    Holder:
+      type: object
+      required: [shape]
+      properties:
+        shape:
+          oneOf: [{$ref: "#/components/schemas/Circle"}, {$ref: "#/components/schemas/Square"}]
+          discriminator: {propertyName: type}
+    Circle: {type: object, required: [type], properties: {type: {type: string, enum: [circle]}, radius: {type: number}}}
+    Square: {type: object, required: [type], properties: {type: {type: string, enum: [square]}, side: {type: number}}}
