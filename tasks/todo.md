@@ -211,14 +211,16 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Copy the decoder from `httpx2/_sse.py` at a pinned commit into `clientele/api/stream/_sse_decoder.py`, adapted to consume byte chunks and produce Clientele's `ServerSentEvent` (frozen, slots: `event`, `data`, `id`, `retry`, `json()`), defined in the new public module `clientele/api/stream/sse.py`. Add the MIT header with the upstream commit hash and a third-party section in `LICENSE`. Port the upstream SSE test cases.
 
+**Status:** Done. Derived from httpx2 2.18.2; its LICENSE is BSD-3-Clause and the file's origin, httpx-sse, is MIT, so `LICENSE` has both. The release has no tests in it, so the cases are written from the standard and checked against httpx2 instead of copied.
+
 **Acceptance criteria:**
-- [ ] Ported cases pass: multi-line data, CR/LF/CRLF, comments, NUL in `id`, invalid `retry`, EOF flush
-- [ ] Events over `max_event_size` raise a decoder error that Task 11 maps to `EventTooLarge`
-- [ ] Attribution present in the file header and `LICENSE`
+- [x] Ported cases pass: multi-line data, CR/LF/CRLF, comments, NUL in `id`, invalid `retry`, EOF flush
+- [x] Events over `max_event_size` raise a decoder error that Task 11 maps to `EventTooLarge`
+- [x] Attribution present in the file header and `LICENSE`
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
+- [x] Checks pass
 
 **Dependencies:** None
 
@@ -234,13 +236,15 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Add a test that splits each canned SSE body at every byte offset (including mid UTF-8 sequence) and asserts identical events. Add an oracle test that feeds the same bodies to httpx2's `client.sse` through `MockTransport` and compares.
 
+**Status:** Done.
+
 **Acceptance criteria:**
-- [ ] Fuzz test covers every canned body at every offset
-- [ ] Oracle agrees with the vendored decoder on every canned body
+- [x] Fuzz test covers every canned body at every offset
+- [x] Oracle agrees with the decoder on every canned body, except the listed differences (amendment 1)
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 7, 8
 
@@ -251,7 +255,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Estimated scope:** S
 
 ## Checkpoint B: Decoder
-- [ ] Decoder suite, fuzz and oracle green
+- [x] Decoder suite, fuzz and oracle green
 - [ ] Human review before PR 3 merges
 
 ---
