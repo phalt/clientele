@@ -88,6 +88,9 @@ class APIException(Exception):
         self.reason = reason
         super().__init__(*args)
 
+    def __str__(self) -> str:
+        return super().__str__() or f"{self.reason} ({self.response.request_method} {self.response.request_url})"
+
 
 class HTTPStatusError(APIException):
     """HTTP response returned an error status code (4xx or 5xx)."""
