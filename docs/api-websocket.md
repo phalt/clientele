@@ -1,4 +1,4 @@
-# 🔁 WebSockets
+# WebSockets
 
 A WebSocket is a decorated function, like any other endpoint. The signature says what you receive and what you send. Clientele connects, converts and validates the messages, answers pings, and closes the socket.
 

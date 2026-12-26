@@ -1,5 +1,11 @@
 # Change log
 
+## 4.1.0 UNRELEASED
+
+- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the aiohttp backend. With other backends, the call raises `NotImplementedError`. See [WebSockets](https://docs.clientele.dev/api-websocket/).
+- **Testing:** `FakeHTTPBackend.queue_websocket(path, messages)` queues a WebSocket, and returns what the client sent.
+- **Custom HTTP backends:** the new methods `open_sync_websocket` and `open_async_websocket` are optional.
+
 ## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
