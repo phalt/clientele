@@ -32,6 +32,11 @@ def string_literal(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def docstring_text(text: str) -> str:
+    """Escape text so that it can't end, or put an invalid escape in, a triple-quoted docstring."""
+    return text.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+
+
 def get_client_project_directory_path(output_dir: str) -> str:
     """
     Returns a dot-notation path for the client directory, for absolute imports.
