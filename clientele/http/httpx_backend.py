@@ -81,8 +81,11 @@ class HttpxHTTPBackend(backends.HTTPBackend):
 
     def _request_url(self, url: str, kwargs: dict[str, typing.Any]) -> str:
         """
-        Add `params` to a query that the URL has already. httpx2 replaces the URL's query with them.
+        Work around two ways that httpx2 changes a URL: it adds a slash to the base URL when the
+        path is empty (as for GraphQL), and `params` replace a query that the URL has already.
         """
+        if not url:
+            return str(self.client_options.get("base_url") or "")
         if "?" in url and kwargs.get("params"):
             return str(httpx2.URL(url).copy_merge_params(kwargs.pop("params")))
         return url
