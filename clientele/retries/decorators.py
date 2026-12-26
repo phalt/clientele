@@ -21,7 +21,7 @@ def retry(
 
         @retries.retry(attempts=4, on_status=[500, 502, 503, 504])
         @client.get("/pokemon/{id}")
-        def get_pokemon(id: int, result: dict) -> dict:
+        def get_pokemon(result: dict, id: int) -> dict:
             return result
 
     Args:
@@ -35,13 +35,13 @@ def retry(
         >>> # Simple example
         >>> @retries.retry(attempts=4)
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
 
         >>> # Retry on specific status codes
         >>> @retries.retry(attempts=4, on_status=[500, 502, 503, 504])
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
     """
 

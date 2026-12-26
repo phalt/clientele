@@ -47,7 +47,7 @@ class User(BaseModel):
     name: str
 
 @client.post("/users")
-def create_user(*, result: User, data: CreateUserRequest) -> User:
+def create_user(result: User, data: CreateUserRequest) -> User:
     return result
 
 user = create_user(data=CreateUserRequest(name="Ada"))
@@ -61,7 +61,7 @@ class UserDict(TypedDict):
     name: str
 
 @client.post("/users")
-def create_user_with_dict(*, result: UserDict, data: CreateUserRequestDict) -> UserDict:
+def create_user_with_dict(result: UserDict, data: CreateUserRequestDict) -> UserDict:
     return result
 
 # Pass dict directly - no instantiation needed

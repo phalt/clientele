@@ -80,6 +80,10 @@
 - On Python 3.10, an optional query parameter with `Query(alias=...)` is sent with its alias.
 - Requests can send form, file and raw bodies: set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Custom HTTP backends get these bodies as `data` (bytes), not `json`.
 
+**Documentation**
+
+- The examples put `result` first, so type checkers accept calls to the decorated functions.
+
 ## 3.0.0
 
 A major release: entries marked **Breaking**, **Behaviour change** or **Typing change** need attention when upgrading. Regenerate your clients and review the diff; an existing `config.py` is never overwritten.
