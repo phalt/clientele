@@ -16,8 +16,11 @@ components:
         class: {type: string}
         "2fa": {type: boolean}
         "+1": {type: integer}
+        "-1": {type: integer}
+        _id: {type: string}
         id: {type: integer}
         fooBar: {type: string}
+        foo_bar: {type: integer}
         "@type": {type: string}
         $schema: {type: string}
         "say \"hi\"": {type: string}

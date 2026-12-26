@@ -36,6 +36,7 @@
 - Fix enums that allow `null`, which had a member with the text `None`.
 - Fix clients that couldn't be imported because of an enum value such as `-a-`.
 - Fix clients that couldn't be imported because of a property that pydantic doesn't accept as a field name, e.g. `2fa` or `model_config`.
+- Fix properties that replaced each other, e.g. `fooBar` and `foo_bar`. The second is now `foo_bar_2`.
 
 **Requests and responses**
 
