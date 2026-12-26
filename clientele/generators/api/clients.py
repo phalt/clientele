@@ -84,6 +84,7 @@ class ClientsGenerator:
         self.schemas_generator = schemas_generator
         self.asyncio = asyncio
         self.function_and_status_codes_bundle = {}
+        self.function_names: set[str] = set()
 
     def generate_paths(self) -> None:
         # Check if the spec has paths
@@ -345,6 +346,10 @@ class ClientsGenerator:
         summary: typing.Optional[str],
     ) -> None:
         func_name = utils.get_func_name(operation, url)
+        if func_name in self.function_names:
+            # Another operation has this name, e.g. GET and POST of one path with no operationId
+            func_name = utils.unique_name(f"{func_name}_{method}", self.function_names)
+        self.function_names.add(func_name)
 
         # Handle missing responses (OpenAPI spec violation, but handle gracefully)
         if "responses" not in operation:
