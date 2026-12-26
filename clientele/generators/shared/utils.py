@@ -115,7 +115,7 @@ def snake_case_prop(input_str: str) -> str:
     # Sanitize: replace special chars and keep only valid Python identifier characters
     trans_table = str.maketrans({">": "", "<": "", "-": "_", ".": "_", "/": "_", " ": "_"})
     result = input_str.translate(trans_table)
-    result = "".join(c for c in result if c.isalnum() or c == "_")
+    result = "".join(c for c in result if f"_{c}".isidentifier())
 
     # Handle empty or digit-starting identifiers
     if not result:
@@ -137,6 +137,8 @@ def snake_case_prop(input_str: str) -> str:
         # Only strip leading underscores if we didn't intentionally add one for digit-starting identifier
         if not prepend_underscore:
             result = result.lstrip("_")
+            if result[:1].isdigit():
+                result = f"_{result}"
 
     return result
 
