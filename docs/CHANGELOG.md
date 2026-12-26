@@ -53,6 +53,7 @@
 - Fix request bodies that are an array, a map, a union, a string or a number, which were generated as empty models.
 - Fix components that are a string, a number, a map or have no type, which were generated as empty models.
 - Fix `requestBody` references being ignored.
+- Fix shared responses and request bodies that refer to another one.
 
 **Requests and responses**
 

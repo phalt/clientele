@@ -358,14 +358,21 @@ def get_param_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, param: dict) -> 
     return cicerone_compat.parameter_to_dict(param_obj)
 
 
-@functools.lru_cache(maxsize=128)
-def response_ref(ref: str) -> str:
-    return ref.replace("#/components/responses/", "")
+def _resolve_component(components: dict, prefix: str, ref: str) -> typing.Any:
+    """Look up a component, and follow it if it's a reference to another one."""
+    seen: set[str] = set()
+    while ref and ref not in seen:
+        seen.add(ref)
+        component = components.get(ref.replace(prefix, ""))
+        ref = cicerone_compat.get_pydantic_extra(component, "$ref")
+        if not ref:
+            return component
+    return None
 
 
 def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
     """Get a `#/components/responses/...` response and convert to dict using centralized compat layer."""
-    response_obj = spec.components.responses.get(response_ref(ref))
+    response_obj = _resolve_component(spec.components.responses, "#/components/responses/", ref)
     if response_obj is None:
         return {}
     return cicerone_compat.response_to_dict(response_obj)
@@ -373,7 +380,7 @@ def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> 
 
 def get_request_body_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
     """Get a `#/components/requestBodies/...` request body and convert to dict using centralized compat layer."""
-    request_body_obj = spec.components.request_bodies.get(ref.replace("#/components/requestBodies/", ""))
+    request_body_obj = _resolve_component(spec.components.request_bodies, "#/components/requestBodies/", ref)
     if request_body_obj is None:
         return {}
     return cicerone_compat.request_body_to_dict(request_body_obj)
