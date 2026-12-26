@@ -28,3 +28,6 @@ components:
         json: {type: string}
         copy: {type: string}
         URL: {type: string}
+        日本: {type: string}
+        m²: {type: number}
+        -1st: {type: string}
