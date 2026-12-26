@@ -46,7 +46,7 @@ class Config(clientele_api.BaseConfig):
 - `timeout: float | None = 5.0` - the time to wait for an HTTP response before closing the connection.
 - `follow_redirects: bool = False` - if redirects should be followed. HTTP libraries remove `Authorization` when a redirect goes to another host, but not other headers: a key in `X-API-Key` is sent to that host. Keep this off if your key is in such a header.
 - `verify: bool | str = True` - if SSL connections should be verified.
-- `http2: bool = False` - if http2 should be used for making requests.
+- `http2: bool = False` - if http2 should be used for making requests. It needs an extra package: `pip install "httpx2[http2]"`.
 - `request_body_exclude_unset: bool = False` - leave fields that weren't explicitly set out of request bodies (`model_dump(exclude_unset=True)`). Use it for PATCH-style partial updates, where sending `"field": null` or a default would overwrite server state. With it on, fields left at their defaults are also left out, including discriminators such as `action: Literal["add-user"] = "add-user"`, so pass those explicitly. Can be set with the `REQUEST_BODY_EXCLUDE_UNSET` environment variable (with your config's prefix, if it has one).
 - `cache_backend` - the [cache backend](api-cache.md) you want to use when caching results.
 - `http_backend` - the [http backend](api-http-backends.md) you want to use when making HTTP requests.
@@ -56,6 +56,8 @@ class Config(clientele_api.BaseConfig):
 You can reconfigure an existing client (`APIClient`) at any time using the `configure` method. This is useful when you want to change options at runtime based on application specific configuration or logic:
 
 ```python
+from pydantic import BaseModel
+
 from clientele import api as clientele_api
 from application.config import app_config
 
@@ -65,6 +67,10 @@ base_config = clientele_api.BaseConfig(
     timeout=10.0,
 )
 client = clientele_api.APIClient(config=base_config)
+
+class User(BaseModel):
+    id: int
+    name: str
 
 @client.get("/users/{user_id}")
 def get_user(result: User, user_id: int) -> User:
@@ -81,7 +87,7 @@ class MyApplication:
 
         # reconfigure the client with new settings
         self.api_client.configure(
-            clientele_api.BaseConfig(
+            config=clientele_api.BaseConfig(
                 base_url=url,
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -95,4 +101,4 @@ if __name__ == "__main__":
     app.run()
 ```
 
-The `configure` method accepts the same parameters as the `APIClient` constructor.
+The `configure` method accepts the same keyword arguments as the `APIClient` constructor: `config` or `base_url`.

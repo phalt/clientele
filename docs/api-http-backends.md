@@ -10,8 +10,8 @@ Clientele supports pluggable HTTP backends.
 
 1. **`clientele.http.response.Response`** - Generic HTTP response abstraction
 2. **`clientele.http.backends.HTTPBackend`** - Abstract base class for backends
-3. **`clientele.http.httpx.HttpxHTTPBackend`** - Default httpx implementation
-4. **`clientele.http.fake.FakeHTTPBackend`** - Testing/mocking backend
+3. **`clientele.http.httpx_backend.HttpxHTTPBackend`** - Default httpx implementation
+4. **`clientele.http.fake_backend.FakeHTTPBackend`** - Testing/mocking backend
 
 ### Design Principles
 
@@ -109,8 +109,8 @@ from clientele.api import config
 # this example is just a demonstration.
 http_backend = httpx_backend.HttpxHTTPBackend(
     client_options={
+        "base_url": "https://api.example.com",
         "timeout": 30.0,
-        "http2": True,
     }
 )
 
@@ -120,23 +120,32 @@ cfg = config.BaseConfig(
 )
 ```
 
+The backend uses only its own `client_options`, not the `base_url`, `headers` or `timeout` of the config. To make a backend from a config, use `HttpxHTTPBackend.from_config(cfg)`.
+
+For HTTP/2, install `httpx2[http2]` and add `"http2": True` to the options.
+
 ### FakeHTTPBackend
 
 A testing backend that captures requests and returns fake responses:
 
 ```python
-from clientele.http import fake
+from clientele import api
+from clientele.http import FakeHTTPBackend
+from clientele.testing import ResponseFactory
 
-backend = fake.FakeHTTPBackend(
-    default_status=200,
-    default_content={"message": "success"},
-)
+# The response for a path that has nothing in its queue
+backend = FakeHTTPBackend(default_response=ResponseFactory.ok({"message": "success"}))
 
 # Queue specific responses
-backend.queue_response(
-    status=201,
-    content={"id": 123, "created": True},
-)
+backend.queue_response("/users", ResponseFactory.created({"id": 123, "created": True}))
+
+client = api.APIClient(config=api.BaseConfig(http_backend=backend))
+
+@client.post("/users")
+def create_user(result: dict, data: dict) -> dict:
+    return result
+
+print(create_user(data={"name": "Ada"}))  # {"id": 123, "created": True}
 
 # All requests are captured
 print(backend.requests)  # [{"method": "POST", "url": "...", "kwargs": {...}}]

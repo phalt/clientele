@@ -62,3 +62,15 @@ def test_mypy_plugin() -> None:
     assert 'error: Unexpected keyword argument "non_existent_param" for "create_user"' in mypy_output
     assert 'error: "User" has no attribute "non_existent_attribute' in mypy_output
     assert "Found 2 errors in 1 file (checked 1 source file)" in mypy_output
+
+
+def test_retry_keeps_the_types_of_the_function() -> None:
+    stdout, stderr = StringIO(), StringIO()
+    args = ["--strict", "--config-file", f"{PWD}/mypy_plugin_test_config.ini", str(PWD / "retry_types.py")]
+    with pytest.raises(SystemExit):
+        mypy_main(args=args, clean_exit=True, stdout=stdout, stderr=stderr)
+
+    assert stderr.getvalue().strip() == ""
+    # The wrong call is the only error
+    assert 'Argument "user_id" to "get_name" has incompatible type "str"; expected "int"' in stdout.getvalue()
+    assert "Found 1 error in 1 file" in stdout.getvalue()

@@ -31,8 +31,7 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     on OpenAPI 3.1 features like type arrays (e.g., type: ['string', 'null']).
 
     Note: This function only normalizes OpenAPI 3.x specs. Swagger 2.x specs are
-    parsed as-is and will be auto-converted by cicerone (though they should be
-    rejected by _prepare_spec).
+    parsed as-is, and _prepare_spec rejects them.
     """
     import json
     import pathlib
@@ -106,6 +105,10 @@ def _prepare_spec(console, url: str | None = None, file: str | None = None):
     title, api_version = utils.terminal_text(spec.info.title), utils.terminal_text(spec.info.version)
     console.log(f"Found API specification: {title} | version {api_version}")
     major, _, _ = str(spec.version).partition(".")
+    if "swagger" in spec.raw and "openapi" not in spec.raw:
+        # cicerone gives a document without `openapi` the version 3.0.0, but it doesn't convert Swagger 2.0
+        console.log("[red]Clientele only supports OpenAPI version 3.0.0 and up, and this is a Swagger 2.0 document")
+        return None
     if major and int(major) < 3:
         console.log(f"[red]Clientele only supports OpenAPI version 3.0.0 and up, and you have {spec.version}")
         return None
@@ -171,7 +174,7 @@ def scaffold_api(url, file, output, asyncio=False, regen=False, env_prefix=None,
 
     spec = _prepare_spec(console=console, url=url, file=file)
     if not spec:
-        return
+        sys.exit(1)
     generator = APIGenerator(
         spec=spec,
         asyncio=asyncio,

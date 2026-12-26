@@ -37,7 +37,7 @@ The type inside `AsyncIterator[T]` determines how responses are parsed:
 
 ```python
 @client.get("/events", streaming_response=True)
-async def stream_text(*, result: AsyncIterator[str]) -> AsyncIterator[str]:
+async def stream_text(result: AsyncIterator[str]) -> AsyncIterator[str]:
     return result
 ```
 
@@ -50,7 +50,7 @@ async for line in await stream_text():
 
 ```python
 @client.get("/events", streaming_response=True)
-async def stream_json(*, result: AsyncIterator[dict]) -> AsyncIterator[dict]:
+async def stream_json(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
     return result
 ```
 
@@ -67,7 +67,7 @@ class Token(BaseModel):
     id: int
 
 @client.get("/stream", streaming_response=True)
-async def stream_tokens(*, result: AsyncIterator[Token]) -> AsyncIterator[Token]:
+async def stream_tokens(result: AsyncIterator[Token]) -> AsyncIterator[Token]:
     return result
 ```
 
@@ -111,7 +111,7 @@ You can also use synchronous iterators for blocking streams:
 from typing import Iterator
 
 @client.get("/events", streaming_response=True)
-def stream_events_sync(*, result: Iterator[Event]) -> Iterator[Event]:
+def stream_events_sync(result: Iterator[Event]) -> Iterator[Event]:
     return result
 ```
 
@@ -141,7 +141,7 @@ class ChatMessage(BaseModel):
     content: str
 
 @client.post("/chat/stream", streaming_response=True, response_parser=parse_sse)
-async def stream_chat(*, result: AsyncIterator[ChatMessage], data: dict) -> AsyncIterator[ChatMessage]:
+async def stream_chat(result: AsyncIterator[ChatMessage], data: dict) -> AsyncIterator[ChatMessage]:
     return result
 ```
 
@@ -176,7 +176,7 @@ def parse_csv_log(line: str) -> dict:
     }
 
 @client.get("/logs", streaming_response=True, response_parser=parse_csv_log)
-async def stream_logs(*, result: AsyncIterator[dict]) -> AsyncIterator[dict]:
+async def stream_logs(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
     return result
 ```
 
