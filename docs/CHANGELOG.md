@@ -28,6 +28,7 @@
 - The default backend no longer adds a slash to the GraphQL URL.
 - GraphQL functions accept positional arguments.
 - GraphQL functions accept `headers=`, as other functions do.
+- GraphQL variables can be, or contain, models, dates and UUIDs.
 
 ## 3.0.0
 

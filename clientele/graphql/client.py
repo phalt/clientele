@@ -206,12 +206,11 @@ class GraphQLClient(APIClient):
         bound.apply_defaults()
         return bound, headers
 
-    @staticmethod
-    def _extract_variables(bound: inspect.BoundArguments) -> dict[str, typing.Any]:
+    def _extract_variables(self, bound: inspect.BoundArguments) -> dict[str, typing.Any]:
         """
         Extract GraphQL variables from function arguments.
 
         Filters out None values to follow GraphQL best practices.
         """
         variables = {name: value for name, value in bound.arguments.items() if name != "self" and value is not None}
-        return variables
+        return self._prepare_data_payload(variables)
