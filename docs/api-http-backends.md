@@ -343,16 +343,15 @@ client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com",
 
 ## WebSockets
 
-Clientele has no support for WebSockets. The default backend can give you its `httpx2` client, which has: install `httpx2[ws]`, and do not use `http2`.
+[WebSockets](api-websocket.md) work with `HttpxHTTPBackend`, and in async functions with `AiohttpHTTPBackend`. With other backends, the call raises `NotImplementedError`.
+
+A custom backend can support them. `open_sync_websocket` and `open_async_websocket` are optional: the default raises `NotImplementedError`. Each returns a context manager that does the handshake and yields a `WebSocketResponse` (or an `AsyncWebSocketResponse`). If the server accepts, its `connection` is an object with three methods:
 
 ```python
-from clientele.http import httpx_backend
-
-http_backend = httpx_backend.HttpxHTTPBackend(client_options={"base_url": "https://api.example.com"})
-
-with http_backend.build_client().websocket("/chat") as session:
-    session.send_text("hello")
-    print(session.receive_text())
+class AsyncWebSocketConnection(Protocol):
+    async def send(self, data: str | bytes) -> None: ...
+    async def receive(self) -> str | bytes | CloseFrame: ...
+    async def close(self, code: int, reason: str) -> None: ...
 ```
 
-The messages are not validated. `build_async_client()` has the same method for async code.
+If the server refuses, return its status, and `None` for `connection`. Do not raise. The docstrings in `clientele/http/backends.py` have the full rules, and `open_async_websocket` of `AiohttpHTTPBackend` is an example.

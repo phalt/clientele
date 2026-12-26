@@ -55,9 +55,12 @@ This is a major release. Read **Breaking changes**, and the entries marked **Bre
 - **Server-sent events:** `streaming_response=SSE()` reads a `text/event-stream` response as typed events, with every HTTP backend. See [Streaming](https://docs.clientele.dev/api-stream/).
     - `SSE(max_reconnects=5)` connects again if the connection ends or fails, and continues after the last event. It is off by default, and for GET only.
     - `SSE(allow_json=True)` also accepts an `application/json` response, and gives it as one item. MCP servers answer with either.
+- **WebSockets:** `@client.websocket(path)` opens a WebSocket with a type for each direction: `AsyncWebSocket[Received, Sent]`, or `WebSocket[Received, Sent]` in a function without `async`. See [WebSockets](https://docs.clientele.dev/api-websocket/).
+    - It works with the default HTTP backend, which needs `pip install "clientele[ws]"`, and in async functions with the `aiohttp` backend. With other backends, the call raises `NotImplementedError`.
+    - For custom HTTP backends, the new methods `open_sync_websocket` and `open_async_websocket` are optional.
 - **Streams:** a stream is a context manager, and has the status and headers in `.response`.
 - **Form, file and raw bodies:** set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Generated clients do this when the document says so. They sent JSON.
-- **Testing:** `FakeHTTPBackend.queue_stream()` queues a streaming response, and `ResponseFactory.sse()` makes one from events. `queue_error` works for streams. Streaming a response from `queue_response` is deprecated.
+- **Testing:** `FakeHTTPBackend.queue_stream()` queues a streaming response, and `ResponseFactory.sse()` makes one from events. `queue_error` works for streams. `queue_websocket()` queues a WebSocket, and returns what the client sent. Streaming a response from `queue_response` is deprecated.
 - **GraphQL:** functions accept positional arguments and `headers=`. Variables can be, or contain, models, dates and UUIDs.
 - **Types:** `response_map` accepts a union of models, and `typing_extensions.TypedDict` classes. On Python 3.11, use these for a TypedDict in another type, such as `list[UserDict]`. `typing-extensions` is now a declared dependency.
 - **Exceptions:** `HTTPStatusError` and `APIException` have a message, e.g. `HTTP 404 (GET https://api.example.com/users/1)`.

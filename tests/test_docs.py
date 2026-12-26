@@ -30,7 +30,7 @@ def is_client_call(decorator: ast.expr) -> bool:
     return (
         isinstance(decorator, ast.Call)
         and isinstance(decorator.func, ast.Attribute)
-        and decorator.func.attr in {"get", "post", "put", "patch", "delete", "query", "mutation"}
+        and decorator.func.attr in {"get", "post", "put", "patch", "delete", "query", "mutation", "websocket"}
     )
 
 
@@ -242,3 +242,48 @@ def test_sse_examples():
     assert [chunk.text for chunk in asyncio.run(read_chat())] == ["hi"]
     token, done = names["build_events"](build_id=1)
     assert (token.data.text, done.event) == ("ok", "done")
+
+
+def test_websocket_examples():
+    names: dict[str, typing.Any] = {}
+    exec(example("api-websocket.md", "async def join_room(", "http://localhost:1"), names)
+    fake = testing.configure_client_for_testing(names["client"])
+    record = fake.queue_websocket("/rooms/general", [{"type": "joined", "author": "Ada"}])
+    assert asyncio.run(names["talk"]()) == ["Ada"]
+    assert record.sent == ['{"type":"say","text":"hi"}']
+
+    exec(example("api-websocket.md", "def shout(", "http://localhost:1"), names)
+    fake = testing.configure_client_for_testing(names["client"])
+    record = fake.queue_websocket("/echo", ["HI"])
+    assert names["shout"]("hi") == "HI"
+    assert record.sent == ["HI"]
+
+    exec(example("api-websocket.md", "def test_numbers(", "http://localhost:1"), names)
+    names["test_numbers"]()
+
+
+def test_llm_tools_examples(monkeypatch):
+    books = types.ModuleType("books")
+    names = vars(books)
+    exec(example("api-llm-tools.md", "# books.py", "https://api.example.com"), names)
+    monkeypatch.setitem(sys.modules, "books", books)
+    for text in ("def is_in_stock(", "class NotFound(", "def tools_for(", "def list_genres(", "def summarise("):
+        exec(example("api-llm-tools.md", text, ""), names)
+    exec(example("api-llm-tools.md", "def test_create_order(", ""), names)
+    names["test_create_order"]()
+
+    assert list(inspect.signature(names["search_books"]).parameters) == ["q", "genre", "limit"]
+    assert list(inspect.signature(names["list_genres"]).parameters) == []
+
+    fake = testing.configure_client_for_testing(names["client"])
+    fake.queue_response("/books/1", testing.ResponseFactory.ok({"id": 1, "title": "Dune", "in_stock": True}))
+    fake.queue_response("/books/2", testing.ResponseFactory.not_found({"error": "No such book"}))
+    fake.queue_response("/users/7/orders", testing.ResponseFactory.ok([{"id": 9, "status": "paid"}]))
+    fake.queue_stream("/books/1/summary", ['{"text": "Sand"}\n{"text": "worms"}\n'])
+
+    assert names["is_in_stock"](book_id=1) is True
+    assert names["get_book"](book_id=2).error == "No such book"
+    [my_orders] = names["tools_for"](user_id=7)
+    assert list(inspect.signature(my_orders).parameters) == []
+    assert my_orders()[0].id == 9
+    assert names["summarise"](book_id=1) == "Sandworms"
