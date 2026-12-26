@@ -1,6 +1,6 @@
 # 🌊 Streaming
 
-Clientele supports HTTP streaming responses through the `streaming_response=True` parameter.
+Clientele supports HTTP streaming responses through the `streaming_response` parameter: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
 
 ## Basic stream Example
 
@@ -95,6 +95,8 @@ If the connection fails later, the loop raises `clientele.api.exceptions.StreamC
 
 `BaseConfig(timeout=...)` (5 seconds by default) limits the wait for each read, not the length of the whole stream. Set a higher value if the server can be quiet for longer than that.
 
+The [exceptions page](api-exceptions.md#exceptions-from-streams) lists every exception that a stream can raise.
+
 ## Close a stream
 
 A streamed function returns a `Stream` (or an `AsyncStream`), which is an iterator. It closes the connection at the end. If you may stop before that, use it as a context manager:
@@ -137,7 +139,7 @@ def stream_events_sync(result: Iterator[Event]) -> Iterator[Event]:
 
 ```python
 for event in stream_events_sync():
-    print(event.text)
+    print(event.url)
 ```
 
 ## Server-Sent Events (SSE)
@@ -213,6 +215,10 @@ def build_events(result: Stream[BuildEvent], build_id: int) -> Stream[BuildEvent
     return result
 ```
 
+Without `SSEEvent`, the items do not have the name of the event. Use it if you need the name.
+
+FastAPI sends a `str` that you `yield` as JSON, so an item of `Stream[str]` has quotes around it. Yield `ServerSentEvent(raw_data=...)` in FastAPI to send text without them.
+
 `SSE` has these options:
 
 - `sentinel`: the data of the event that ends the stream. If the body ends without it, the loop raises `StreamIncomplete`.
@@ -220,11 +226,13 @@ def build_events(result: Stream[BuildEvent], build_id: int) -> Stream[BuildEvent
 - `max_event_size`: the most bytes in one event, 1 MiB by default. A larger event raises `EventTooLarge`.
 - `read_timeout`: the longest time to wait for data, in seconds. The default is the timeout of the client, 5 seconds. Many servers are quiet for longer than that (FastAPI sends a comment every 15 seconds), so set it to suit your server. `None` means no limit.
 
-The request has the header `Accept: text/event-stream`. It replaces an `Accept` in `BaseConfig.headers` that does not contain `text/event-stream`. To send another one, use `headers=` in the call.
+The request has the header `Accept: text/event-stream`. It replaces an `Accept` in `BaseConfig.headers` that does not contain `text/event-stream`. To send another one, use `headers=` in the call. MCP servers need both types: `application/json, text/event-stream`. Clientele can't read an answer that is JSON from a function with `SSE()`.
 
 A response that is not `text/event-stream` raises `UnexpectedContentType` when you call the function. An event that does not match the item type raises `StreamValidationError`, which has the event in `.event`. All of these exceptions are in `clientele.api.exceptions`, and are subclasses of `StreamError`.
 
 The ID of the last event is in `.last_event_id` of the stream. Clientele does not reconnect.
+
+To test these functions, see [Testing](api-testing.md#streaming-responses).
 
 ## Custom Parsing with response_parser
 

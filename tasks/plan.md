@@ -82,9 +82,9 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 - [ ] Human review before PR 4 merges
 
 ### Phase 5: Helpers and docs (PR 5)
-- [ ] Task 15: `ResponseFactory.sse`
-- [ ] Task 16: FastAPI `EventSourceResponse` round trip and incremental delivery test
-- [ ] Task 17: Docs and 4.0.0 CHANGELOG
+- [x] Task 15: `ResponseFactory.sse`
+- [x] Task 16: FastAPI `EventSourceResponse` round trip and incremental delivery test
+- [x] Task 17: Docs and 4.0.0 CHANGELOG
 
 ### Checkpoint D: Complete
 - [ ] Every spec success criterion met

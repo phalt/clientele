@@ -113,6 +113,47 @@ fake_backend.queue_stream("/events", ["Try later"], status_code=503)
 
 `queue_error` also works for streams: the error is raised when the function is called.
 
+For functions with `streaming_response=SSE()`, make the chunks with `ResponseFactory.sse`, and set the content type:
+
+```python
+from typing import Literal
+
+from clientele import api
+from clientele.api import SSE, SSEEvent, Stream
+from clientele.testing import ResponseFactory, configure_client_for_testing
+from pydantic import BaseModel, Json
+
+client = api.APIClient(base_url="https://api.example.com")
+
+
+class Token(BaseModel):
+    text: str
+
+
+class TokenEvent(SSEEvent):
+    event: Literal["token"]
+    data: Json[Token]
+
+
+@client.get("/builds/{build_id}/events", streaming_response=SSE(sentinel="[DONE]"))
+def build_events(result: Stream[TokenEvent], build_id: int) -> Stream[TokenEvent]:
+    return result
+
+
+def test_build_events():
+    fake_backend = configure_client_for_testing(client)
+    fake_backend.queue_stream(
+        "/builds/42/events",
+        ResponseFactory.sse({"event": "token", "id": "1", "data": {"text": "ok"}}, "[DONE]"),
+        headers={"content-type": "text/event-stream"},
+    )
+    with build_events(build_id=42) as events:
+        assert [event.data.text for event in events] == ["ok"]
+        assert events.last_event_id == "1"
+```
+
+Each event is a dict with `event`, `data`, `id` and `retry`, a `ServerSentEvent`, an `SSEEvent`, or only the data. Data that is not a `str` is sent as JSON.
+
 ## ResponseFactory
 
 Use `clientele.testing.ResponseFactory` to build common HTTP Responses quickly:

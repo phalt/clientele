@@ -349,6 +349,8 @@ The streaming methods return a context manager that sends the request on entry a
 
 You can give `StreamResponse` any mapping of headers. It stores them so that lookup ignores case: `stream.headers["content-type"]` finds `Content-Type`.
 
+If the HTTP library raises an exception while the body is read, let it through. Clientele raises `StreamConnectionError` with it as the cause. Clientele raises `StreamTimeout` instead if `is_timeout(error)` is true. Override that method if the timeout of the library is not a `TimeoutError`.
+
 ### Default Behavior
 
 If no backend is provided, clientele uses httpx as the backend:
@@ -358,3 +360,70 @@ If no backend is provided, clientele uses httpx as the backend:
 cfg = config.BaseConfig(base_url="https://api.example.com")
 api_client = client.APIClient(config=cfg)
 ```
+
+### Migrate a custom backend to 4.0.0
+
+Clientele 4.0.0 replaces `handle_sync_stream` and `handle_async_stream`, which returned lines, with `open_sync_stream` and `open_async_stream`:
+
+1. Return a context manager that yields a `StreamResponse`, not an iterator of lines.
+2. Give the bytes of the body in `chunks`, as they arrive. Do not split lines or skip empty ones.
+3. Remove the code that parses items, and the check of the status.
+4. Use `read_timeout` for this request if it is not `UNSET`.
+5. Close the response when the context manager exits.
+
+For a library with the API of httpx, a sync stream is:
+
+```python
+import contextlib
+import typing
+
+import httpx2
+from clientele import api
+from clientele.http import backends, httpx_backend
+
+
+class MyBackend(httpx_backend.HttpxHTTPBackend):
+    @contextlib.contextmanager
+    def open_sync_stream(
+        self,
+        method: str,
+        url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
+        **kwargs: typing.Any,
+    ) -> typing.Iterator[backends.StreamResponse]:
+        client = self.build_client()
+        if read_timeout is not backends.UNSET:
+            kwargs["timeout"] = httpx2.Timeout(5.0, read=read_timeout)
+        with client.stream(method, url, **kwargs) as response:
+            yield backends.StreamResponse(
+                status_code=response.status_code,
+                headers=response.headers,
+                request_method=method,
+                request_url=str(response.url),
+                chunks=response.iter_bytes(),
+            )
+
+    def is_timeout(self, error: Exception) -> bool:
+        return isinstance(error, httpx2.TimeoutException)
+
+
+http_backend = MyBackend(client_options={"base_url": "https://api.example.com"})
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+```
+
+## WebSockets
+
+Clientele has no support for WebSockets. The default backend can give you its `httpx2` client, which has: install `httpx2[ws]`, and do not use `http2`.
+
+```python
+from clientele.http import httpx_backend
+
+http_backend = httpx_backend.HttpxHTTPBackend(client_options={"base_url": "https://api.example.com"})
+
+with http_backend.build_client().websocket("/chat") as session:
+    session.send_text("hello")
+    print(session.receive_text())
+```
+
+The messages are not validated. `build_async_client()` has the same method for async code.

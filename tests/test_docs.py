@@ -12,7 +12,7 @@ import typing
 
 import pytest
 
-from clientele import api
+from clientele import api, testing
 
 REPO_ROOT = pathlib.Path(__file__).parents[1]
 PAGES = [REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))]
@@ -111,3 +111,46 @@ def test_fake_backend_example(capsys):
     created, requests = capsys.readouterr().out.splitlines()
     assert created == "{'id': 123, 'created': True}"
     assert "'method': 'POST'" in requests
+
+
+def test_custom_backend_example(httpserver):
+    httpserver.expect_request("/lines").respond_with_data("a\nb\n", content_type="text/plain")
+    names: dict[str, typing.Any] = {}
+    exec(example("api-http-backends.md", "class MyBackend(", httpserver.url_for("").rstrip("/")), names)
+
+    @names["client"].get("/lines", streaming_response=True)
+    def lines(result: api.Stream[str]) -> api.Stream[str]:
+        return result
+
+    assert list(lines()) == ["a", "b"]
+
+
+def test_sse_testing_example():
+    names: dict[str, typing.Any] = {}
+    exec(example("api-testing.md", "def test_build_events", "http://localhost:1"), names)
+    names["test_build_events"]()
+
+
+def test_sse_examples():
+    names: dict[str, typing.Any] = {"client": api.APIClient(base_url="https://api.example.com")}
+    fake = testing.configure_client_for_testing(names["client"])
+    exec(example("api-stream.md", "async def chat(", ""), names)
+    exec(example("api-stream.md", "class TokenEvent(", ""), names)
+    headers = {"content-type": "text/event-stream"}
+    fake.queue_stream(
+        "/chat",
+        testing.ResponseFactory.sse('{"type": "delta", "text": "hi"}', '{"type": "new"}', "[DONE]"),
+        headers=headers,
+    )
+    fake.queue_stream(
+        "/builds/1/events",
+        testing.ResponseFactory.sse({"event": "token", "data": {"text": "ok"}}, {"event": "done"}),
+        headers=headers,
+    )
+
+    async def read_chat() -> list[typing.Any]:
+        return [chunk async for chunk in await names["chat"](data={"prompt": "Hi"})]
+
+    assert [chunk.text for chunk in asyncio.run(read_chat())] == ["hi"]
+    token, done = names["build_events"](build_id=1)
+    assert (token.data.text, done.event) == ("ok", "done")
