@@ -55,6 +55,11 @@ def generate_cache_key(
     # Get function signature
     sig = inspect.signature(func)
 
+    # Arguments that aren't in the signature are sent as query params, so they're part of the key too
+    extra = {k: v for k, v in kwargs.items() if k not in sig.parameters and k not in IGNORE_KEYS}
+    if not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+        kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
+
     # Try to bind arguments - use partial binding to allow missing parameters
     # This is necessary because clientele injects 'result' and 'response' parameters at runtime
     try:
@@ -66,6 +71,8 @@ def generate_cache_key(
     except TypeError:
         # If binding fails, fall back to using kwargs directly
         params = {k: v for k, v in kwargs.items() if k not in IGNORE_KEYS}
+
+    params.update(extra)
 
     # Build cache key parts
     base = path_template if path_template else getattr(func, "__name__", "<unknown>")

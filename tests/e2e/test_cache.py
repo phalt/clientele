@@ -72,3 +72,11 @@ def test_credentials_are_not_in_the_key(server):
 
     assert len(backend.keys) == 1
     assert "hunter2" not in backend.keys[0]
+
+
+def test_extra_query_arguments_do_not_hide_the_others(server):
+    get_item = memoized_get(server)
+
+    assert "page=1" in get_item(1, sort="name")["url"]
+    assert "page=2" in get_item(2, sort="name")["url"]
+    assert "sort=age" in get_item(2, sort="age")["url"]
