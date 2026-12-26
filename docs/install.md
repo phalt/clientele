@@ -47,7 +47,7 @@ Once installed, you can run `clientele version` to confirm:
 
 ```sh
 > clientele version
-clientele 3.0.0
+clientele 4.0.0
 ```
 
 ## Next steps
