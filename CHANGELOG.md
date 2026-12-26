@@ -23,6 +23,7 @@
 **Generated clients**
 
 - Fix clients that couldn't be imported because of an output path without a trailing slash (`a/b`), or with `./` or `-` in it.
+- Read unquoted response codes (`200:`) in YAML.
 
 **Requests and responses**
 
