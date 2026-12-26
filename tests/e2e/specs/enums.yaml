@@ -8,15 +8,18 @@ paths:
         - {name: colour, in: path, required: true, schema: {$ref: "#/components/schemas/Colour"}}
         - {name: other, in: query, schema: {$ref: "#/components/schemas/Colour"}}
         - {name: many, in: query, schema: {type: array, items: {$ref: "#/components/schemas/Colour"}}}
+        - {name: level, in: query, schema: {$ref: "#/components/schemas/Level"}}
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Palette"}}}}
 components:
   schemas:
     Colour: {type: string, enum: [red, dark-blue]}
+    Level: {type: integer, enum: [1, 2]}
     Quoted: {type: string, enum: ['say "hi"', 'back\slash', "it's"]}
     Palette:
       type: object
       properties:
         main: {$ref: "#/components/schemas/Colour"}
+        level: {$ref: "#/components/schemas/Level"}
         quoted: {$ref: "#/components/schemas/Quoted"}
         with_default: {type: string, enum: [x, y], default: x}
