@@ -58,6 +58,7 @@
 - Fix shared responses and request bodies that refer to another one.
 - Send form, file and raw request bodies as the document says, not as JSON. A `format: binary` property is now `bytes`, and a body that is neither JSON nor a form (e.g. `image/png`) is `str | bytes`.
 - Send a `type: number, format: decimal` property as a JSON number, not as a string. Its type is now `clientele.schemas.DecimalNumber`: a `decimal.Decimal` that is a number in JSON. JSON numbers are sent with the precision of a `float`.
+- **Behaviour change:** `start-api` refuses a Swagger 2.0 document. It wrote a client without models, whose functions returned `None`. For this, and for any other version before 3.0, the exit code is now 1.
 
 **Requests and responses**
 
