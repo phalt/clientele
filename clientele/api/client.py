@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import datetime
 import enum
 import functools
@@ -81,6 +83,12 @@ _SSE_HEADERS = {"Accept": "text/event-stream", "Accept-Encoding": "identity", "C
 
 _JSON_OR_SSE = "application/json, text/event-stream"
 
+# The configs set by `APIClient.using`, by client. One variable for all clients, because Python never frees a
+# ContextVar that was made for one object.
+_active_configs: contextvars.ContextVar[typing.Mapping[APIClient, api_config.BaseConfig]] = contextvars.ContextVar(
+    "_active_configs", default={}
+)
+
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
 
@@ -138,13 +146,45 @@ class APIClient:
         """Reconfigure the API client with a new configuration."""
 
         if config:
-            self.config = config
+            self._config = config
         elif base_url:
-            self.config = api_config.get_default_config(base_url=base_url)
+            self._config = api_config.get_default_config(base_url=base_url)
 
-        # Set http_backend if not already set
-        if self.config.http_backend is None:
-            self.config.http_backend = httpx_backend.HttpxHTTPBackend.from_config(self.config)
+        self._ensure_http_backend(self._config)
+
+    @property
+    def config(self) -> api_config.BaseConfig:
+        """The config for requests made here: the one set by `using`, or the client's own."""
+        return _active_configs.get().get(self, self._config)
+
+    @config.setter
+    def config(self, config: api_config.BaseConfig) -> None:
+        self._config = config
+
+    @contextlib.contextmanager
+    def using(self, config: api_config.BaseConfig) -> typing.Iterator[None]:
+        """
+        Use another config for the requests made inside a `with` block.
+
+        ```python
+        with client.using(party_a):
+            get_user(user_id=1)
+        ```
+
+        Only the current thread or asyncio task, and the tasks that it starts in the block, use the config.
+        Other clients are not changed. Use the same config object each time: it holds the open connections.
+        """
+        self._ensure_http_backend(config)
+        token = _active_configs.set({**_active_configs.get(), self: config})
+        try:
+            yield
+        finally:
+            _active_configs.reset(token)
+
+    @staticmethod
+    def _ensure_http_backend(config: api_config.BaseConfig) -> None:
+        if config.http_backend is None:
+            config.http_backend = httpx_backend.HttpxHTTPBackend.from_config(config)
 
     def close(self) -> None:
         """Close the synchronous HTTP client."""

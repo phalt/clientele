@@ -104,3 +104,41 @@ if __name__ == "__main__":
 ```
 
 The `configure` method accepts the same keyword arguments as the `APIClient` constructor: `config` or `base_url`.
+
+## Several hosts with one client
+
+`configure` changes the client for every thread and task. If one API is served by several hosts, or you call it for several customers at the same time, use a `with client.using(config)` block. The config applies only to the calls inside it:
+
+```python
+from clientele import api as clientele_api
+
+client = clientele_api.APIClient(base_url="https://default.example.com")
+
+party_a = clientele_api.BaseConfig(
+    base_url="https://party-a.example.com",
+    headers={"Authorization": "Bearer token-a"},
+)
+party_b = clientele_api.BaseConfig(
+    base_url="https://party-b.example.com",
+    headers={"Authorization": "Bearer token-b"},
+)
+
+@client.get("/users/{user_id}")
+def get_user(result: dict, user_id: int) -> dict:
+    return result
+
+with client.using(party_a):
+    user_from_a = get_user(user_id=1)
+
+with client.using(party_b):
+    user_from_b = get_user(user_id=1)
+```
+
+It works the same with a generated client: import `client` from its `client.py`, and make each config with the `Config` class from its `config.py`.
+
+- The party's config replaces the client's config. The two are not merged.
+- Make one config for each host and keep it. It holds the open connections, so a new config for each request is slow. To close them, call `party_a.http_backend.close()`, or `await party_a.http_backend.aclose()`.
+- Asyncio tasks and `asyncio.to_thread` calls that you start in the block use its config. **Threads that you start yourself, and `ThreadPoolExecutor` workers, don't: they use the client's own config.** Put the `with` block inside the function that the thread runs.
+- `cache_backend` is read when a function is decorated, so the one in the client's own config is used. `@cache.memoize` keeps the results of each config apart, but a function that you pass as `key=` must do that itself.
+
+If only a header changes, you don't need this: [pass `headers` to the call](api-authentication.md#different-credentials-for-one-call).

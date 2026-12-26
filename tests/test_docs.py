@@ -64,6 +64,19 @@ def example(page: str, text: str, base_url: str) -> str:
     return code.replace("https://api.example.com", base_url)
 
 
+def test_several_hosts_example(httpserver):
+    for party in ("a", "b"):
+        httpserver.expect_request(
+            f"/{party}/users/1", headers={"Authorization": f"Bearer token-{party}"}
+        ).respond_with_json({"from": party})
+    code = example("api-configuration.md", "client.using(party_a)", "")
+    for party in ("a", "b"):
+        code = code.replace(f"https://party-{party}.example.com", httpserver.url_for(f"/{party}"))
+    names: dict[str, typing.Any] = {}
+    exec(code, names)
+    assert (names["user_from_a"], names["user_from_b"]) == ({"from": "a"}, {"from": "b"})
+
+
 def test_reconfiguration_example(httpserver, monkeypatch):
     httpserver.expect_request("/users/123", headers={"Authorization": "Bearer secret"}).respond_with_json(
         {"id": 123, "name": "Ada"}

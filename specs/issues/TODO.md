@@ -41,9 +41,9 @@ Convention for every fix (one PR per issue, linked with `Fixes #<n>`):
 
 - [x] [#282](282.md): `--base-class` option for generated models
 
-## Dropped
+## Phase 8: several hosts with one client
 
-- #233 (factory / per-tenant clients): out of scope for now.
+- [x] #233: `client.using(config)` sets the config for a block of code
 
 ## Release note
 
