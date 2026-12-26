@@ -200,7 +200,7 @@ class SchemasGenerator:
         template = self.writer.templates.get_template("schema_class.jinja2")
         class_name = f"{utils.class_name_titled(func_name)}Headers"
         string_props = "\n".join(
-            f"    {utils.snake_case_prop(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
+            f"    {utils.model_field_name(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
             for k, v in properties.items()
         )
         content = template.render(class_name=class_name, properties=string_props, base=self.model_base)
@@ -227,7 +227,7 @@ class SchemasGenerator:
             elif arg_type.startswith("typing.Optional["):
                 default = "None"
 
-            name = utils.snake_case_prop(arg)
+            name = utils.model_field_name(arg)
             if name != arg:
                 has_aliases = True
                 alias = f"alias={utils.string_literal(arg)}"

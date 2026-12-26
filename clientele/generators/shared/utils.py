@@ -5,6 +5,7 @@ import os
 import pathlib
 import re
 
+import pydantic
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
 
 from clientele import settings
@@ -129,6 +130,22 @@ def snake_case_prop(input_str: str) -> str:
             result = result.lstrip("_")
 
     return result
+
+
+@functools.lru_cache(maxsize=256)
+def model_field_name(property_name: str) -> str:
+    """
+    The pydantic field name for an API property.
+
+    This is `snake_case_prop`, except for names that pydantic doesn't accept as a field:
+    a leading underscore (e.g. from "2fa"), or one of its own `model_...` attributes.
+    """
+    name = snake_case_prop(property_name)
+    if name.startswith("_"):
+        return f"field{name}"
+    if name.startswith("model_") and hasattr(pydantic.BaseModel, name):
+        return f"{name}_"
+    return name
 
 
 def _split_upper(s):

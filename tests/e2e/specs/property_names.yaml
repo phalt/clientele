@@ -11,15 +11,17 @@ components:
   schemas:
     Names:
       type: object
-      required: [class]
+      required: [class, "2fa"]
       properties:
         class: {type: string}
+        "2fa": {type: boolean}
+        "+1": {type: integer}
         id: {type: integer}
         fooBar: {type: string}
         "@type": {type: string}
         $schema: {type: string}
         "say \"hi\"": {type: string}
+        model_config: {type: string}
         json: {type: string}
         copy: {type: string}
         URL: {type: string}
-        日本: {type: string}
