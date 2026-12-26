@@ -1,13 +1,18 @@
 """The code in README.md and docs/ must work as it is written."""
 
 import ast
+import asyncio
+import inspect
 import pathlib
 import re
 import sys
 import textwrap
 import types
+import typing
 
 import pytest
+
+from clientele import api
 
 REPO_ROOT = pathlib.Path(__file__).parents[1]
 PAGES = [REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))]
@@ -71,3 +76,38 @@ def test_reconfiguration_example(httpserver, monkeypatch):
 
     httpserver.check_assertions()
     assert len(httpserver.log) == 1
+
+
+async def finish(call: typing.Awaitable[typing.Any], client: api.APIClient) -> typing.Any:
+    try:
+        return await call
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "backend", ["HttpxHTTPBackend", "RequestsHTTPBackend", "AiohttpHTTPBackend", "NiquestsHTTPBackend"]
+)
+def test_http_backend_example(backend, httpserver):
+    httpserver.expect_request("/users/1").respond_with_json({"id": 1})
+    names: dict[str, typing.Any] = {}
+    exec(example("api-http-backends.md", f"{backend}(\n", httpserver.url_for("")), names)
+
+    if "get_user" not in names:
+        client = api.APIClient(config=names["cfg"])
+        assert client.request("GET", "/users/1", response_map={200: dict}) == {"id": 1}
+        return
+    for name in ("get_user", "get_user_async"):
+        if name in names:
+            result = names[name](user_id=1)
+            if inspect.isawaitable(result):
+                result = asyncio.run(finish(result, names["api"]))
+            assert result == {"id": 1}
+
+
+def test_fake_backend_example(capsys):
+    exec(example("api-http-backends.md", "FakeHTTPBackend(default_response", ""), {})
+
+    created, requests = capsys.readouterr().out.splitlines()
+    assert created == "{'id': 123, 'created': True}"
+    assert "'method': 'POST'" in requests

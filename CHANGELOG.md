@@ -86,6 +86,7 @@
 
 - The examples put `result` first, so type checkers accept calls to the decorated functions.
 - The reconfiguration example calls `configure(config=...)`. Without the name, it raised a `TypeError`.
+- The httpx2 and fake backend examples work. They used a missing `base_url`, a module that does not exist and old arguments.
 
 ## 3.0.0
 
