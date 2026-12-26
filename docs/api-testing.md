@@ -148,6 +148,10 @@ def test_build_events():
 
 Each event is a dict with `event`, `data`, `id` and `retry`, a `ServerSentEvent`, an `SSEEvent`, or only the data. Data that is not a `str` is sent as JSON.
 
+### WebSockets
+
+Use `queue_websocket` for functions with `@client.websocket`. See [the example](api-websocket.md#testing).
+
 ## ResponseFactory
 
 `ResponseFactory` makes the common responses:

@@ -76,7 +76,7 @@ def memoize(
 
         if any(isinstance(item, request_context.RequestContext) and item.streaming for item in _closure_contents(func)):
             name = getattr(func, "__name__", "<function>")
-            raise TypeError(f"@memoize can't be used on '{name}': a stream can be read only once.")
+            raise TypeError(f"@memoize can't be used on '{name}': a stream or WebSocket can be read only once.")
 
         path_template, http_method = _extract_request_context(func)
         client = _extract_client(func)

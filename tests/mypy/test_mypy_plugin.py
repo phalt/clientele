@@ -156,6 +156,68 @@ def test_streams(tmp_path: Path) -> None:
     ]
 
 
+WEBSOCKET_EXAMPLE = """
+from pydantic import BaseModel
+
+from clientele.api import APIClient, AsyncWebSocket, WebSocket
+
+client = APIClient(base_url="http://example.com")
+
+
+class Say(BaseModel):
+    text: str
+
+
+class Said(BaseModel):
+    author: str
+
+
+@client.websocket("/rooms/{room}")
+def join(result: WebSocket[Said, Say], room: str) -> WebSocket[Said, Say]:
+    return result
+
+
+@client.websocket("/rooms/{room}")
+async def join_async(result: AsyncWebSocket[Said, Say], room: str) -> AsyncWebSocket[Said, Say]:
+    return result
+
+
+with join("a") as socket:
+    reveal_type(socket.receive())
+    for message in socket:
+        reveal_type(message)
+    socket.send(Said(author="a"))
+
+
+async def main() -> None:
+    async with await join_async(room="a") as socket:
+        await socket.send(Say(text="a"))
+        reveal_type(await socket.receive())
+        async for message in socket:
+            reveal_type(message)
+    await join_async()
+"""
+
+
+def test_websockets(tmp_path: Path) -> None:
+    example = tmp_path / "websocket_example.py"
+    example.write_text(WEBSOCKET_EXAMPLE)
+    stdout, stderr = StringIO(), StringIO()
+    with pytest.raises(SystemExit):
+        mypy_main(
+            args=["--config-file", f"{PWD}/mypy_plugin_test_config.ini", str(example)],
+            clean_exit=True,
+            stdout=stdout,
+            stderr=stderr,
+        )
+    output = stdout.getvalue()
+    assert stderr.getvalue().strip() == ""
+    assert output.count('Revealed type is "websocket_example.Said"') == 4
+    assert 'Argument 1 to "send" of "WebSocket" has incompatible type "Said"; expected "Say"' in output
+    assert 'Missing positional argument "room" in call to "join_async"' in output
+    assert "Found 2 errors" in output
+
+
 def test_retry_keeps_the_types_of_the_function() -> None:
     stdout, stderr = StringIO(), StringIO()
     args = ["--strict", "--config-file", f"{PWD}/mypy_plugin_test_config.ini", str(PWD / "retry_types.py")]

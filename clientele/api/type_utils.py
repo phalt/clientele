@@ -31,6 +31,20 @@ def union_members(annotation: typing.Any) -> list[typing.Any]:
     return [annotation]
 
 
+def is_discriminated_union(adapter: pydantic.TypeAdapter[typing.Any]) -> bool:
+    """True if the item itself is a discriminated union, not only something inside it."""
+    schema: typing.Any = adapter.core_schema
+    definitions = {}
+    while True:
+        if schema["type"] == "definitions":
+            definitions.update({definition["ref"]: definition for definition in schema["definitions"]})
+            schema = schema["schema"]
+        elif schema["type"] == "definition-ref":
+            schema = definitions[schema["schema_ref"]]
+        else:
+            return schema["type"] == "tagged-union"
+
+
 def is_typeddict(annotation: typing.Any) -> bool:
     # typing.is_typeddict misses typing_extensions.TypedDict, which pydantic requires below 3.12.
     return typing_extensions.is_typeddict(annotation)

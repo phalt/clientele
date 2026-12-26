@@ -215,7 +215,7 @@ def _event_converter(item_type: typing.Any, *, ignore_unknown: bool) -> _EventCo
         return (lambda event: event.data) if members == [str] else (lambda event: event)
 
     adapter = pydantic.TypeAdapter(item_type)
-    if ignore_unknown and not _is_discriminated(adapter):
+    if ignore_unknown and not type_utils.is_discriminated_union(adapter):
         raise _not_discriminated(item_type)
 
     def convert(event: sse_types.ServerSentEvent) -> typing.Any:
@@ -238,20 +238,6 @@ def _not_discriminated(item_type: typing.Any) -> TypeError:
         f"SSE(ignore_unknown=True) needs a discriminated union, such as "
         f"Annotated[A | B, Field(discriminator='type')], but the item type is {item_type}."
     )
-
-
-def _is_discriminated(adapter: pydantic.TypeAdapter[typing.Any]) -> bool:
-    """True if the item itself is a discriminated union, not only something inside it."""
-    schema: typing.Any = adapter.core_schema
-    definitions = {}
-    while True:
-        if schema["type"] == "definitions":
-            definitions.update({definition["ref"]: definition for definition in schema["definitions"]})
-            schema = schema["schema"]
-        elif schema["type"] == "definition-ref":
-            schema = definitions[schema["schema_ref"]]
-        else:
-            return schema["type"] == "tagged-union"
 
 
 def _is_unknown(event: sse_types.ServerSentEvent, error: pydantic.ValidationError) -> bool:
