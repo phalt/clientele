@@ -98,7 +98,7 @@ The end-to-end tests in `tests/e2e` run the real CLI, call every generated funct
 make test-e2e
 ```
 
-To cover a bug in a generated client, add a small OpenAPI document to `tests/e2e/specs`. It needs no test code.
+To cover a bug in a generated client, add a small OpenAPI document to `tests/e2e/specs`. It needs no test code. If clientele can't support something in it yet, add it to `KNOWN_GAPS` in `tests/e2e/test_conformance.py`.
 
 ### Preparing changes for review
 
