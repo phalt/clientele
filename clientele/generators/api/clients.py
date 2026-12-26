@@ -167,7 +167,7 @@ class ClientsGenerator:
                 # Don't add None to response_classes list as it's not a schema class
                 continue
 
-            for _, content in details.get("content", {}).items():
+            for media_type, content in details.get("content", {}).items():
                 # Skip if no schema is defined (e.g., only examples)
                 if "schema" not in content:
                     console.log(f"[yellow]Warning: Response {status_code} has no schema, using typing.Any")
@@ -201,7 +201,8 @@ class ClientsGenerator:
                         func_name + status_code + "Response",
                         schema=content["schema"],
                     )
-                status_code_map[status_code] = class_name
+                if "json" in media_type or status_code not in status_code_map:
+                    status_code_map[status_code] = class_name
                 response_classes.append(class_name)
         self.function_and_status_codes_bundle[func_name] = status_code_map
         # Use set to deduplicate, then sorted for consistent ordering
