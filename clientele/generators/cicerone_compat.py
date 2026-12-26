@@ -80,6 +80,9 @@ def normalize_openapi_31_schema(schema_dict: dict) -> dict:
     if "items" in normalized:
         normalized["items"] = normalize_openapi_31_schema(normalized["items"])
 
+    if isinstance(normalized.get("additionalProperties"), dict):
+        normalized["additionalProperties"] = normalize_openapi_31_schema(normalized["additionalProperties"])
+
     if "allOf" in normalized and isinstance(normalized["allOf"], list):
         normalized["allOf"] = [normalize_openapi_31_schema(s) for s in normalized["allOf"]]
 
@@ -193,6 +196,12 @@ def schema_to_dict(schema) -> dict:
     # Handle properties
     if hasattr(schema, "properties") and schema.properties:
         result["properties"] = {k: schema_to_dict(v) for k, v in schema.properties.items()}
+
+    # Handle additionalProperties - it's in the extra fields
+    if additional_properties := get_pydantic_extra(schema, "additionalProperties"):
+        result["additionalProperties"] = (
+            schema_to_dict(additional_properties) if additional_properties is not True else True
+        )
 
     # Handle required
     if hasattr(schema, "required") and schema.required:

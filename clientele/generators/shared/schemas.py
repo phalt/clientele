@@ -48,6 +48,33 @@ def build_union_type_string(
     return union_str
 
 
+# The types whose values aren't JSON objects or arrays
+SCALAR_TYPES = (
+    utils.DataType.STRING,
+    utils.DataType.INTEGER,
+    utils.DataType.NUMBER,
+    utils.DataType.BOOLEAN,
+    utils.DataType.NULL,
+)
+
+
+def value_type(schema: dict) -> typing.Optional[str]:
+    """
+    The Python type of a schema that a model class can't represent: a scalar, a map
+    (`additionalProperties` and no properties of its own), or a schema with no type at all.
+
+    Returns None for everything else, which is generated as a class or a union alias.
+    """
+    if schema.get("enum") or any(schema.get(keyword) for keyword in ("allOf", "oneOf", "anyOf", "properties")):
+        return None
+    if "$ref" in schema or "const" in schema or schema.get("type") in SCALAR_TYPES:
+        return utils.remove_forward_ref_quotes(utils.get_type(schema))
+    if values := schema.get("additionalProperties"):
+        item_type = utils.get_type(values) if isinstance(values, dict) else "typing.Any"
+        return f"dict[str, {utils.remove_forward_ref_quotes(item_type)}]"
+    return "typing.Any" if "type" not in schema else None
+
+
 def _eager_refs(schema: dict) -> set[str]:
     """
     Class names a `oneOf`/`anyOf` alias or `type: array` RootModel needs defined before it.
@@ -377,7 +404,12 @@ class SchemasGenerator:
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
         self.schemas[schema_key] = ""
 
-    def make_schema_class(self, schema_key: str, schema: dict) -> None:
+    def make_schema_class(self, schema_key: str, schema: dict, inline: bool = False) -> None:
+        """
+        Write the definition of a schema: a model, an enum, a list model or a type alias.
+
+        `inline` marks the body of a response rather than a component.
+        """
         schema_key = utils.class_name_titled(schema_key)
 
         if one_of := schema.get("oneOf"):
@@ -403,6 +435,10 @@ class SchemasGenerator:
             content = template.render(class_name=schema_key, inner_type=item_type)
             self.writer.write_to_schemas(content, output_dir=self.output_dir)
             self.schemas[schema_key] = ""
+            return
+
+        if inline and (plain_type := value_type(schema)):
+            self.write_root_model(schema_key, plain_type)
             return
 
         if schema.get("enum"):

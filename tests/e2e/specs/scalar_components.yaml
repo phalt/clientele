@@ -1,12 +1,26 @@
 openapi: 3.0.3
 info: {title: Components and responses that aren't objects, version: "1"}
 paths:
+  /string:
+    get:
+      operationId: get_string
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: string}}}}}
+  /integer:
+    get:
+      operationId: get_integer
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: integer}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
   /mapped-digit:
     get:
       operationId: get_mapped_digit
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/3dColour"}}}}
         "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /map:
+    get:
+      operationId: get_map
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: object, additionalProperties: {type: integer}}}}}}
 components:
   schemas:
     3dColour: {type: string, enum: [red]}
