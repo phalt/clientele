@@ -2,6 +2,13 @@
 
 ## 4.0.0 UNRELEASED
 
+**Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
+
+1. Run `clientele start-api` again with `--regen`. The command is in the `MANIFEST.md` of the client.
+2. Check `config.py` yourself. `--regen` never overwrites it. `base_url` must be only a URL in quotes.
+
+This is a major release: entries marked **Breaking** or **Behaviour change** need attention when upgrading.
+
 - **Security:** the minimum `httpx2` version is now 2.12.0. Earlier versions have [a known problem](https://github.com/advisories/GHSA-8xx6-hgc6-gc2m): a small compressed response can expand to use a lot of memory.
 - **Breaking:** Python 3.10 is no longer supported. Clientele needs Python 3.11 or later.
 - **Breaking, custom HTTP backends:** `handle_sync_stream` and `handle_async_stream` are replaced by the abstract `open_sync_stream` and `open_async_stream`. Each returns a context manager yielding a `StreamResponse` / `AsyncStreamResponse` (status, headers, request method and URL, and the raw body as byte chunks). Backends no longer raise on error statuses or split lines; clientele does both. Built-in backends are updated; custom backends must [implement the new methods](https://docs.clientele.dev/api-http-backends/#migrate-a-custom-backend-to-400). The methods take an optional `read_timeout`, and header lookup on the stream response ignores case.
@@ -25,7 +32,7 @@
 
 **Security**
 
-- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`. If you generated a client from a document that you do not trust, check its `schemas.py`, `client.py` and `config.py`.
+- Fix code injection from an OpenAPI document. A schema `type` that is not a JSON schema type, or a server URL with a quote in it, was written to the client as Python code, and ran when the client was imported. An unknown `type` is now `typing.Any`, and the server URL is escaped. Generate your clients again to remove such code, and check `config.py`, as described above.
 - **Behaviour change:** a path parameter of `.` or `..` raises a `ValueError`. HTTP libraries remove these from a URL, so an ID of `..` in `DELETE /users/{id}/keys` called `DELETE /keys`.
 - **Breaking:** a client no longer stores the cookies of a response and sends them with later requests. If one client made requests for many users, the session cookie of one user was sent with the request of another. If your client logs in with cookies, set `persist_cookies=True` in the config, or in the HTTP backend if you make it yourself, and use one client for each user. Cookies that you set yourself are still sent.
 - An empty `verify` (e.g. an empty `VERIFY=` environment variable) no longer turns off TLS certificate verification with the `requests`, `niquests` and `aiohttp` backends. Only `False` does.
