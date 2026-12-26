@@ -1,6 +1,7 @@
 import functools
 import keyword
 import os
+import pathlib
 import re
 
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
@@ -13,6 +14,16 @@ from clientele.generators import cicerone_compat
 # the Python running the CLI. These are 3.12's, which generated clients already use.
 _SOFT_KEYWORDS = ("_", "case", "match", "type")
 RESERVED_WORDS = frozenset(list(keyword.kwlist) + list(_SOFT_KEYWORDS))
+
+
+def default_env_prefix(output_dir: str) -> str:
+    """
+    The environment variable prefix for a generated client's `Config`: the output
+    directory's name, upper-cased, with anything that isn't a letter or digit turned
+    into `_`, e.g. `path/to/billing-client/` -> `BILLING_CLIENT_`.
+    """
+    name = re.sub(r"[^A-Za-z0-9]+", "_", pathlib.Path(output_dir).resolve().name).strip("_").upper()
+    return f"{name}_" if name else ""
 
 
 def get_client_project_directory_path(output_dir: str) -> str:
@@ -50,6 +61,17 @@ def get_client_project_directory_path(output_dir: str) -> str:
         return ".".join(parts)
 
     return ""
+
+
+# String `format`s that map to a Python type pydantic parses from the JSON string.
+# Any other format (including `uri`, `email`, ...) stays `str`.
+STRING_FORMAT_TYPES = {
+    "uuid": "uuid.UUID",
+    "date-time": "datetime.datetime",
+    "date": "datetime.date",
+    "time": "datetime.time",
+    "duration": "datetime.timedelta",
+}
 
 
 class DataType:
@@ -141,6 +163,16 @@ def get_type(t):
     if "const" in t:
         return f"typing.Literal[{repr(t['const'])}]"
 
+    # An inline enum (e.g. a property) becomes a Literal, like `const`, so it can be a
+    # discriminator. Top-level enum components are generated as enum.Enum classes elsewhere.
+    if (enum_values := t.get("enum")) and "$ref" not in t:
+        literal_values = [v for v in enum_values if v is not None]
+        if literal_values and all(isinstance(v, (str, int)) for v in literal_values):
+            literal = f"typing.Literal[{', '.join(repr(v) for v in literal_values)}]"
+            if t.get("nullable", False) or None in enum_values:
+                return f"typing.Optional[{literal}]"
+            return literal
+
     t_type = t.get("type")
     t_format = t.get("format")
     t_nullable = t.get("nullable", False)
@@ -172,7 +204,7 @@ def get_type(t):
     # Handle regular types
     base_type = None
     if t_type == DataType.STRING:
-        base_type = "str"
+        base_type = STRING_FORMAT_TYPES.get(t_format, "str") if isinstance(t_format, str) else "str"
     elif t_type == DataType.INTEGER:
         base_type = "int"
     elif t_type == DataType.NUMBER:
@@ -260,6 +292,19 @@ def get_param_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, param: dict) -> 
     if param_obj is None:
         return {}
     return cicerone_compat.parameter_to_dict(param_obj)
+
+
+@functools.lru_cache(maxsize=128)
+def response_ref(ref: str) -> str:
+    return ref.replace("#/components/responses/", "")
+
+
+def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
+    """Get a `#/components/responses/...` response and convert to dict using centralized compat layer."""
+    response_obj = spec.components.responses.get(response_ref(ref))
+    if response_obj is None:
+        return {}
+    return cicerone_compat.response_to_dict(response_obj)
 
 
 def get_schema_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:

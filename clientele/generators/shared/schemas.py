@@ -1,3 +1,4 @@
+import heapq
 import typing
 
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
@@ -46,6 +47,88 @@ def build_union_type_string(
     return union_str
 
 
+def _eager_refs(schema: dict) -> set[str]:
+    """
+    Class names a `oneOf`/`anyOf` alias or `type: array` RootModel needs defined before it.
+
+    These are evaluated at import time, so every `$ref` that ends up in the generated
+    expression counts: the members, and anything nested in inline members or `items`
+    (mirrors what `utils.get_type` renders). Other components have none: plain classes
+    use forward references and `model_rebuild()`, and `allOf` inlines properties.
+    """
+    if not (schema.get("oneOf") or schema.get("anyOf") or schema.get("type") == "array"):
+        return set()
+
+    refs: set[str] = set()
+
+    def walk(node: typing.Any) -> None:
+        if not isinstance(node, dict):
+            return
+        if ref := node.get("$ref"):
+            refs.add(utils.class_name_titled(utils.schema_ref(ref)))
+        for member in (node.get("oneOf") or []) + (node.get("anyOf") or []):
+            walk(member)
+        walk(node.get("items"))
+
+    walk(schema)
+    return refs
+
+
+def order_by_eager_refs(schemas: dict[str, dict]) -> list[str]:
+    """
+    Order component keys so each alias / array model comes after the components it references.
+
+    Stable: keeps spec order, except that a component moves just after its last eager
+    dependency. Components with no eager dependencies keep their relative order, so specs
+    that already imported generate the same file. A cycle among eager definitions can't be
+    expressed as module-level aliases; it falls back to spec order with a warning.
+    """
+    keys = list(schemas)
+    index_by_name: dict[str, list[int]] = {}
+    for i, key in enumerate(keys):
+        index_by_name.setdefault(utils.class_name_titled(key), []).append(i)
+
+    pending: list[set[int]] = []
+    dependents: list[list[int]] = [[] for _ in keys]
+    for i, key in enumerate(keys):
+        deps = {j for name in _eager_refs(schemas[key]) for j in index_by_name.get(name, [])}
+        pending.append(deps)
+        for j in deps:
+            dependents[j].append(i)
+
+    ready = [i for i, deps in enumerate(pending) if not deps]
+    heapq.heapify(ready)
+    emitted = [False] * len(keys)
+    order: list[str] = []
+    while len(order) < len(keys):
+        if ready:
+            i = heapq.heappop(ready)
+        else:
+            i = min(j for j, done in enumerate(emitted) if not done)
+            cycle = sorted(keys[j] for j, done in enumerate(emitted) if not done and pending[j])
+            console.log(
+                f"[yellow]Warning: reference cycle among schemas {', '.join(cycle)}; "
+                f"emitting {keys[i]} in spec order, schemas.py may not import"
+            )
+        if emitted[i]:
+            continue
+        emitted[i] = True
+        order.append(keys[i])
+        for d in dependents[i]:
+            pending[d].discard(i)
+            if not pending[d] and not emitted[d]:
+                heapq.heappush(ready, d)
+    return order
+
+
+def _admits_null(schema: dict) -> bool:
+    """True if the schema itself allows null: `type: "null"` or a null member of `anyOf`/`oneOf`."""
+    if schema.get("type") == "null":
+        return True
+    members = schema.get("anyOf") or schema.get("oneOf") or []
+    return any(member.get("type") == "null" for member in members)
+
+
 class SchemasGenerator:
     """
     Handles all the content generated in the schemas.py file.
@@ -56,18 +139,40 @@ class SchemasGenerator:
     schemas: dict[str, str]
     output_dir: str
     writer: typing.Any
+    base_class: typing.Optional[str]
 
-    def __init__(self, spec: cicerone_openapi_spec.OpenAPISpec, output_dir: str, writer: typing.Any) -> None:
+    def __init__(
+        self,
+        spec: cicerone_openapi_spec.OpenAPISpec,
+        output_dir: str,
+        writer: typing.Any,
+        base_class: typing.Optional[str] = None,
+    ) -> None:
         self.spec = spec
         self.schemas = {}
         self.output_dir = output_dir
         self.writer = writer
+        # Dotted path (`my_pkg.models.Base`) of a user-supplied base class for generated models.
+        # schemas_py.jinja2 imports it as `_ClienteleBase` so it can't clash with a component name.
+        self.base_class = base_class
+
+    @property
+    def model_base(self) -> str:
+        """The base class generated models subclass."""
+        return "_ClienteleBase" if self.base_class else "pydantic.BaseModel"
 
     def generate_enum_properties(self, properties: dict) -> str:
-        lines = [
-            f"    {utils.snake_case_prop(arg.upper())} = {utils.get_type(arg_details)}\n"
-            for arg, arg_details in properties.items()
-        ]
+        lines = []
+        taken: set[str] = set()
+        for arg, arg_details in properties.items():
+            base = utils.snake_case_prop(arg.upper())
+            # Values that differ only by dropped characters (e.g. "AAA" and "AA|A") get the
+            # same base name, so add a numeric suffix to keep every member unique.
+            name, suffix = base, 2
+            while name in taken:
+                name, suffix = f"{base}_{suffix}", suffix + 1
+            taken.add(name)
+            lines.append(f"    {name} = {utils.get_type(arg_details)}\n")
         return "".join(lines)
 
     def generate_headers_class(self, properties: dict, func_name: str) -> str:
@@ -77,7 +182,7 @@ class SchemasGenerator:
             f'    {utils.snake_case_prop(k)}: {v} = pydantic.Field(serialization_alias="{k}")'
             for k, v in properties.items()
         )
-        content = template.render(class_name=class_name, properties=string_props, enum=False)
+        content = template.render(class_name=class_name, properties=string_props, enum=False, base=self.model_base)
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
         return f"typing.Optional[schemas.{utils.class_name_titled(func_name)}Headers]"
 
@@ -88,7 +193,9 @@ class SchemasGenerator:
         for arg, arg_details in properties.items():
             sanitized_arg = utils.snake_case_prop(arg)
             arg_type = utils.get_type(arg_details)
-            is_optional = required and arg not in required
+            # Per OpenAPI, a property is required only if it is listed in `required`.
+            # A missing or empty `required` array means every property is optional.
+            is_optional = arg not in (required or [])
             has_default = "default" in arg_details
 
             needs_alias = sanitized_arg != arg
@@ -102,10 +209,12 @@ class SchemasGenerator:
                 else:
                     type_string = f"{arg_type} = {py_default}"
             elif is_optional and not arg_type.startswith("typing.Optional["):
+                # Don't wrap a type that already admits None (e.g. `int | None`) in Optional again
+                optional_type = arg_type if _admits_null(arg_details) else f"typing.Optional[{arg_type}]"
                 if needs_alias:
-                    type_string = f'typing.Optional[{arg_type}] = pydantic.Field(default=None, alias="{arg}")'
+                    type_string = f'{optional_type} = pydantic.Field(default=None, alias="{arg}")'
                 else:
-                    type_string = f"typing.Optional[{arg_type}] = None"
+                    type_string = f"{optional_type} = None"
             elif arg_type.startswith("typing.Optional["):
                 if needs_alias:
                     type_string = f'{arg_type} = pydantic.Field(default=None, alias="{arg}")'
@@ -142,7 +251,9 @@ class SchemasGenerator:
                     required=input_schema["schema"].get("required", None),
                 )
                 template = self.writer.templates.get_template("schema_class.jinja2")
-                out_content = template.render(class_name=class_name, properties=properties, enum=False)
+                out_content = template.render(
+                    class_name=class_name, properties=properties, enum=False, base=self.model_base
+                )
                 self.writer.write_to_schemas(out_content, output_dir=self.output_dir)
                 self.schemas[class_name] = properties
 
@@ -223,7 +334,7 @@ class SchemasGenerator:
             )
         self.schemas[schema_key] = properties
         template = self.writer.templates.get_template("schema_class.jinja2")
-        content = template.render(class_name=schema_key, properties=properties, enum=enum)
+        content = template.render(class_name=schema_key, properties=properties, enum=enum, base=self.model_base)
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
 
     def write_helpers(self) -> None:
@@ -240,7 +351,11 @@ class SchemasGenerator:
             console.log("No schemas found in components, skipping schema generation...")
             return
 
-        for schema_key, schema in self.spec.components.schemas.items():
-            schema_dict = cicerone_compat.schema_to_dict(schema)
-            self.make_schema_class(schema_key=schema_key, schema=schema_dict)
+        schema_dicts = {
+            schema_key: cicerone_compat.schema_to_dict(schema)
+            for schema_key, schema in self.spec.components.schemas.items()
+        }
+        # Aliases and array models are evaluated at import time, so define what they reference first
+        for schema_key in order_by_eager_refs(schema_dicts):
+            self.make_schema_class(schema_key=schema_key, schema=schema_dicts[schema_key])
         console.log(f"Generated {len(self.schemas.items())} schemas...")

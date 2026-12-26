@@ -1,5 +1,6 @@
 import os
 import pathlib
+import shutil
 import subprocess
 import typing
 from os import path
@@ -12,6 +13,19 @@ from clientele.generators.api import clients, writer
 from clientele.generators.shared import schemas, utils
 
 console = rich_console.Console()
+
+
+def find_ruff_bin() -> typing.Optional[str]:
+    """
+    Return the path to the ruff binary installed with `clientele[cli]`,
+    falling back to the first `ruff` on `PATH`, or `None` if neither exists.
+    """
+    try:
+        import ruff
+
+        return ruff.find_ruff_bin()
+    except (ImportError, FileNotFoundError):
+        return shutil.which("ruff")
 
 
 class APIGenerator(generators.Generator):
@@ -38,8 +52,12 @@ class APIGenerator(generators.Generator):
         regen: bool,
         url: typing.Optional[str],
         file: typing.Optional[str],
+        env_prefix: typing.Optional[str] = None,
+        base_class: typing.Optional[str] = None,
     ) -> None:
-        self.schemas_generator = schemas.SchemasGenerator(spec=spec, output_dir=output_dir, writer=writer)
+        self.schemas_generator = schemas.SchemasGenerator(
+            spec=spec, output_dir=output_dir, writer=writer, base_class=base_class
+        )
         self.clients_generator = clients.ClientsGenerator(
             spec=spec,
             output_dir=output_dir,
@@ -52,12 +70,22 @@ class APIGenerator(generators.Generator):
         self.output_dir = output_dir
         self.file = file
         self.url = url
+        self.base_class = base_class
+        # None derives the prefix from the output directory; "" turns it off
+        self.env_prefix_option = env_prefix
+        self.env_prefix = utils.default_env_prefix(output_dir) if env_prefix is None else env_prefix
         # The api generator only needs client, config, and schemas (no http.py)
         self.file_name_writer_tuple = (
             ("config.py", "config_py.jinja2", writer.write_to_config),
             ("client.py", "client_py.jinja2", writer.write_to_client),
             ("schemas.py", "schemas_py.jinja2", writer.write_to_schemas),
         )
+
+    def _env_prefix_arg(self) -> str:
+        if self.env_prefix_option is None:
+            return ""
+        prefix = self.env_prefix_option or '""'
+        return f" --env-prefix {prefix}"
 
     def generate_templates_files(self) -> None:
         client_project_directory_path = utils.get_client_project_directory_path(output_dir=self.output_dir)
@@ -83,6 +111,8 @@ class APIGenerator(generators.Generator):
             content = template.render(
                 client_project_directory_path=client_project_directory_path,
                 base_url=base_url,
+                env_prefix=self.env_prefix,
+                base_class=self.base_class,
             )
             write_func(content, output_dir=self.output_dir)
         # Manifest file
@@ -90,7 +120,7 @@ class APIGenerator(generators.Generator):
         if manifest_file.exists():
             os.remove(manifest_file)
         template = writer.templates.get_template("manifest.jinja2")
-        generate_command = f"{f'-u {self.url}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen"  # noqa
+        generate_command = f"{f'-u {self.url}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen{self._env_prefix_arg()}{f' --base-class {self.base_class}' if self.base_class else ''}"  # noqa
         content = (
             template.render(
                 api_version=self.spec.info.version if self.spec.info else "N/A",
@@ -119,31 +149,23 @@ class APIGenerator(generators.Generator):
         return True
 
     def format_client(self) -> None:
-        directory = pathlib.Path(self.output_dir)
-        # Use Ruff to format all Python files in the directory
+        ruff_bin = find_ruff_bin()
+        if ruff_bin is None:
+            console.log("[yellow]Warning: Ruff not found, skipping formatting")
+            return
+        # Resolve the path to ensure it's absolute and normalized
+        resolved_dir = str(pathlib.Path(self.output_dir).resolve())
         try:
-            # Resolve the path to ensure it's absolute and normalized
-            resolved_dir = directory.resolve()
             # First, format the code
-            subprocess.run(
-                ["ruff", "format", str(resolved_dir)],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+            subprocess.run([ruff_bin, "format", resolved_dir], check=True, capture_output=True, text=True)
             # Then, fix auto-fixable linting issues
-            subprocess.run(
-                ["ruff", "check", "--fix", str(resolved_dir)],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+            subprocess.run([ruff_bin, "check", "--fix", resolved_dir], check=True, capture_output=True, text=True)
         except subprocess.CalledProcessError as e:
             # Sanitize stderr to prevent log injection
             error_msg = str(e.stderr).replace("\n", " ").replace("\r", " ")[:200]
             console.log(f"[yellow]Warning: Ruff formatting failed: {error_msg}")
         except FileNotFoundError:
-            console.log("[yellow]Warning: Ruff not found in PATH, skipping formatting")
+            console.log("[yellow]Warning: Ruff not found, skipping formatting")
 
     def generate(self) -> None:
         self.generate_templates_files()
