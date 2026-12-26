@@ -83,6 +83,15 @@ def _charset(headers: typing.Mapping[str, str]) -> str:
     return "utf-8"
 
 
+def join_url(base_url: str, url: str) -> str:
+    """Append a request path to a base URL with one slash between them. An absolute URL is returned as it is."""
+    if url.startswith(("http://", "https://")):
+        return url
+    if not url or url.startswith(("/", "?")):
+        return base_url + url
+    return f"{base_url}/{url}"
+
+
 def plain_params(params: typing.Any) -> typing.Any:
     """
     Convert query values that the HTTP libraries don't agree on to text, so every backend sends the
