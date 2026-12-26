@@ -5,7 +5,7 @@ description = "Clientele is a different way to build Python API Clients"
 authors = [{ name = "Paul Hallett", email = "paulandrewhallett@gmail.com" }]
 license = { text = "MIT" }
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "httpx2>=2.2.0",
     "pydantic>=2.12.5",
@@ -44,8 +44,7 @@ dev = [
     "ghp-import>=2.1.0",
     "fastapi[standard]>=0.127.0",
     "ty>=0.0.38",
-    # Zensical needs Python 3.11+; the docs build is skipped on 3.10
-    "zensical>=0.1.0,<0.2; python_full_version >= '3.11'",
+    "zensical>=0.1.0,<0.2",
     "ipython>=8.37.0",
     "pytest-httpx2>=1.0.0",
     "pytest>=9.0.2",
