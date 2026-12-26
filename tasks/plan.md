@@ -55,10 +55,10 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 ### Checkpoint A: Contract
 - [x] Full suite, ruff, ty and import-linter green on every supported Python (CI on 78bba42 actually ran 3.14 in every job; corrected in [todo.md](todo.md))
 - [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (except compressed streams on niquests, and on requests with urllib3-future; see [todo.md](todo.md))
-- [ ] Human review before PR 1 merges
+- [x] Human review before PR 1 merges (#272)
 
 ### Phase 2: Python floor (PR 2, parallel with Phase 1)
-- [ ] Task 7: Drop Python 3.10
+- [x] Task 7: Drop Python 3.10
 
 ### Phase 3: Decoder (PR 3)
 - [ ] Task 8: Vendor httpx2's SSE decoder and port its tests

@@ -157,10 +157,12 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
             self._async_client = None
 
 
-def _ssl_option(verify: bool | str) -> ssl.SSLContext | bool | None:
-    """Convert `verify` to aiohttp's `ssl` argument, where None is the default verification."""
+def _ssl_option(verify: bool | str) -> ssl.SSLContext | bool:
+    """Convert `verify` to aiohttp's `ssl` argument."""
     if isinstance(verify, str):
         if os.path.isdir(verify):
             return ssl.create_default_context(capath=verify)
         return ssl.create_default_context(cafile=verify)
-    return None if verify else False
+    # None, not True, although aiohttp's types ask for True: aiohttp 3.9.0, which we allow,
+    # reads True as "don't verify".
+    return typing.cast(bool, None if verify else False)

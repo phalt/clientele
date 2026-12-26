@@ -161,7 +161,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 ## Checkpoint A: Contract
 - [x] Full suite, ruff, ty and import-linter green on every supported Python. Correction (21 October 2026): CI on 78bba42 ran 3.14 in every job, because uv followed `.python-version`; CI now sets `UV_PYTHON` for 3.11 to 3.13. 3.10 is not fixed (dropped in Task 7) and has the same 2 pre-existing failures as `main`.
 - [x] A JSONL stream from `pytest-httpserver` yields items incrementally on every backend (httpx2, requests and niquests sync; httpx2, niquests and aiohttp async; first item while the server holds the rest; on `main` requests waited 5 s). Exception: niquests, and requests with urllib3-future (installed by niquests), hold back small gzip/deflate chunks; documented, with `Accept-Encoding: identity` as the workaround.
-- [ ] Human review before PR 1 merges
+- [x] Human review before PR 1 merges (#272)
 
 ---
 
@@ -171,14 +171,16 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Set `requires-python = ">=3.11"`, remove `"3.10"` from the CI matrix in `.github/workflows/ci.yml`, and run `uv lock --upgrade-package httpx2` so the dev lock gets an httpx2 with `client.sse`. (There are no classifiers or ruff `target-version` to update; ruff infers it from `requires-python`.)
 
+**Status:** Done. httpx2 2.18.2 in the dev lock; the runtime minimum stays `httpx2>=2.2.0`.
+
 **Acceptance criteria:**
-- [ ] CI matrix starts at 3.11; `uv.lock` resolves httpx2 >= 2.5
-- [ ] `uv sync --frozen` and the full suite pass on 3.11 and 3.14
+- [x] CI matrix starts at 3.11; `uv.lock` resolves httpx2 >= 2.5
+- [x] `uv sync --frozen` and the full suite pass on 3.11 and 3.14
 
 **Verification:**
-- [ ] Full suite passes: `uv run pytest`
-- [ ] Checks pass
-- [ ] Manual check: `uv run python -c "import httpx2; print(httpx2.__version__)"` shows >= 2.5
+- [x] Full suite passes: `uv run pytest`
+- [x] Checks pass
+- [x] Manual check: `uv run python -c "import httpx2; print(httpx2.__version__)"` shows >= 2.5
 
 **Dependencies:** None (can run in parallel with Phase 1)
 
