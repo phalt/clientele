@@ -199,7 +199,9 @@ def test_streamed_lines(harness):
     assert items == [{"n": 1}, {"n": 2}]
 
 
-def test_graphql_request(harness):
+@pytest.mark.parametrize("arguments", [(("phalt",), {}), ((), {"owner": "phalt"})], ids=["positional", "keyword"])
+def test_graphql_request(harness, arguments):
+    args, kwargs = arguments
     client = harness.client("/graphql", graphql.GraphQLClient)
     query = "query($owner: String!) { user(login: $owner) { name } }"
 
@@ -211,7 +213,7 @@ def test_graphql_request(harness):
 
         async def call() -> dict:
             try:
-                return await get_user_async(owner="phalt")
+                return await get_user_async(*args, **kwargs)
             finally:
                 await client.aclose()
 
@@ -222,7 +224,7 @@ def test_graphql_request(harness):
         def get_user(result: dict, owner: str) -> dict:
             return result
 
-        received = get_user(owner="phalt")
+        received = get_user(*args, **kwargs)
         client.close()
 
     assert received["path"] == "/graphql"
