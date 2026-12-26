@@ -84,7 +84,7 @@ def _eager_refs(schema: dict) -> set[str]:
     (mirrors what `utils.get_type` renders). Other components have none: plain classes
     use forward references and `model_rebuild()`, and `allOf` inlines properties.
     """
-    if not (schema.get("oneOf") or schema.get("anyOf") or schema.get("type") == "array"):
+    if not (schema.get("oneOf") or schema.get("anyOf") or schema.get("type") == "array" or value_type(schema)):
         return set()
 
     refs: set[str] = set()
@@ -97,6 +97,7 @@ def _eager_refs(schema: dict) -> set[str]:
         for member in (node.get("oneOf") or []) + (node.get("anyOf") or []):
             walk(member)
         walk(node.get("items"))
+        walk(node.get("additionalProperties"))
 
     walk(schema)
     return refs
@@ -183,7 +184,7 @@ class SchemasGenerator:
         # Dotted path (`my_pkg.models.Base`) of a user-supplied base class for generated models.
         # schemas_py.jinja2 imports it as `_ClienteleBase` so it can't clash with a component name.
         self.base_class = base_class
-        # Class names that aren't models, so a response_map can't have them
+        # Class names that aren't models: enums, and aliases of a plain type (see `value_type`)
         self.plain_types: set[str] = set()
         self._discriminator_tags = self._collect_discriminator_tags()
 
@@ -401,7 +402,8 @@ class SchemasGenerator:
         """
         Write the definition of a schema: a model, an enum, a list model or a type alias.
 
-        `inline` marks the body of a request or response rather than a component.
+        `inline` marks the body of a request or response rather than a component. It always gets a
+        class, never a plain type, because `response_map` and `data` are matched by class.
         """
         schema_key = utils.class_name_titled(schema_key)
 
@@ -430,8 +432,15 @@ class SchemasGenerator:
             self.schemas[schema_key] = ""
             return
 
-        if inline and (plain_type := value_type(schema)):
-            self.write_root_model(schema_key, plain_type)
+        if plain_type := value_type(schema):
+            if inline:
+                self.write_root_model(schema_key, plain_type)
+                return
+            template = self.writer.templates.get_template("schema_type_alias.jinja2")
+            content = template.render(class_name=schema_key, union_type=plain_type)
+            self.writer.write_to_schemas(content, output_dir=self.output_dir)
+            self.schemas[schema_key] = ""
+            self.plain_types.add(schema_key)
             return
 
         if schema.get("enum"):
