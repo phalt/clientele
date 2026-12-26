@@ -97,7 +97,8 @@ class ClientsGenerator:
         console.log(f"Generated {self.results['delete']} DELETE methods...")
 
     def generate_parameters(self, parameters: list[dict], additional_parameters: list[dict]) -> ParametersResponse:
-        param_keys = []
+        param_keys = set()
+        seen: set[tuple[str, typing.Optional[str]]] = set()
         query_args = {}
         path_args = {}
         headers_args = {}
@@ -110,12 +111,18 @@ class ClientsGenerator:
                 param = utils.get_param_from_ref(spec=self.spec, param=param)
             # Sanitize the parameter name to be a valid Python identifier
             original_name = param["name"]
-            clean_key = utils.snake_case_prop(original_name)
-            if clean_key in param_keys:
-                continue
-            # Store mapping from sanitized to original name
-            param_name_map[clean_key] = original_name
             in_ = param.get("in")
+            # The operation's own parameters come first, and replace the path's
+            if (original_name, in_) in seen:
+                continue
+            seen.add((original_name, in_))
+            clean_key = utils.snake_case_prop(original_name)
+            if in_ in ("query", "path"):
+                # Different API names can give the same Python name, e.g. "created" and "created<"
+                clean_key = utils.unique_name(clean_key, param_keys)
+                param_keys.add(clean_key)
+                # Store mapping from sanitized to original name
+                param_name_map[clean_key] = original_name
             required = param.get("required", False) or in_ != "query"
             if in_ == "query":
                 # URL query string values
@@ -142,7 +149,6 @@ class ClientsGenerator:
             elif in_ == "header":
                 # Header object arguments
                 headers_args[param["name"]] = utils.get_type(param["schema"])
-            param_keys.append(clean_key)
         return ParametersResponse(
             query_args=query_args,
             path_args=path_args,
@@ -344,7 +350,12 @@ class ClientsGenerator:
         )
         # Replace path parameters in URL with sanitized names but DON'T add query args
         # In the clientele api, query args are passed as function parameters, not in the URL
-        api_url = utils.replace_path_parameters(url, function_arguments.param_name_map)
+        path_names = {
+            name: original
+            for name, original in function_arguments.param_name_map.items()
+            if name in function_arguments.path_args
+        }
+        api_url = utils.replace_path_parameters(url, path_names)
 
         if method in ["post", "put", "patch"] and not operation.get("requestBody"):
             data_class_name = None
