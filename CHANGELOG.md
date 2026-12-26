@@ -54,6 +54,7 @@
 - Fix components that are a string, a number, a map or have no type, which were generated as empty models.
 - Fix `requestBody` references being ignored.
 - Fix shared responses and request bodies that refer to another one.
+- Send form, file and raw request bodies as the document says, not as JSON. A `format: binary` property is now `bytes`, and a body that is neither JSON nor a form (e.g. `image/png`) is `str | bytes`.
 
 **Requests and responses**
 

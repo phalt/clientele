@@ -27,6 +27,9 @@ METHOD_TEMPLATE_MAP = {
 RESERVED_QUERY_ARGUMENTS = frozenset({"result", "response", "data", "query", "self"})
 RESERVED_PATH_ARGUMENTS = frozenset({"result", "response", "self"})
 
+# The content types, apart from JSON, that the runtime encodes from a model
+FORM_CONTENT_TYPES = ("application/x-www-form-urlencoded", "multipart/form-data")
+
 # A `2XX` response in a response_map with other responses is written out as these codes
 SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
 
@@ -300,7 +303,27 @@ class ClientsGenerator:
         else:
             return f"schemas.{response_class_names[0]}"
 
-    def generate_input_types(self, request_body: dict, func_name: str) -> str:
+    @staticmethod
+    def _content_type(request_body: dict) -> typing.Optional[str]:
+        """
+        The content type to send a request body with, or None for JSON.
+
+        A function sends one content type, so JSON is used if the operation accepts it, and the
+        first one in the document if not.
+        """
+        media_types = list(request_body.get("content", {}))
+        if not media_types or any("json" in media_type or "*" in media_type for media_type in media_types):
+            return None
+        return media_types[0]
+
+    def generate_input_types(
+        self, request_body: dict, func_name: str, content_type: typing.Optional[str] = None
+    ) -> str:
+        if content_type is not None:
+            if not content_type.startswith(FORM_CONTENT_TYPES):
+                # The runtime sends any other content as it is, so the caller must encode it
+                return utils.union_for_py_ver(["str", "bytes"])
+            request_body = {"content": {content_type: request_body["content"][content_type]}}
         input_class_names = self.get_input_class_names(inputs={"": request_body}, func_name=func_name)
         for input_class in input_class_names:
             if input_class not in self.schemas_generator.schemas.keys():
@@ -393,8 +416,10 @@ class ClientsGenerator:
         request_body = operation.get("requestBody") or {}
         if ref := request_body.get("$ref"):
             request_body = utils.get_request_body_from_ref(spec=self.spec, ref=ref)
+        content_type = None
         if method in ["post", "put", "patch"] and request_body:
-            data_class_name = self.generate_input_types(request_body, func_name=func_name)
+            content_type = self._content_type(request_body)
+            data_class_name = self.generate_input_types(request_body, func_name=func_name, content_type=content_type)
         else:
             data_class_name = None
         self.results[method] += 1
@@ -423,6 +448,7 @@ class ClientsGenerator:
             description=utils.docstring_text(operation.get("description") or ""),
             deprecated=operation.get("deprecated", False),
             response_map=response_map,
+            content_type=utils.string_literal(content_type) if content_type else None,
         )
         writer.write_to_client(content=content, output_dir=self.output_dir)
 

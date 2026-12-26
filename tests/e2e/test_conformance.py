@@ -40,14 +40,10 @@ SPECS = sorted(
     if path.stat().st_size and path.name not in SKIPPED
 )
 
-NOT_JSON = "the request body isn't JSON"
 DECIMAL_AS_TEXT = '"1.5"'
 
 # For each document: how many operations have each problem
 KNOWN_GAPS: dict[str, dict[str, int]] = {
-    "tests/fixtures/openapi_examples/uspto.json": {NOT_JSON: 1},
-    "tests/fixtures/realworld/ably.yaml": {NOT_JSON: 1},
-    "tests/fixtures/realworld/twilio.yaml": {NOT_JSON: 60},
     # `type: number, format: decimal` is a Decimal, which pydantic writes to JSON as a string
     "example_openapi_specs/best.json": {DECIMAL_AS_TEXT: 4},
 }
