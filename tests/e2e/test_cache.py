@@ -1,5 +1,6 @@
 """`@memoize` must never return the response of a different request."""
 
+import datetime
 import json
 
 import pytest
@@ -96,3 +97,14 @@ def test_retry_between_memoize_and_the_request(server):
 
     assert build("/one")()["url"].startswith("/one/item")
     assert build("/two")()["url"].startswith("/two/item")
+
+
+def test_values_that_json_does_not_have(server):
+    client = api.APIClient(base_url=server.url_for("/one"))
+
+    @cache.memoize(ttl=60)
+    @client.get("/item")
+    def get_item(result: dict, dates: list[datetime.date]) -> dict:
+        return result
+
+    assert "dates=2026-01-02" in get_item([datetime.date(2026, 1, 2)])["url"]
