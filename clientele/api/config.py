@@ -121,6 +121,9 @@ class BaseConfig(pydantic_settings.BaseSettings):
     follow_redirects: bool = False
     verify: bool | str = True
     http2: bool = False
+    # Store the cookies of responses and send them with later requests. Off by default, so that a client
+    # used for many users doesn't send one user's session cookie with another user's request.
+    persist_cookies: bool = False
     # Request body serialisation: leave out fields that weren't explicitly set (PATCH-style partial
     # updates). Off by default, so fields left at their defaults (e.g. discriminators) are sent.
     request_body_exclude_unset: bool = False
@@ -147,6 +150,7 @@ def get_default_config(base_url: str) -> BaseConfig:
         follow_redirects=False,
         verify=True,
         http2=False,
+        persist_cookies=False,
         request_body_exclude_unset=False,
         cache_backend=None,
         http_backend=None,

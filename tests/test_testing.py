@@ -1,7 +1,12 @@
 """Tests for testing utilities: ResponseFactory and NetworkErrorFactory simulation."""
 
+import typing
+
+import pydantic
 import pytest
 
+from clientele import testing
+from clientele.api import SSE, APIClient, ServerSentEvent, SSEEvent, Stream
 from clientele.api import client as api_client
 from clientele.api import config as api_config
 from clientele.http import fake_backend
@@ -285,3 +290,83 @@ def test_reset_clears_errors():
     backend.reset()
 
     assert len(backend._error_map) == 0
+
+
+class Token(pydantic.BaseModel):
+    text: str
+
+
+class TokenEvent(SSEEvent):
+    event: typing.Literal["token"]
+    data: pydantic.Json[Token]
+
+
+class DoneEvent(SSEEvent):
+    event: typing.Literal["done"]
+
+
+BuildEvent = typing.Annotated[TokenEvent | DoneEvent, pydantic.Field(discriminator="event")]
+
+
+def read_events(*events) -> list[ServerSentEvent]:
+    client = APIClient(base_url="https://api.example.com")
+    testing.configure_client_for_testing(client).queue_stream(
+        "/events", ResponseFactory.sse(*events), headers={"content-type": "text/event-stream"}
+    )
+
+    @client.get("/events", streaming_response=SSE())
+    def get_events(result: Stream[ServerSentEvent]) -> Stream[ServerSentEvent]:
+        return result
+
+    return list(get_events())
+
+
+@pytest.mark.parametrize(
+    ("event", "expected"),
+    [
+        ("[DONE]", ServerSentEvent(data="[DONE]")),
+        ("a\n b\r\n\nc\n", ServerSentEvent(data="a\n b\n\nc\n")),
+        ({}, ServerSentEvent()),
+        ({"event": "x", "data": {"a": "é"}, "id": 7, "retry": 0}, ServerSentEvent("x", '{"a": "\\u00e9"}', "7", 0)),
+        (ServerSentEvent("x", " spaces ", "7", 5), ServerSentEvent("x", " spaces ", "7", 5)),
+        (Token(text="a"), ServerSentEvent(data='{"text":"a"}')),
+        (
+            TokenEvent.model_validate({"event": "token", "data": '{"text": "a"}', "id": "1"}),
+            ServerSentEvent("token", '{"text":"a"}', "1"),
+        ),
+        (DoneEvent(event="done"), ServerSentEvent("done")),
+    ],
+)
+def test_sse_round_trip(event, expected):
+    assert read_events(event) == [expected]
+
+
+def test_sse_makes_one_chunk_for_each_event():
+    assert ResponseFactory.sse("a", {"event": "b"}) == ["data: a\n\n", "event: b\ndata: \n\n"]
+
+
+def test_sse_rejects_events_that_a_server_cannot_send():
+    with pytest.raises(TypeError, match="Put JSON data in 'data'"):
+        ResponseFactory.sse({"type": "delta"})
+    with pytest.raises(ValueError, match="line breaks"):
+        ResponseFactory.sse({"id": "a\nb"})
+
+
+def test_sse_example_from_the_spec():
+    client = APIClient(base_url="https://api.example.com")
+
+    @client.get("/builds/{build_id}/events", streaming_response=SSE())
+    def build_events(result: Stream[BuildEvent], build_id: int) -> Stream[BuildEvent]:
+        return result
+
+    fake = testing.configure_client_for_testing(client)
+    fake.queue_stream(
+        "/builds/42/events",
+        testing.ResponseFactory.sse(
+            {"event": "token", "data": '{"text": "ok"}'},
+            {"event": "done", "data": ""},
+        ),
+        headers={"content-type": "text/event-stream"},
+    )
+    with build_events(42) as events:
+        assert [e.event for e in events] == ["token", "done"]

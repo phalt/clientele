@@ -7,6 +7,7 @@ import json
 import typing
 
 from clientele import api
+from clientele.api import request_context
 from clientele.cache.backends import MemoryBackend
 from clientele.cache.key_generator import IGNORE_KEYS, generate_cache_key
 from clientele.cache.types import CacheBackend
@@ -30,7 +31,7 @@ def memoize(
 
         @memoize(ttl=300)
         @client.get("/pokemon/{id}")
-        def get_pokemon(id: int, result: dict) -> dict:
+        def get_pokemon(result: dict, id: int) -> dict:
             return result
 
     Args:
@@ -43,24 +44,27 @@ def memoize(
     Returns:
         Decorated function with caching behavior
 
+    Raises:
+        TypeError: If the function has a streaming_response
+
     Examples:
         >>> # Basic usage with TTL
         >>> @memoize(ttl=300)
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
 
         >>> # Custom cache key
         >>> @memoize(ttl=600, key=lambda id: f"pokemon:{id}")
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
 
         >>> # Conditional caching based on config
         >>> ENABLE_CACHE = os.getenv("ENABLE_CACHE", "true") == "true"
         >>> @memoize(ttl=300, enabled=ENABLE_CACHE)
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
     """
 
@@ -69,6 +73,10 @@ def memoize(
             cache_backend = _extract_cache_backend(func)
         else:
             cache_backend = backend
+
+        if any(isinstance(item, request_context.RequestContext) and item.streaming for item in _closure_contents(func)):
+            name = getattr(func, "__name__", "<function>")
+            raise TypeError(f"@memoize can't be used on '{name}': a stream or WebSocket can be read only once.")
 
         path_template, http_method = _extract_request_context(func)
         client = _extract_client(func)
@@ -157,7 +165,7 @@ def _extract_request_context(func: typing.Callable) -> tuple[typing.Optional[str
 
     Examples:
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
         >>> _extract_request_context(get_pokemon)
         ("/pokemon/{id}", "GET")

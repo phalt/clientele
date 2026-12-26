@@ -16,6 +16,8 @@ import pydantic_core
 from clientele.api import config as api_config
 from clientele.api import exceptions as api_exceptions
 from clientele.api import request_context, stream, type_utils
+from clientele.api import websocket as websocket_api
+from clientele.http import backends as http_backends
 from clientele.http import body as http_body
 from clientele.http import httpx_backend, redact
 from clientele.http import response as http_response
@@ -62,12 +64,22 @@ def _merge_headers(defaults: dict[str, str], override: dict[str, str] | None) ->
     return {**{name: value for name, value in defaults.items() if name.lower() not in replaced}, **override}
 
 
+def _without_other_accept(headers: dict[str, str]) -> dict[str, str]:
+    """Leave out an `Accept` for all requests, such as `application/json`, that doesn't allow server-sent events."""
+    return {n: v for n, v in headers.items() if n.lower() != "accept" or "text/event-stream" in v.lower()}
+
+
 def _loggable_body(data_payload: typing.Any) -> typing.Any:
     if isinstance(data_payload, http_body.EncodedBody):
         # A form can hold a password, and a file can be large
         return f"{len(data_payload.content)} bytes of {data_payload.content_type}"
     return redact.redact(data_payload)
 
+
+# Sent for server-sent events, unless the user sets them. Compression can delay events until a block is full.
+_SSE_HEADERS = {"Accept": "text/event-stream", "Accept-Encoding": "identity", "Cache-Control": "no-store"}
+
+_JSON_OR_SSE = "application/json, text/event-stream"
 
 _INJECTED_PARAMS = frozenset({"result", "response"})
 
@@ -257,8 +269,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "GET",
@@ -275,8 +288,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -295,8 +309,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -315,8 +330,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -335,8 +351,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
@@ -348,6 +365,76 @@ class APIClient:
             content_type=content_type,
         )
 
+    def websocket(
+        self,
+        path: str,
+        *,
+        subprotocols: typing.Sequence[str] = (),
+        ignore_unknown: bool = False,
+        max_message_size: int | None = 1024 * 1024,
+        ping_interval: float | None = 20.0,
+    ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
+        """
+        Open a WebSocket when the decorated function is called.
+
+        The type of `result` says what is received and what is sent: `AsyncWebSocket[Received, Sent]` for an
+        async function, and `WebSocket[Received, Sent]` for others.
+
+        ```python
+        @client.websocket("/rooms/{room}")
+        async def join_room(result: AsyncWebSocket[Said, Say], room: str) -> AsyncWebSocket[Said, Say]:
+            return result
+
+        async with await join_room("general") as socket:
+            await socket.send(Say(text="hi"))
+            async for message in socket:
+                print(message)
+        ```
+
+        Args:
+            path: URL path (appended to base_url)
+            subprotocols: The subprotocols to offer to the server, with the preferred one first
+            ignore_unknown: Skip the messages that no member of the discriminated union accepts, except
+                those with the tag "error". Other invalid messages still raise.
+            max_message_size: The most bytes in one received message. None means no limit.
+            ping_interval: Send a ping if nothing arrives for this number of seconds while you receive. If
+                nothing arrives in the same time again, the connection is lost. None sends no pings.
+        """
+        if isinstance(subprotocols, str):
+            raise TypeError("subprotocols must be a list of names, not a str.")
+        options = websocket_api.Options(
+            subprotocols=tuple(subprotocols), max_message_size=max_message_size, ping_interval=ping_interval
+        )
+
+        def decorator(func: typing.Any) -> typing.Any:
+            context = request_context.build_websocket_context(path, func, options, ignore_unknown=ignore_unknown)
+
+            if inspect.iscoroutinefunction(func):
+
+                @functools.wraps(func)
+                async def async_wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
+                    prepared = self._prepare_call(context, args, kwargs)
+                    http_backend, websocket_kwargs = self._prepare_websocket(prepared)
+                    result = await websocket_api.open_async_websocket(
+                        http_backend, prepared.url_path, **websocket_kwargs
+                    )
+                    return await self._call_with_async_result(prepared, result)
+
+                setattr(async_wrapper, "__signature__", public_signature(context.signature))
+                return async_wrapper
+
+            @functools.wraps(func)
+            def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
+                prepared = self._prepare_call(context, args, kwargs)
+                http_backend, websocket_kwargs = self._prepare_websocket(prepared)
+                result = websocket_api.open_sync_websocket(http_backend, prepared.url_path, **websocket_kwargs)
+                return self._call_with_result(prepared, result)
+
+            setattr(wrapper, "__signature__", public_signature(context.signature))
+            return wrapper
+
+        return decorator
+
     def _create_decorator(
         self,
         method: str,
@@ -356,8 +443,9 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
-        streaming_response: bool = False,
+        streaming_response: bool | stream.Lines | stream.SSE = False,
         content_type: str | None = None,
     ) -> typing.Callable[[typing.Any], typing.Any]:
         def decorator(func: typing.Any) -> typing.Any:
@@ -522,119 +610,92 @@ class APIClient:
     async def _execute_async_stream(
         self, context: request_context.RequestContext, args: tuple[typing.Any, ...], kwargs: dict[str, typing.Any]
     ) -> typing.Any:
-        """
-        Execute an async streaming request.
-        """
-
+        """Execute an async streaming request. The request is sent, and its status checked, before this returns."""
         prepared = self._prepare_call(context, args, kwargs)
+        http_backend, stream_kwargs = self._prepare_stream(prepared)
+        result = await stream.open_async_stream(http_backend, context.method, prepared.url_path, **stream_kwargs)
+        return await self._call_with_async_result(prepared, result)
 
-        # Extract the inner type from AsyncIterator[T]
-        inner_type = type_utils.get_streaming_inner_type(prepared.result_annotation)
-
-        # Build request kwargs
-        headers = _merge_headers(self.config.headers, prepared.headers_override)
-        request_kwargs: dict[str, typing.Any] = {
-            "params": prepared.query_params,
-            "headers": headers,
-        }
-        self._add_body(request_kwargs, prepared.data_payload)
-
-        if self.config.logger is not None:
-            self.config.logger.debug(f"HTTP Streaming Request: {context.method} {prepared.url_path}")
-
-        # For streaming, response_parser must accept str, not Response.
-        # Cast is safe: streaming endpoints only accept Callable[[str], Any] parsers,
-        # validated at decoration time by _validate_response_parser_return_type_matches_result_return_type.
-        streaming_parser: typing.Callable[[str], typing.Any] | None = typing.cast(
-            typing.Callable[[str], typing.Any] | None, context.response_parser
-        )
-
-        if not self.config.http_backend:
-            raise RuntimeError("HTTP backend is not configured.")
-        # Sends the request and raises HTTPStatusError now, not on first iteration.
-        lines = await stream.open_async_lines(
-            self.config.http_backend,
-            context.method,
-            prepared.url_path,
-            **request_kwargs,
-        )
-        stream_generator = stream.hydrate_async_stream(lines, inner_type, streaming_parser)
-
-        # Inject the generator as 'result' and call the user's function
-        prepared.call_arguments["result"] = stream_generator
-
+    @staticmethod
+    async def _call_with_async_result(
+        prepared: request_context.PreparedCall,
+        result: stream.AsyncStream[typing.Any] | websocket_api.AsyncWebSocket[typing.Any, typing.Any],
+    ) -> typing.Any:
+        """Call the decorated function with an open stream or WebSocket."""
+        prepared.call_arguments["result"] = result
         try:
-            # The user's function should just return the result
-            result = prepared.context.func(**prepared.call_arguments)
-
-            # The user function should return the generator (or yield from it)
-            if inspect.isawaitable(result):
-                result = await result
+            returned = prepared.context.func(**prepared.call_arguments)
+            if inspect.isawaitable(returned):
+                returned = await returned
         except BaseException:
-            # The caller never gets the stream, so nobody else can close it.
-            await lines.aclose()
+            # The caller never gets the result, so nobody else can close it.
+            await result.aclose()
             raise
-
-        return result
+        return returned
 
     def _execute_sync_stream(
         self, context: request_context.RequestContext, args: tuple[typing.Any, ...], kwargs: dict[str, typing.Any]
     ) -> typing.Any:
-        """
-        Execute a sync streaming request.
-
-        Uses the HTTP backend's streaming handler for true streaming
-        without buffering the entire response into memory. Streams line-by-line.
-
-        For Server-Sent Events (SSE) format parsing, use a custom response_parser
-        that extracts the data from SSE fields (e.g., "data: {json}").
-        """
-
+        """Execute a sync streaming request. The request is sent, and its status checked, before this returns."""
         prepared = self._prepare_call(context, args, kwargs)
+        http_backend, stream_kwargs = self._prepare_stream(prepared)
+        result = stream.open_sync_stream(http_backend, context.method, prepared.url_path, **stream_kwargs)
+        return self._call_with_result(prepared, result)
 
-        # Extract the inner type from Iterator[T]
-        inner_type = type_utils.get_streaming_inner_type(prepared.result_annotation)
-
-        if self.config.http_backend is None:
-            raise RuntimeError("HTTP backend is not configured.")
-
-        # Build request kwargs
-        headers = _merge_headers(self.config.headers, prepared.headers_override)
-        request_kwargs: dict[str, typing.Any] = {
-            "params": prepared.query_params,
-            "headers": headers,
-        }
-        self._add_body(request_kwargs, prepared.data_payload)
-
-        if self.config.logger is not None:
-            self.config.logger.debug(f"HTTP Streaming Request: {context.method} {prepared.url_path}")
-
-        # For streaming, response_parser must accept str, not Response.
-        # Cast is safe: streaming endpoints only accept Callable[[str], Any] parsers,
-        # validated at decoration time by _validate_response_parser_return_type_matches_result_return_type.
-        streaming_parser: typing.Callable[[str], typing.Any] | None = typing.cast(
-            typing.Callable[[str], typing.Any] | None, context.response_parser
-        )
-
-        # Sends the request and raises HTTPStatusError now, not on first iteration.
-        lines = stream.open_sync_lines(
-            self.config.http_backend,
-            context.method,
-            prepared.url_path,
-            **request_kwargs,
-        )
-        stream_generator = stream.hydrate_sync_stream(lines, inner_type, streaming_parser)
-
-        # Inject the generator as 'result' and call the user's function
-        prepared.call_arguments["result"] = stream_generator
-
+    @staticmethod
+    def _call_with_result(
+        prepared: request_context.PreparedCall,
+        result: stream.Stream[typing.Any] | websocket_api.WebSocket[typing.Any, typing.Any],
+    ) -> typing.Any:
+        """Call the decorated function with an open stream or WebSocket."""
+        prepared.call_arguments["result"] = result
         try:
-            # The user's function should just return the result
             return prepared.context.func(**prepared.call_arguments)
         except BaseException:
-            # The caller never gets the stream, so nobody else can close it.
-            lines.close()
+            # The caller never gets the result, so nobody else can close it.
+            result.close()
             raise
+
+    def _prepare_websocket(
+        self, prepared: request_context.PreparedCall
+    ) -> tuple[http_backends.HTTPBackend, dict[str, typing.Any]]:
+        """The HTTP backend and the arguments to open a WebSocket with."""
+        if self.config.http_backend is None:
+            raise RuntimeError("HTTP backend is not configured.")
+        if self.config.logger is not None:
+            self.config.logger.debug(f"WebSocket Request: {prepared.url_path}")
+        return self.config.http_backend, {
+            "params": prepared.query_params,
+            "headers": _merge_headers(self.config.headers, prepared.headers_override),
+            "options": prepared.context.websocket_options,
+            "codec": prepared.context.websocket_codec,
+            "to_jsonable": self._prepare_data_payload,
+            "logger": self.config.logger,
+        }
+
+    def _prepare_stream(
+        self, prepared: request_context.PreparedCall
+    ) -> tuple[http_backends.HTTPBackend, dict[str, typing.Any]]:
+        """The HTTP backend and the arguments to open a stream with."""
+        if self.config.http_backend is None:
+            raise RuntimeError("HTTP backend is not configured.")
+        context = prepared.context
+        config_headers = self.config.headers
+        if context.sse is not None:
+            sse_headers = {**_SSE_HEADERS, "Accept": _JSON_OR_SSE} if context.sse.allow_json else _SSE_HEADERS
+            config_headers = _merge_headers(sse_headers, _without_other_accept(config_headers))
+        headers = _merge_headers(config_headers, prepared.headers_override)
+        stream_kwargs: dict[str, typing.Any] = {
+            "params": prepared.query_params,
+            "headers": headers,
+            "new_parser": context.stream_parser,
+            "sse": context.sse,
+            "logger": self.config.logger,
+        }
+        self._add_body(stream_kwargs, prepared.data_payload)
+        if self.config.logger is not None:
+            self.config.logger.debug(f"HTTP Streaming Request: {context.method} {prepared.url_path}")
+        return self.config.http_backend, stream_kwargs
 
     def _prepare_body(
         self,
@@ -773,6 +834,7 @@ class APIClient:
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
         response_parser: typing.Callable[[http_response.Response], typing.Any]
         | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
         | None = None,
     ) -> typing.Any:
         # Extract payload from response

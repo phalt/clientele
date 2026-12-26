@@ -26,7 +26,7 @@ import importlib, pkgutil
 import clientele
 
 optional = ("clientele.cli", "clientele.generators", "clientele.mypy", "clientele.http.aiohttp_backend",
-            "clientele.http.requests_backend", "clientele.http.niquests_backend")
+            "clientele.http.requests_backend", "clientele.http.niquests_backend", "clientele.http.websocket_engine")
 for module in pkgutil.walk_packages(clientele.__path__, "clientele.", onerror=lambda name: None):
     if not module.name.startswith(optional):
         importlib.import_module(module.name)
@@ -83,3 +83,9 @@ def test_cli_without_its_extra_says_what_to_install(install, tmp_path):
     completed = harness.run([str(install() / "clientele"), "version"], cwd=tmp_path)
     assert completed.returncode == 1
     assert "pip install 'clientele[cli]'" in completed.stdout
+
+
+def test_websocket_engine_with_its_extra(install, tmp_path):
+    python = str(install("[ws]") / "python")
+    completed = harness.run([python, "-c", "import clientele.http.websocket_engine"], cwd=tmp_path)
+    assert completed.returncode == 0, completed.stderr

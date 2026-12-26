@@ -31,7 +31,7 @@ Non-goals: reconnection, WebSockets, generator support (separate spec), cicerone
 - Python `>=3.11` after this release (3.10 dropped in its own PR). Internal code uses `typing.Generic[T]` and `typing.Self`; PEP 695 syntax waits for a 3.12 floor. Docs and examples show 3.14-style user code.
 - Runtime dependencies unchanged: `httpx2`, `pydantic`, `pydantic-settings`, `stamina`.
 - Backends: httpx2 (default, sync and async), requests (sync), aiohttp (async), niquests (sync and async), `FakeHTTPBackend`.
-- Vendored code: httpx2's SSE decoder (`httpx2/_sse.py`, MIT, derived from httpx-sse) at a pinned upstream commit.
+- Vendored code: httpx2's SSE decoder (`httpx2/_sse.py`, BSD-3-Clause, derived from httpx-sse, MIT) from release 2.18.2.
 - Dev and test: uv, ruff, ty, import-linter, pytest, pytest-httpx2, aioresponses, responses, pytest-httpserver, FastAPI (already a dev dependency).
 
 ## Commands
@@ -442,7 +442,23 @@ From the [gap review](https://claude.ai/artifact/LTkabNS3g7QpXcSGEyY6jd) of 26 D
 | 16 | The examples run as written on Python 3.12 and later. The 3.11 form, `typing_extensions.TypeAliasType`, has its own test. | 12 |
 | 17 | `EventTooLarge` names the setting. SSE mode considers `Accept-Encoding: identity`. The response status of a stream is logged. | 11 |
 
-Endpoints that answer the same request with JSON or SSE, as MCP servers may, are not supported yet.
+Decisions made in PR 4:
+
+- 2: a sentinel counts if the body ends before the blank line after it.
+- 4: an `Accept` in `BaseConfig.headers` is kept only if it contains `text/event-stream`. It is usually there for the JSON endpoints. The headers of a call always win.
+- 8: the body of a 3xx, 4xx or 5xx response is read up to 1 MiB, and of a wrong content type up to 4 KiB, for about 5 seconds. A sync read can't be interrupted, so it can also take one read timeout more.
+- 12: not enforced. A function may return something that wraps `result`; if it drops `result`, the `ResourceWarning` shows it.
+- 13: iteration ends after `close()`, also for a reader in another task or thread. A leaked `AsyncStream` only warns; the event loop closes its generators.
+- 17: SSE mode sends `Accept-Encoding: identity`, because compression can delay events. The user can override it.
+- `HTTPBackend.is_timeout(error)`, not abstract, tells `StreamTimeout` from `StreamConnectionError`.
+- `SSE(ignore_unknown=True)` with a `response_parser` raises `TypeError`, because the parser replaces validation.
+- mypy and ty reject `*, result` when no positional parameter is before it, in every mode. This was so before this spec. The docs for SSE put `result` first.
+
+After the spec was finished, Paul asked for the parts that it left out. Lines have a limit: `streaming_response=Lines(max_line_size=...)`, 10 MiB by default.
+
+`SSE(allow_json=True)` reads an endpoint that answers the same request with JSON or SSE, as MCP servers do. The JSON body is the data of one event.
+
+`SSE(max_reconnects=...)` connects again, with `Last-Event-ID`, for GET only and off by default. It follows the WHATWG rules: a normal end of the body also reconnects, and a 204 ends the stream. This replaces the rule "Never: Retry a stream from inside iteration" for functions that turn it on.
 
 ## Open Questions
 

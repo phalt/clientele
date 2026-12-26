@@ -10,7 +10,7 @@ except ImportError as exc:
         "The RequestsHTTPBackend requires the 'requests' library. Install it with: pip install requests"
     ) from exc
 
-from clientele.http import backends, response
+from clientele.http import backends, cookies, response
 
 
 class RequestsHTTPBackend(backends.HTTPBackend):
@@ -25,6 +25,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         timeout: Request timeout in seconds. None means no timeout.
         follow_redirects: Whether to follow HTTP redirects.
         verify: SSL certificate verification. True, False, or path to CA bundle.
+        persist_cookies: Whether to store the cookies of responses and send them with later requests.
     """
 
     _sync_client: requests_lib.Session | None = None
@@ -36,11 +37,13 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         timeout: float | None = 5.0,
         follow_redirects: bool = False,
         verify: bool | str = True,
+        persist_cookies: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.headers = headers or {}
         self.timeout = timeout
         self.follow_redirects = follow_redirects
+        self.persist_cookies = persist_cookies
         self.verify = backends.verify_option(verify)
 
     @classmethod
@@ -51,6 +54,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
             timeout=config.timeout,
             follow_redirects=config.follow_redirects,
             verify=config.verify,
+            persist_cookies=config.persist_cookies,
         )
 
     def _stream_timeout(
@@ -67,6 +71,8 @@ class RequestsHTTPBackend(backends.HTTPBackend):
             session.headers.update(self.headers)
             # requests stubs type verify as bool but the library accepts str (CA bundle path) too
             session.verify = typing.cast(bool, self.verify)
+            if not self.persist_cookies:
+                session.cookies.set_policy(cookies.SendOnlyPolicy())
             self._sync_client = session
         return self._sync_client
 
@@ -156,6 +162,12 @@ class RequestsHTTPBackend(backends.HTTPBackend):
 
     async def aclose(self) -> None:
         pass
+
+    def is_timeout(self, error: Exception) -> bool:
+        # A read timeout in the body is a ConnectionError that holds urllib3's ReadTimeoutError.
+        return isinstance(error, requests_lib.exceptions.Timeout) or any(
+            type(arg).__name__ == "ReadTimeoutError" for arg in error.args
+        )
 
 
 def _iter_available(requests_response: requests_lib.Response) -> typing.Generator[bytes, None, None]:
