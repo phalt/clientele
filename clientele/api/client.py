@@ -798,6 +798,9 @@ class APIClient:
     def _substitute_path(self, path_template: str, values: dict[str, typing.Any]) -> str:
         def replacer(match: re.Match[str]) -> str:
             key = match.group(1)
-            return parse.quote(str(_serialise_param(values.get(key))), safe="")
+            value = _serialise_param(values.get(key))
+            if isinstance(value, bool):
+                value = "true" if value else "false"
+            return parse.quote(str(value), safe="")
 
         return _PATH_PARAM_PATTERN.sub(replacer, path_template)
