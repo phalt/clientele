@@ -71,7 +71,7 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     elif file is not None:
         # Read file content
         file_path = pathlib.Path(file)
-        content = file_path.read_text()
+        content = file_path.read_text(encoding="utf-8")
 
         # Parse based on file extension
         if file_path.suffix.lower() in [".yaml", ".yml"]:
