@@ -1,6 +1,6 @@
 # 🤖 LLM tools
 
-A Clientele function is ready to use as a tool for an LLM. It has a name, a docstring and typed parameters, and that is all that an agent framework needs to describe it to a model.
+You can give a Clientele function to an LLM as a tool. The agent framework reads the function's name, docstring and typed parameters, and describes them to the model.
 
 ## Example
 
@@ -47,7 +47,7 @@ def create_order(result: Order, data: NewOrder) -> Order:
     return result
 ```
 
-The model sees `q`, `genre` and `limit`. It does not see `result`, because Clientele [removes it from the signature](injected-parameters.md).
+The model sees `q`, `genre` and `limit`. Clientele [removes `result` from the signature](injected-parameters.md), so the model does not see it.
 
 ## Give the functions to a framework
 
@@ -88,7 +88,7 @@ The model sees `q`, `genre` and `limit`. It does not see `result`, because Clien
         mcp.run()
     ```
 
-    This is version 2 of the `mcp` package.
+    This example needs version 2 of the `mcp` package.
 
 === "Anthropic SDK"
 
@@ -115,19 +115,19 @@ The model sees `q`, `genre` and `limit`. It does not see `result`, because Clien
 
     A tool must return text here, so this example has a small function that turns the models into JSON. If your Clientele function returns a `str`, use `beta_tool(my_function)`.
 
-Async functions work too. With the Anthropic SDK, use `beta_async_tool` and `AsyncAnthropic`.
+All four frameworks accept async functions. With the Anthropic SDK, use `beta_async_tool` and `AsyncAnthropic`.
 
 ## Tips
 
 ### Describe parameters with `Field`
 
-Write the docstring for the model: what the function does, and when to use it. Describe each parameter with `Annotated[..., Field(description=...)]`. Some frameworks also read an `Args:` section in the docstring, but not all of them.
+In the docstring, tell the model what the function does and when to use it. Describe each parameter with `Annotated[..., Field(description=...)]`. The `mcp` package does not read parameter descriptions from an `Args:` section in the docstring.
 
 Use `Literal`, `ge` and `le` to limit the values. The framework checks them before it calls your function, so a wrong value does not reach the API. Clientele does not check them when you call the function yourself.
 
 ### Return only what the model needs
 
-Every field that you return uses tokens. Fields that are not in your Pydantic model are dropped. You can also return less than `result`:
+Every field that you return uses tokens. Pydantic drops the fields that are not in your model. You can also return one part of `result`:
 
 ```python
 @client.get("/books/{book_id}")
@@ -138,7 +138,7 @@ def is_in_stock(result: Book, book_id: int) -> bool:
 
 ### Return the errors that the model can act on
 
-A 4xx or 5xx response raises an exception. Pydantic AI then stops the run. The other frameworks tell the model that the tool failed, often without the reason.
+A 4xx or 5xx response raises an exception. Pydantic AI then stops the run. The other three frameworks tell the model that the tool failed, but not the status code.
 
 Use `response_map` to return the error as a value. The model can read it and try something else:
 
@@ -157,7 +157,7 @@ def get_book(result: Book | NotFound, book_id: int) -> Book | NotFound:
 
 The model can see and choose every parameter. Put credentials in the [configuration of the client](api-authentication.md).
 
-If a value must come from your application, such as the ID of the user who is logged in, don't let the model choose it. Write a function without that parameter:
+Some values must come from your application, such as the ID of the user who is logged in. Write a function without that parameter, so that the model can't choose it:
 
 ```python
 @client.get("/users/{user_id}/orders")
@@ -179,11 +179,11 @@ A model can call a tool at the wrong time, or twice. Give it only the functions 
 
 - Pydantic AI: `Tool(create_order, requires_approval=True)`. See [deferred tools](https://pydantic.dev/docs/ai/tools-toolsets/deferred-tools/).
 - OpenAI Agents SDK: `function_tool(create_order, needs_approval=True)`. See [human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop).
-- MCP: `mcp.tool(annotations=ToolAnnotations(destructive_hint=True))(create_order)`. This is only a hint: the application that uses your server decides whether to ask.
+- MCP: `mcp.tool(annotations=ToolAnnotations(destructive_hint=True))(create_order)`. This is a hint. The application that uses your server decides whether to ask.
 
 ### Cache and retry reads
 
-Models often repeat a call. [`@cache.memoize`](api-cache.md) and [`@retries.retry`](api-retries.md) keep the signature, so the function is still a tool:
+A model can repeat a call, and `memoize` answers the second one without a request. [`@cache.memoize`](api-cache.md) and [`@retries.retry`](api-retries.md) keep the signature, so the function still works as a tool:
 
 ```python
 from clientele import cache, retries
@@ -216,7 +216,7 @@ def summarise(result: api.Stream[Token], book_id: int) -> str:
 
 ### Test without a model
 
-The tools are normal functions. Test them with the [fake backend](api-testing.md), without a model or a network:
+Call the functions in your tests with the [fake backend](api-testing.md). You don't need a model or a network:
 
 ```python
 from books import NewOrder, client, create_order
