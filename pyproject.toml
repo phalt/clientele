@@ -1,6 +1,6 @@
 [project]
 name = "clientele"
-version = "3.0.0"
+version = "4.0.0"
 description = "Clientele is a different way to build Python API Clients"
 authors = [{ name = "Paul Hallett", email = "paulandrewhallett@gmail.com" }]
 license = { text = "MIT" }
@@ -25,6 +25,8 @@ cli = [
     "jinja2>=3.1.6",
     "ruff>=0.15.5",
 ]
+# WebSockets with the default HTTP backend
+ws = ["wsproto>=1.2.0"]
 
 [project.urls]
 Homepage = "https://clientele.dev"
@@ -40,7 +42,7 @@ clientele = "clientele.mypy"
 
 [dependency-groups]
 dev = [
-    "clientele[cli]",
+    "clientele[cli,ws]",
     "ghp-import>=2.1.0",
     "fastapi[standard]>=0.127.0",
     "ty>=0.0.38",
@@ -60,11 +62,13 @@ dev = [
     "mypy>=1.19.1",
     "requests>=2.32.0",
     "aiohttp>=3.9.0",
-    "aioresponses>=0.7.0",
     "niquests>=3.0.0",
     "responses>=0.25.0",
     "import-linter>=2.15",
     "trustme>=1.2.1",
+    "websockets>=15.0.1",
+    "trio>=0.31.0",
+    "h2>=4.1.0",
 ]
 
 [build-system]
@@ -76,6 +80,10 @@ packages = ["clientele"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.format]
+# From 0.16, ruff also formats the code blocks in Markdown. The docs lay these out for the reader.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = [
@@ -117,8 +125,9 @@ markers = ["install: builds and installs the wheel. Needs uv and network access.
 
 [tool.ty.src]
 # Exclude the mypy-specific test directory (intentional type errors for mypy plugin
-# verification) and server_examples (Django ORM patterns ty cannot resolve).
-exclude = ["tests/mypy", "server_examples"]
+# verification), server_examples (Django ORM patterns ty cannot resolve) and the journeys of the
+# verify-clientele skill (they import generated clients, and have intentional type errors).
+exclude = ["tests/mypy", "server_examples", ".claude/skills/verify-clientele/journeys"]
 
 # ---------------------------------------------------------------------------
 # Import Linter: architectural contracts. Run with `make lint-imports`.
@@ -215,6 +224,8 @@ forbidden_modules = [
     "cicerone",
     "jinja2",
     "yaml",
+    # The [ws] extra
+    "wsproto",
     # Optional HTTP clients, and mypy, which only runs our plugin
     "aiohttp",
     "requests",
@@ -227,6 +238,8 @@ ignore_imports = [
     "clientele.http.aiohttp_backend -> aiohttp",
     "clientele.http.requests_backend -> requests",
     "clientele.http.niquests_backend -> niquests",
+    # ALLOWED: backends import the engine only when a WebSocket is opened.
+    "clientele.http.websocket_engine -> wsproto",
 ]
 broken_contract_guidance = """
 `pip install clientele` only installs httpx2, pydantic, pydantic-settings, stamina and
@@ -262,7 +275,9 @@ containers = ["clientele.api"]
 layers = [
     "client",
     "request_context | config",
-    "stream | params | exceptions",
+    "params | exceptions",
+    "websocket",
+    "stream",
     "type_utils",
 ]
 
@@ -272,6 +287,8 @@ name = "http: backends build on HTTPBackend and are independent"
 type = "layers"
 layers = [
     "clientele.http.httpx_backend | clientele.http.aiohttp_backend | clientele.http.requests_backend | clientele.http.niquests_backend | clientele.http.fake_backend",
+    "clientele.http.websocket_engine",
+    "clientele.http.keepalive",
     "clientele.http.backends",
     "clientele.http.response",
 ]

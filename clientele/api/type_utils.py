@@ -1,10 +1,48 @@
 from __future__ import annotations
 
 import inspect
+import types
 import typing
+from collections import abc
 
 import pydantic
 import typing_extensions
+
+_TYPE_ALIASES = (typing_extensions.TypeAliasType, getattr(typing, "TypeAliasType", typing_extensions.TypeAliasType))
+
+
+def union_members(annotation: typing.Any) -> list[typing.Any]:
+    """
+    The members of a union, at any depth and without `Annotated` and `type` aliases.
+    A list of one if the annotation is not a union.
+    """
+    while True:
+        origin = typing.get_origin(annotation)
+        if origin is typing.Annotated:
+            annotation = typing.get_args(annotation)[0]
+        elif isinstance(annotation, _TYPE_ALIASES):
+            annotation = annotation.__value__
+        elif isinstance(origin, _TYPE_ALIASES):
+            annotation = origin.__value__[typing.get_args(annotation)]
+        else:
+            break
+    if origin in (typing.Union, types.UnionType):
+        return [member for arg in typing.get_args(annotation) for member in union_members(arg)]
+    return [annotation]
+
+
+def is_discriminated_union(adapter: pydantic.TypeAdapter[typing.Any]) -> bool:
+    """True if the item itself is a discriminated union, not only something inside it."""
+    schema: typing.Any = adapter.core_schema
+    definitions = {}
+    while True:
+        if schema["type"] == "definitions":
+            definitions.update({definition["ref"]: definition for definition in schema["definitions"]})
+            schema = schema["schema"]
+        elif schema["type"] == "definition-ref":
+            schema = definitions[schema["schema_ref"]]
+        else:
+            return schema["type"] == "tagged-union"
 
 
 def is_typeddict(annotation: typing.Any) -> bool:
@@ -26,25 +64,18 @@ def is_list_of_pydantic_model(annotation: typing.Any) -> bool:
 
 
 def is_streaming_type(annotation: typing.Any) -> bool:
-    """
-    Check if annotation is Iterator, AsyncIterator, etc.
-
-    Args:
-        annotation: The type annotation to check
-
-    Returns:
-        True if the annotation is a streaming type (Iterator or AsyncIterator)
-    """
+    """True for Stream[T], AsyncStream[T], Iterator[T] and AsyncIterator[T]. A stream is not a generator."""
     origin = typing.get_origin(annotation)
-    return origin in [
-        typing.get_origin(typing.Iterator),
-        typing.get_origin(typing.AsyncIterator),
-    ]
+    return (
+        inspect.isclass(origin)
+        and issubclass(origin, (abc.Iterator, abc.AsyncIterator))
+        and not issubclass(origin, (abc.Generator, abc.AsyncGenerator))
+    )
 
 
 def get_streaming_inner_type(annotation: typing.Any) -> typing.Any:
     """
-    Extract T from AsyncIterator[T] or Iterator[T].
+    Extract T from a streaming type, such as Iterator[T] or Stream[T].
 
     Args:
         annotation: The streaming type annotation
@@ -67,10 +98,10 @@ def is_async_streaming_type(annotation: typing.Any) -> bool:
         annotation: The type annotation to check
 
     Returns:
-        True if the annotation is AsyncIterator or AsyncGenerator
+        True if the annotation is AsyncStream, AsyncIterator or AsyncGenerator
     """
     origin = typing.get_origin(annotation)
-    return origin in [typing.get_origin(typing.AsyncIterator), typing.get_origin(typing.AsyncGenerator)]
+    return inspect.isclass(origin) and issubclass(origin, abc.AsyncIterator)
 
 
 def validate_typeddict(typeddict_class: type[typing.Any], payload: typing.Any) -> dict[str, typing.Any]:

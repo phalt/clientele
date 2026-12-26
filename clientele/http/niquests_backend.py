@@ -11,7 +11,7 @@ except ImportError as exc:
         "The NiquestsHTTPBackend requires the 'niquests' library. Install it with: pip install niquests"
     ) from exc
 
-from clientele.http import backends, response
+from clientele.http import backends, cookies, response
 
 
 class NiquestsHTTPBackend(backends.HTTPBackend):
@@ -25,6 +25,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         timeout: Request timeout in seconds. None means no timeout.
         follow_redirects: Whether to follow HTTP redirects.
         verify: SSL certificate verification. True, False, or path to CA bundle.
+        persist_cookies: Whether to store the cookies of responses and send them with later requests.
     """
 
     _sync_client: niquests_lib.Session | None = None
@@ -37,11 +38,13 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         timeout: float | None = 5.0,
         follow_redirects: bool = False,
         verify: bool | str = True,
+        persist_cookies: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.headers = headers or {}
         self.timeout = timeout
         self.follow_redirects = follow_redirects
+        self.persist_cookies = persist_cookies
         self.verify = backends.verify_option(verify)
 
     @classmethod
@@ -52,6 +55,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
             timeout=config.timeout,
             follow_redirects=config.follow_redirects,
             verify=config.verify,
+            persist_cookies=config.persist_cookies,
         )
 
     def _stream_timeout(self, read_timeout: float | None | backends.Unset) -> typing.Any:
@@ -65,6 +69,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         if not self._sync_client:
             session = niquests_lib.Session(headers=self.headers, timeout=self.timeout)
             session.verify = self.verify
+            if not self.persist_cookies:
+                session.cookies.set_policy(cookies.SendOnlyPolicy())
             self._sync_client = session
         return self._sync_client
 
@@ -72,6 +78,8 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         if not self._async_client:
             session = niquests_lib.AsyncSession(headers=self.headers, timeout=self.timeout)
             session.verify = self.verify
+            if not self.persist_cookies:
+                session.cookies.set_policy(cookies.SendOnlyPolicy())
             self._async_client = session
         return self._async_client
 
@@ -201,6 +209,12 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         if self._async_client is not None:
             await self._async_client.close()
             self._async_client = None
+
+    def is_timeout(self, error: Exception) -> bool:
+        # A read timeout in the body is a ConnectionError that holds urllib3's ReadTimeoutError.
+        return isinstance(error, niquests_lib.exceptions.Timeout) or any(
+            type(arg).__name__ == "ReadTimeoutError" for arg in error.args
+        )
 
 
 def _str_headers(headers: typing.Any) -> dict[str, str]:

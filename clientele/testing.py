@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import json
+import re
 import typing
 
+import pydantic
+
+from clientele import api
 from clientele.api import client as api_client
 from clientele.http import Response, fake_backend
 from clientele.http.status_codes import codes
@@ -49,6 +53,42 @@ def _prep_content(data: ResponseData) -> bytes:
     if isinstance(data, bytes):
         return data
     return json.dumps(data).encode("utf-8")
+
+
+_EVENT_FIELDS = ("event", "data", "id", "retry")
+
+
+def _event_block(event: str | dict[str, typing.Any] | api.ServerSentEvent | pydantic.BaseModel) -> str:
+    """One server-sent event, as a server sends it."""
+    if isinstance(event, dict):
+        if unknown := event.keys() - set(_EVENT_FIELDS):
+            raise TypeError(f"An event can't have the fields {sorted(unknown)}. Put JSON data in 'data'.")
+        fields = event
+    elif isinstance(event, (api.ServerSentEvent, api.SSEEvent)):
+        fields = {name: getattr(event, name) for name in _EVENT_FIELDS}
+    else:
+        fields = {"data": event}
+
+    lines = []
+    if (name := fields.get("event", "message")) != "message":
+        lines.append(f"event: {_one_line('event', name)}")
+    if event_id := fields.get("id"):
+        lines.append(f"id: {_one_line('id', event_id)}")
+    if (retry := fields.get("retry")) is not None:
+        lines.append(f"retry: {retry}")
+    data = fields.get("data", "")
+    if isinstance(data, pydantic.BaseModel):
+        data = data.model_dump_json(by_alias=True)
+    elif not isinstance(data, str):
+        data = json.dumps(data)
+    lines += [f"data: {line}" for line in re.split("\r\n|\r|\n", data)]
+    return "\n".join(lines) + "\n\n"
+
+
+def _one_line(field: str, value: typing.Any) -> str:
+    if re.search("[\r\n\0]", str(value)):
+        raise ValueError(f"The {field!r} of an event can't have line breaks or null characters: {value!r}")
+    return str(value)
 
 
 class ResponseFactory:
@@ -233,6 +273,26 @@ class ResponseFactory:
             headers=headers or {"Content-Type": "application/json"},
             content=_prep_content(data),
         )
+
+    @staticmethod
+    def sse(*events: str | dict[str, typing.Any] | api.ServerSentEvent | pydantic.BaseModel) -> list[str]:
+        """Create the chunks of a server-sent events response, for `queue_stream`. Each event is one chunk.
+
+        Queue it with the header `content-type: text/event-stream`.
+
+        Args:
+            events: Each is a dict with `event`, `data`, `id` and `retry` (all optional), a
+                ServerSentEvent, a subclass of SSEEvent, or only the data: a str or a model.
+                Data that is not a str is sent as JSON.
+
+        Example:
+            >>> backend.queue_stream(
+            ...     "/chat",
+            ...     ResponseFactory.sse({"event": "token", "data": {"text": "Hi"}}, "[DONE]"),
+            ...     headers={"content-type": "text/event-stream"},
+            ... )
+        """
+        return [_event_block(event) for event in events]
 
 
 class NetworkErrorFactory:

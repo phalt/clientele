@@ -1,11 +1,10 @@
-# 📕 Documentation
+# Documentation
 
 ## HTTP GET example
 
 ```python
 from pydantic import BaseModel
 from clientele import api as clientele_api
-import httpx
 
 client = clientele_api.APIClient(base_url="https://api.example.com")
 
@@ -21,13 +20,12 @@ def get_user(result: User, user_id: int, include_details: bool = True) -> User:
 user = get_user(42)
 ```
 
-How Clientele works:
+How it works:
 
 - Path parameters inside `{}` are filled from the function arguments (e.g. `user_id`).
 - Any remaining keyword arguments (like `include_details` above) become query parameters, but you can also provide a dict function parameter `query={...}` instead.
-- The **`result` parameter is mandatory** and its type annotation (`User`) drives response parsing.
-- Your function is injected with the `result` parameter - this is the response payload hydrated into your `result` parameter's type. Callers never supply it; Clientele injects it after the HTTP response arrives.
-- The function's return value is independent - you can return the result directly, transform it, or return something completely different.
+- `result` is required. Its annotation (`User`) is the type of the response body. Callers never pass it: Clientele fills it when the response arrives.
+- The function can return the result, or anything else. See [Return value](#return-value).
 
 ## HTTP POST example
 
@@ -47,7 +45,7 @@ class User(BaseModel):
     name: str
 
 @client.post("/users")
-def create_user(*, result: User, data: CreateUserRequest) -> User:
+def create_user(result: User, data: CreateUserRequest) -> User:
     return result
 
 user = create_user(data=CreateUserRequest(name="Ada"))
@@ -61,7 +59,7 @@ class UserDict(TypedDict):
     name: str
 
 @client.post("/users")
-def create_user_with_dict(*, result: UserDict, data: CreateUserRequestDict) -> UserDict:
+def create_user_with_dict(result: UserDict, data: CreateUserRequestDict) -> UserDict:
     return result
 
 # Pass dict directly - no instantiation needed
@@ -69,14 +67,13 @@ user = create_user_with_dict(data={"name": "Ada"})
 
 ```
 
-How body-based methods (POST, PUT, PATCH, DELETE) work with Clientele:
+How request bodies work (POST, PUT, PATCH and DELETE):
 
-- The request body must be supplied via the `data` keyword argument.
+- Pass the request body as the `data` keyword argument.
 - The `data` parameter can be a Pydantic model or a TypedDict.
-- For Pydantic models, the data is validated and serialized to JSON automatically.
-- For TypedDict, the data is sent as-is (because TypedDict provides type hints without runtime validation).
+- For Pydantic models, the data is validated and sent as JSON.
+- For TypedDict, the data is sent as it is, without validation.
 - On Python 3.11, import `TypedDict` from `typing_extensions` if you nest it in another type, such as `result: list[UserDict]`. Pydantic does not support `typing.TypedDict` there before Python 3.12.
-- The **`result` parameter is mandatory** and determines how the response is parsed.
 
 ## PUT, PATCH, and DELETE examples
 
@@ -109,7 +106,7 @@ updated = update_user(1, data=UpdateUser(name="New Name", email="test@foo.com"))
 def patch_user_name(result: User, user_id: int, *, data: PatchNameUser) -> User:
     return result
 
-patched = patch_user_name(1, data=PatchUserName(name="New Name"))
+patched = patch_user_name(1, data=PatchNameUser(name="New Name"))
 
 # DELETE that returns an empty response body
 @client.delete("/users/{user_id}")
@@ -119,9 +116,9 @@ def delete_user(result: None, user_id: int) -> None:
 delete_user(1)
 ```
 
-## Return value independence
+## Return value
 
-The `result` parameter defines **what response you get from the API**, but your function's return value is independent. This gives you flexibility:
+`result` is what the API returns. Your function can return something else:
 
 ```python
 # Return the result directly (most common)
@@ -143,34 +140,32 @@ def create_event(result: EventOut, data: EventIn) -> tuple[EventOut, str]:
 
 ## Injected parameters
 
-Clientele will inject the following parameters into your function once an http response is returned:
+Clientele passes these parameters to your function when the response arrives:
 
-- `result`: an instance of the type specified in the `result` parameter annotation. This parameter is **mandatory** and its type annotation determines how the response is parsed. Can be a Pydantic model or a TypedDict.
-- `response`: the `httpx.Response` - useful for logging, debugging etc. (optional)
+- `result` (required): the response body, as the type in its annotation.
+- `response` (optional): the `clientele.http.Response`, for its status, headers and raw body.
 
-**Both `result` and `response` must be declared first in your function signature**, before any caller-supplied parameters (path params, query params, `data`).
-
-For a full explanation of why this constraint exists, how Clientele hides these parameters from callers and type checkers, and how to configure mypy support, see [Injected parameters & typing](injected-parameters.md).
+Put `result` first in the signature, then `response`, then the parameters that callers pass. For the reason, and for the mypy plugin, see [Injected parameters & typing](injected-parameters.md).
 
 ## Response parsing rules
 
 - If the response has a JSON content type, the payload is decoded from JSON.
 - If the response type is not JSON then a `str` is returned.
 - Empty body responses return `None`.
-- The `result` parameter's type annotation drives response data validation. Pydantic models use `model_validate` for runtime validation, while TypedDict provides type hints without runtime validation.
+- A Pydantic model in the annotation of `result` validates the data. A TypedDict gives type hints only.
 
 ## Custom response parsing
 
-- You can provide a callable `response_parser` to the decorator to handle your own response parsing.
-- `response_parser` will receive the `httpx.Response` object.
-- The return type of the `response_parser` **must** match the type of the `result` parameter.
-- You cannot provide `response_parser` and `response_mapping` (see below) at the same time.
+- Pass a function as `response_parser` to parse the response yourself.
+- It gets the `clientele.http.Response`.
+- Its return type must match the type of `result`.
+- You can't use `response_parser` and `response_map` (see below) together.
 
 Example:
 
 ```python
 from clientele import api as clientele_api
-import httpx
+from clientele.http import Response
 from pydantic import BaseModel
 
 client = clientele_api.APIClient(base_url="http://localhost:8000")
@@ -180,11 +175,11 @@ class CustomResponseParserResponse(BaseModel):
     other_value: str
 
 # A custom handler for parsing the response
-def custom_parser(response: httpx.Response) -> CustomResponseParserResponse:
+def custom_parser(response: Response) -> CustomResponseParserResponse:
     data = response.json()
     return CustomResponseParserResponse(name=data["name"], other_value="other value")
 
-# Annotate the decorate to use, `result` type must match
+# The type of `result` must match
 @client.get("/users/{user_id}", response_parser=custom_parser)
 def get_user_custom_response(result: CustomResponseParserResponse, user_id: int) -> str:
     return result.other_value
@@ -193,9 +188,7 @@ def get_user_custom_response(result: CustomResponseParserResponse, user_id: int)
 
 ## Handling multiple response bodies and status codes
 
-Real APIs often return different response models based on the HTTP status code. This is also a common feature of OpenAPI schemas.
-
-The `response_map` parameter allows you to map status codes to specific Pydantic models or TypedDict classes, enabling proper type handling for success and error responses.
+An API often returns a different body for each status code. Use `response_map` to give each status code its own type:
 
 ```python
 from pydantic import BaseModel
@@ -226,7 +219,7 @@ user = get_user(1)
 match user:
     case User():
         print(f"Found user: {user.name}")
-    case NotFoundError() :
+    case NotFoundError():
         print(f"Error: {user.error}")
 
 # For unexpected status codes, clientele.api.APIException is raised
@@ -239,15 +232,14 @@ except clientele_api.APIException as e:
 
 ### `response_map` requirements
 
-1. **Keys must be valid HTTP status codes**: Use the `codes` enum from `clientele.api` for reference, or any standard HTTP status code integers (100-599).
-2. **Values must be Pydantic models or TypedDict**: Each value must be a `BaseModel` subclass or a `TypedDict` class, or `None` for a status code with no response body (e.g. `{204: None, 403: ErrorResponse}`). A `None` status code returns `None` without validating the body.
-3. **Result parameter type must include all models**: The `result` parameter's type annotation must be a Union containing all the Pydantic models or TypedDict classes used in `response_map`, plus `None` if any value is `None` (e.g. `result: ErrorResponse | None`).
-4. **Unexpected status codes raise `APIException`**: If the server returns a status code not in the `response_map`, an `APIException` is raised with details about the unexpected status.
-5. **Precedence**: If `response_map` provides a model for the actual HTTP status code, that model is used. Otherwise, the `result` parameter annotation is used as the default for 2xx responses.
+- Each key is an HTTP status code: a number, or a member of `clientele.api.codes`.
+- Each value is a Pydantic model, a TypedDict or a union of models. Use `None` for a status code without a body, e.g. `{204: None, 403: ErrorResponse}`.
+- The annotation of `result` is a union of all the types in the map, with `None` if the map has it.
+- A status code that is not in the map raises `APIException`. This includes 2xx status codes, so put the success response in the map too.
 
-#### Multi-status example with POST
+#### One type for many status codes
 
-If multiple statuses return the same response it is easy enough to extend the map:
+More than one status code can have the same type:
 
 ```python
 @client.post(
@@ -259,12 +251,12 @@ If multiple statuses return the same response it is easy enough to extend the ma
     }
 )
 def create_user(
-    result: User | ValidationError, data: User
+    result: User | ValidationError, data: CreateUserRequest
 ) -> User | ValidationError:
     return result
 
 # Handle different responses
-response = create_user(data=User(name="Alice"))
+response = create_user(data=CreateUserRequest(name="Alice"))
 match response:
     case User():
         print(f"Created user {response.id}")
@@ -274,4 +266,4 @@ match response:
 
 ## Connection persistence
 
-Clientele API will generate a singleton instance for the async and sync http clients. When you import the module and issue multiple function calls it will use the same http connection.
+Each `APIClient` keeps one sync and one async HTTP client open, so calls to the same server can use the same connection. Close them with `client.close()` or `await client.aclose()`.

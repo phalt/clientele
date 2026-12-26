@@ -100,6 +100,8 @@ make test-e2e
 
 To cover a bug in a generated client, add a small OpenAPI document to `tests/e2e/specs`. It needs no test code.
 
+Coding agents can also use the `verify-clientele` skill in `.claude/skills`. It installs the wheel in a disposable project, uses it as a user does, and keeps the evidence.
+
 ### Preparing changes for review
 
 Once you've made changes, here's a good checklist to run through before publishing for review:

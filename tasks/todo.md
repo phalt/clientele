@@ -211,14 +211,16 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Copy the decoder from `httpx2/_sse.py` at a pinned commit into `clientele/api/stream/_sse_decoder.py`, adapted to consume byte chunks and produce Clientele's `ServerSentEvent` (frozen, slots: `event`, `data`, `id`, `retry`, `json()`), defined in the new public module `clientele/api/stream/sse.py`. Add the MIT header with the upstream commit hash and a third-party section in `LICENSE`. Port the upstream SSE test cases.
 
+**Status:** Done. Derived from httpx2 2.18.2; its LICENSE is BSD-3-Clause and the file's origin, httpx-sse, is MIT, so `LICENSE` has both. The release has no tests in it, so the cases are written from the standard and checked against httpx2 instead of copied.
+
 **Acceptance criteria:**
-- [ ] Ported cases pass: multi-line data, CR/LF/CRLF, comments, NUL in `id`, invalid `retry`, EOF flush
-- [ ] Events over `max_event_size` raise a decoder error that Task 11 maps to `EventTooLarge`
-- [ ] Attribution present in the file header and `LICENSE`
+- [x] Ported cases pass: multi-line data, CR/LF/CRLF, comments, NUL in `id`, invalid `retry`, EOF flush
+- [x] Events over `max_event_size` raise a decoder error that Task 11 maps to `EventTooLarge`
+- [x] Attribution present in the file header and `LICENSE`
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
+- [x] Checks pass
 
 **Dependencies:** None
 
@@ -234,13 +236,15 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 
 **Description:** Add a test that splits each canned SSE body at every byte offset (including mid UTF-8 sequence) and asserts identical events. Add an oracle test that feeds the same bodies to httpx2's `client.sse` through `MockTransport` and compares.
 
+**Status:** Done.
+
 **Acceptance criteria:**
-- [ ] Fuzz test covers every canned body at every offset
-- [ ] Oracle agrees with the vendored decoder on every canned body
+- [x] Fuzz test covers every canned body at every offset
+- [x] Oracle agrees with the decoder on every canned body, except the listed differences (amendment 1)
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/stream/test_sse_decoder.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 7, 8
 
@@ -251,7 +255,7 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Estimated scope:** S
 
 ## Checkpoint B: Decoder
-- [ ] Decoder suite, fuzz and oracle green
+- [x] Decoder suite, fuzz and oracle green
 - [ ] Human review before PR 3 merges
 
 ---
@@ -263,14 +267,14 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add `clientele/api/stream/stream.py` with `Stream[T]` and `AsyncStream[T]` (`typing.Generic`, subclassing `Iterator` / `AsyncIterator`): context managers, `.response` (status, headers, request URL), `close()` / `aclose()`, idempotent close, auto-close on exhaustion or error, and `ResourceWarning` from `__del__` when leaked. Line mode returns them. Teach `type_utils.is_streaming_type` / `get_streaming_inner_type` / `is_async_streaming_type` to accept `Stream` / `AsyncStream` annotations. Export both from `clientele.api`.
 
 **Acceptance criteria:**
-- [ ] `result: Iterator[T]` and `result: Stream[T]` both work; `isinstance(result, Iterator)` holds
-- [ ] Breaking out of a loop inside `with` closes the backend response
-- [ ] A leaked, unexhausted stream emits `ResourceWarning`; closed or exhausted ones do not
-- [ ] `close()` / `aclose()` before the first item releases the connection (today's generator holds it until GC on every backend, because closing an unstarted generator runs none of its code)
+- [x] `result: Iterator[T]` and `result: Stream[T]` both work; `isinstance(result, Iterator)` holds
+- [x] Breaking out of a loop inside `with` closes the backend response
+- [x] A leaked, unexhausted stream emits `ResourceWarning`; closed or exhausted ones do not
+- [x] `close()` / `aclose()` before the first item releases the connection (today's generator holds it until GC on every backend, because closing an unstarted generator runs none of its code)
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/stream tests/api/test_stream.py tests/api/test_type_utils.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/stream tests/api/test_stream.py tests/api/test_type_utils.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 6
 
@@ -288,13 +292,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add the `SSE` config dataclass and widen `streaming_response` to `bool | SSE` on every verb decorator. In SSE mode, route chunks through the vendored decoder and support `str` and `ServerSentEvent` item types. Add `StreamError`, `UnexpectedContentType` and `EventTooLarge` in `clientele/api/exceptions.py`, with a synthesised `Response` (first 4 KiB for content-type errors). Check the media type at call time. Plumb `SSE(read_timeout=...)` through each backend's per-request timeout; `UNSET` inherits `BaseConfig.timeout`, `None` disables. Expose `.last_event_id`.
 
 **Acceptance criteria:**
-- [ ] `result: Stream[str]` yields `data`; `result: Stream[ServerSentEvent]` yields full events, on every backend that supports the mode
-- [ ] A JSON error body with `200` raises `UnexpectedContentType` at call time, with `.response.status_code` set
-- [ ] `read_timeout` overrides the config timeout per endpoint on every backend
+- [x] `result: Stream[str]` yields `data`; `result: Stream[ServerSentEvent]` yields full events, on every backend that supports the mode
+- [x] A JSON error body with `200` raises `UnexpectedContentType` at call time, with `.response.status_code` set
+- [x] `read_timeout` overrides the config timeout per endpoint on every backend
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/test_sse.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/test_sse.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 8, 10
 
@@ -313,13 +317,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Build one `TypeAdapter` per endpoint at decoration time. Models and model unions validate `event.data` as JSON; `SSEEvent` subclasses (and unions) validate the whole envelope, with `data: Json[Model]`. Apply `sentinel` against raw `data` before validation. `ignore_unknown` skips only `union_tag_invalid` failures. Other failures raise `StreamValidationError` (`.event`, `__cause__`) and close the stream.
 
 **Acceptance criteria:**
-- [ ] Both examples from the spec's Code Style section run as written
-- [ ] `[DONE]` ends iteration and closes the connection without a validation error
-- [ ] An unknown event type is skipped under `ignore_unknown`; a malformed known type still raises
+- [x] Both examples from the spec's Code Style section run as written
+- [x] `[DONE]` ends iteration and closes the connection without a validation error
+- [x] An unknown event type is skipped under `ignore_unknown`; a malformed known type still raises
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/test_sse.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/test_sse.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 11
 
@@ -337,13 +341,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** In SSE mode, `response_parser` receives a `ServerSentEvent`. In both modes, a `None` return skips the item. Update decoration-time validation in `request_context.py` so a parser returning `T | None` is accepted for `Stream[T]`, which also fixes the current docs recipe failure.
 
 **Acceptance criteria:**
-- [ ] A parser returning `None` for some lines or events never yields `None`
-- [ ] A parser annotated `-> ChatMessage | None` is accepted for `result: AsyncStream[ChatMessage]`
-- [ ] Existing `response_parser` tests for non-stream calls are unchanged
+- [x] A parser returning `None` for some lines or events never yields `None`
+- [x] A parser annotated `-> ChatMessage | None` is accepted for `result: AsyncStream[ChatMessage]`
+- [x] Existing `response_parser` tests for non-stream calls are unchanged
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/api/test_api_response_parser.py tests/api/test_request_context.py tests/api/test_sse.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/api/test_api_response_parser.py tests/api/test_request_context.py tests/api/test_sse.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 11
 
@@ -360,12 +364,12 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** The plugin only strips the injected `result` / `response` parameters, so `Stream[T]` return types should need no plugin code. Add plugin tests that prove it for line mode and SSE mode, sync and async; change the plugin only if a test fails.
 
 **Acceptance criteria:**
-- [ ] mypy infers `Stream[T]` / `AsyncStream[T]` (awaited) for decorated stream functions
-- [ ] `streaming_response=SSE(...)` type-checks
+- [x] mypy infers `Stream[T]` / `AsyncStream[T]` (awaited) for decorated stream functions
+- [x] `streaming_response=SSE(...)` type-checks
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/mypy -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/mypy -vv`
+- [x] Checks pass
 
 **Dependencies:** 12
 
@@ -376,8 +380,8 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Estimated scope:** XS
 
 ## Checkpoint C: SSE API
-- [ ] Same SSE scenario green on all five backends, sync and async where supported
-- [ ] `ResourceWarning` only on leaked streams
+- [x] Same SSE scenario green on all five backends, sync and async where supported
+- [x] `ResourceWarning` only on leaked streams
 - [ ] Human review before PR 4 merges
 
 ---
@@ -389,12 +393,12 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add `ResponseFactory.sse(*events)` to `clientele/testing.py`, accepting dicts, `ServerSentEvent`s or `SSEEvent` models and producing a valid `text/event-stream` body for `queue_stream`.
 
 **Acceptance criteria:**
-- [ ] Output round-trips through the vendored decoder to the same events
-- [ ] The spec's testing example passes as written
+- [x] Output round-trips through the vendored decoder to the same events
+- [x] The spec's testing example passes as written
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/test_testing.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/test_testing.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 11
 
@@ -409,13 +413,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add an integration test with a FastAPI `EventSourceResponse` endpoint returning `AsyncIterable[Item]`, consumed by a Clientele `AsyncStream[Item]`. Run it over a real socket (`pytest-httpserver` or uvicorn), because httpx2's `ASGITransport` buffers whole responses. Include a keep-alive gap longer than 5 s with `SSE(read_timeout=...)` set above it.
 
 **Acceptance criteria:**
-- [ ] Typed events round-trip with `id` preserved as `last_event_id`
-- [ ] The first event arrives before the server finishes
-- [ ] The keep-alive gap does not time out when `read_timeout` covers it, and does with the default
+- [x] Typed events round-trip with `id` preserved as `last_event_id`
+- [x] The first event arrives before the server finishes
+- [x] The keep-alive gap does not time out when `read_timeout` covers it, and does with the default
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/integration -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/integration -vv`
+- [x] Checks pass
 
 **Dependencies:** 12, 15
 
@@ -430,13 +434,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Rewrite `docs/api-stream.md` (replace the SSE recipe with `SSE()`, both annotation styles, timeouts). Update `docs/api-http-backends.md` (new contract, custom-backend migration guide, WebSocket escape hatch), `docs/api-testing.md` (`queue_stream`, `ResponseFactory.sse`) and `docs/api-exceptions.md` (`StreamError` tree). Add the 4.0.0 CHANGELOG entry listing every breaking change.
 
 **Acceptance criteria:**
-- [ ] Every code sample in the changed docs runs (or is covered by a test)
-- [ ] CHANGELOG lists all five breaking changes from the spec, each linking to its docs section
-- [ ] `uv run zensical build --strict` passes
+- [x] Every code sample in the changed docs runs (or is covered by a test)
+- [x] CHANGELOG lists all five breaking changes from the spec, each linking to its docs section
+- [x] `uv run zensical build --strict` passes
 
 **Verification:**
-- [ ] Docs build: `uv run zensical build --strict`
-- [ ] Manual check: read `api-stream.md` top to bottom as a new user
+- [x] Docs build: `uv run zensical build --strict`
+- [x] Manual check: read `api-stream.md` top to bottom as a new user
 
 **Dependencies:** 13, 14, 16
 

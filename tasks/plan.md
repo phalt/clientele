@@ -62,29 +62,29 @@ Full task blocks (acceptance criteria, verification, files, size) are in [todo.m
 - [x] Task 7a: Contract changes from the gap review
 
 ### Phase 3: Decoder (PR 3)
-- [ ] Task 8: Vendor httpx2's SSE decoder and port its tests
-- [ ] Task 9: Byte-offset fuzz and httpx2 oracle tests
+- [x] Task 8: Vendor httpx2's SSE decoder and port its tests
+- [x] Task 9: Byte-offset fuzz and httpx2 oracle tests
 
 ### Checkpoint B: Decoder
-- [ ] Decoder suite, fuzz and oracle green
-- [ ] Attribution present in the file header and `LICENSE`
+- [x] Decoder suite, fuzz and oracle green
+- [x] Attribution present in the file header and `LICENSE`
 
 ### Phase 4: SSE API (PR 4)
-- [ ] Task 10: `Stream` / `AsyncStream` returned from line mode
-- [ ] Task 11: SSE raw mode (`str` and `ServerSentEvent` items), content-type check, read timeout
-- [ ] Task 12: Typed SSE items, `SSEEvent`, sentinel and `ignore_unknown`
-- [ ] Task 13: `response_parser` in SSE mode; `None` skips in both modes
-- [ ] Task 14: mypy plugin tests for `Stream[T]` and `SSE`
+- [x] Task 10: `Stream` / `AsyncStream` returned from line mode
+- [x] Task 11: SSE raw mode (`str` and `ServerSentEvent` items), content-type check, read timeout
+- [x] Task 12: Typed SSE items, `SSEEvent`, sentinel and `ignore_unknown`
+- [x] Task 13: `response_parser` in SSE mode; `None` skips in both modes
+- [x] Task 14: mypy plugin tests for `Stream[T]` and `SSE`
 
 ### Checkpoint C: SSE API
-- [ ] Same SSE scenario green on all five backends, sync and async where supported
-- [ ] `ResourceWarning` only on leaked streams
+- [x] Same SSE scenario green on all five backends, sync and async where supported
+- [x] `ResourceWarning` only on leaked streams
 - [ ] Human review before PR 4 merges
 
 ### Phase 5: Helpers and docs (PR 5)
-- [ ] Task 15: `ResponseFactory.sse`
-- [ ] Task 16: FastAPI `EventSourceResponse` round trip and incremental delivery test
-- [ ] Task 17: Docs and 4.0.0 CHANGELOG
+- [x] Task 15: `ResponseFactory.sse`
+- [x] Task 16: FastAPI `EventSourceResponse` round trip and incremental delivery test
+- [x] Task 17: Docs and 4.0.0 CHANGELOG
 
 ### Checkpoint D: Complete
 - [ ] Every spec success criterion met

@@ -40,7 +40,7 @@ class GraphQLClient(APIClient):
                     }
                 }
             ''')
-            def get_repo(owner: str, name: str, result: RepositoryData) -> Repository:
+            def get_repo(result: RepositoryData, owner: str, name: str) -> Repository:
                 return result.repository
             ```
         """
@@ -68,7 +68,7 @@ class GraphQLClient(APIClient):
                     }
                 }
             ''')
-            def create_issue(title: str, result: IssueData) -> Issue:
+            def create_issue(result: IssueData, title: str) -> Issue:
                 return result.createIssue.issue
             ```
         """

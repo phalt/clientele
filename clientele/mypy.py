@@ -30,7 +30,7 @@ from mypy.types import CallableType, FunctionLike, Instance, UnionType, get_prop
 CLIENTELE_INJECTED_PARAMS = {"result", "response"}
 
 # HTTP method names used by clientele.APIClient decorators
-CLIENTELE_HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
+CLIENTELE_HTTP_METHODS = {"get", "post", "put", "patch", "delete", "websocket"}
 
 
 def _is_http_method_decorator(decorator_expr: object) -> bool:

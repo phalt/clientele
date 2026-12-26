@@ -6,7 +6,7 @@ import typing
 
 import pydantic
 
-from clientele.api import type_utils
+from clientele.api import stream, type_utils, websocket
 from clientele.api.params import Query
 from clientele.http import response as http_response
 from clientele.http import status_codes
@@ -52,9 +52,18 @@ class RequestContext(pydantic.BaseModel):
     # Values are checked by _validate_response_map. They can be a union, which isn't a `type`.
     response_map: typing.Mapping[int, typing.Any] | None = None
     response_parser: (
-        typing.Callable[[http_response.Response], typing.Any] | typing.Callable[[str], typing.Any] | None
+        typing.Callable[[http_response.Response], typing.Any]
+        | typing.Callable[[str], typing.Any]
+        | typing.Callable[[stream.ServerSentEvent], typing.Any]
+        | None
     ) = None
     streaming: bool = False
+    # Set if streaming is true
+    stream_parser: stream.ParserFactory | None = None
+    sse: stream.SSE | None = None
+    # Set for a WebSocket. `streaming` is then true, but the fields for streams are not set.
+    websocket_codec: websocket.Codec | None = None
+    websocket_options: websocket.Options | None = None
     # How the body is encoded. None is JSON.
     content_type: str | None = None
     query_alias_map: dict[str, str] = {}
@@ -150,6 +159,18 @@ def _extract_query_alias_map(type_hints: dict[str, typing.Any]) -> dict[str, str
     return alias_map
 
 
+def _resolve_type_hints(func: typing.Callable[..., typing.Any]) -> dict[str, typing.Any]:
+    """
+    Get type hints with proper handling of forward references.
+    This follows the pattern used in FastAPI and other server frameworks.
+    """
+    try:
+        return typing.get_type_hints(func, include_extras=True)
+    except NameError:
+        # Forward references that can't be resolved - use raw annotations
+        return func.__annotations__.copy()
+
+
 def build_request_context(
     method: str,
     path: str,
@@ -157,18 +178,22 @@ def build_request_context(
     response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     response_parser: typing.Callable[[http_response.Response], typing.Any]
     | typing.Callable[[str], typing.Any]
+    | typing.Callable[[stream.ServerSentEvent], typing.Any]
     | None = None,
-    streaming: bool = False,
+    streaming: bool | stream.Lines | stream.SSE = False,
     content_type: str | None = None,
 ) -> RequestContext:
+    if not isinstance(streaming, (bool, stream.Lines, stream.SSE)):
+        raise TypeError(f"streaming_response must be True, False, Lines(...) or SSE(...), not {streaming!r}.")
+    if isinstance(streaming, stream.SSE) and streaming.max_reconnects != 0 and method.upper() != "GET":
+        raise TypeError(
+            f"SSE(max_reconnects=...) sends the request again, so it can't be used with {method}, only GET."
+        )
+    mode = stream.Lines() if isinstance(streaming, bool) else streaming
+    streaming = bool(streaming)
+
     signature = inspect.signature(func)
-    # Get type hints with proper handling of forward references
-    # This follows the pattern used in FastAPI and other server frameworks
-    try:
-        type_hints = typing.get_type_hints(func, include_extras=True)
-    except NameError:
-        # Forward references that can't be resolved - use raw annotations
-        type_hints = func.__annotations__.copy()
+    type_hints = _resolve_type_hints(func)
 
     # Validate that the function has a 'result' parameter with a type annotation
     validate_result_parameter(func, signature, type_hints, expect_streaming=streaming)
@@ -193,6 +218,11 @@ def build_request_context(
             response_parser=response_parser, func=func, type_hints=type_hints, streaming=streaming
         )
 
+    stream_parser = None
+    if streaming:
+        item_type = type_utils.get_streaming_inner_type(type_hints["result"])
+        stream_parser = stream.parser_factory(item_type, response_parser, mode)
+
     return RequestContext(
         method=method,
         path_template=path,
@@ -202,7 +232,53 @@ def build_request_context(
         response_map=response_map,
         response_parser=response_parser,
         streaming=streaming,
+        stream_parser=stream_parser,
+        sse=mode if isinstance(mode, stream.SSE) else None,
         content_type=content_type,
+        query_alias_map=_extract_query_alias_map(type_hints),
+    )
+
+
+def build_websocket_context(
+    path: str,
+    func: typing.Callable[..., typing.Any],
+    options: websocket.Options,
+    *,
+    ignore_unknown: bool,
+) -> RequestContext:
+    """The context of a function that opens a WebSocket.
+
+    Raises:
+        TypeError: If the signature can't be used for a WebSocket.
+    """
+    func_name = getattr(func, "__name__", "<function>")
+    signature = inspect.signature(func)
+    type_hints = _resolve_type_hints(func)
+    validate_result_parameter(func, signature, type_hints)
+    if "data" in signature.parameters:
+        raise TypeError(
+            f"Function '{func_name}' can't have a 'data' parameter: a WebSocket request has no body. "
+            "Send messages with the send() method of the socket."
+        )
+
+    expected = websocket.AsyncWebSocket if inspect.iscoroutinefunction(func) else websocket.WebSocket
+    message_types = typing.get_args(type_hints["result"])
+    if typing.get_origin(type_hints["result"]) is not expected or len(message_types) != 2:
+        raise TypeError(
+            f"The 'result' parameter of function '{func_name}' must be "
+            f"{expected.__name__}[ReceivedType, SentType], but it is {type_hints['result']}."
+        )
+    receive_type, send_type = message_types
+
+    return RequestContext(
+        method="GET",
+        path_template=path,
+        func=func,
+        signature=signature,
+        type_hints=type_hints,
+        streaming=True,
+        websocket_codec=websocket.Codec(receive_type, send_type, ignore_unknown=ignore_unknown),
+        websocket_options=options,
         query_alias_map=_extract_query_alias_map(type_hints),
     )
 
@@ -279,14 +355,14 @@ def _validate_response_map(
 
 
 def _validate_response_parser_return_type_matches_result_return_type(
-    response_parser: typing.Callable[[http_response.Response], typing.Any] | typing.Callable[[str], typing.Any],
+    response_parser: typing.Callable[..., typing.Any],
     func: typing.Callable[..., typing.Any],
     type_hints: dict[str, typing.Any],
     streaming: bool = False,
 ) -> None:
     """
     Validates that the return type of the response_parser matches the type of the 'result' parameter.
-    For streaming, the parser should return the inner type (T from AsyncIterator[T]).
+    For streaming, the parser returns the item type (T from AsyncIterator[T]), or None to skip an item.
     """
     func_name = getattr(func, "__name__", "<function>")
 
@@ -316,18 +392,13 @@ def _validate_response_parser_return_type_matches_result_return_type(
         if result_annotation is inspect._empty:
             raise ValueError("Streaming function must have a 'result' parameter with a type annotation")
 
-        # Extract the inner type from AsyncIterator[T] or Iterator[T]
         inner_type = type_utils.get_streaming_inner_type(result_annotation)
         if inner_type is None:
             raise TypeError(f"Could not extract inner type from streaming result type: {result_annotation}")
 
-        # For streaming, parser should return the inner type
-        # If inner type is a Union, decompose it for comparison
-        origin = typing.get_origin(inner_type)
-        if origin in [typing.Union, types.UnionType] or isinstance(inner_type, types.UnionType):
-            result_types = list(typing.get_args(inner_type))
-        else:
-            result_types = [inner_type]
+        # A parser returns None to skip an item, so None is never an item.
+        parser_return_types = [t for t in type_utils.union_members(parser_return_annotation) if t is not type(None)]
+        result_types = [t for t in type_utils.union_members(inner_type) if t is not type(None)]
     else:
         result_types = _get_result_types_from_type_hints(type_hints)
 
