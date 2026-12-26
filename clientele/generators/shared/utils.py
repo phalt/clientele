@@ -5,9 +5,11 @@ import os
 import pathlib
 import re
 import typing
+from urllib import parse
 
 import pydantic
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
+from rich import markup
 
 from clientele import settings
 from clientele.generators import cicerone_compat
@@ -40,6 +42,27 @@ RESERVED_FUNCTION_NAMES = frozenset(
 def string_literal(value: str) -> str:
     """Python source for a string, in double quotes, with anything special escaped."""
     return json.dumps(value, ensure_ascii=False)
+
+
+def one_line(text: str) -> str:
+    """Text from a document as one line, without control characters."""
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())
+
+
+def terminal_text(text: str) -> str:
+    """Text from a document to print. It can't move the cursor, or add colours and links."""
+    return markup.escape(one_line(text))
+
+
+def url_without_secrets(url: str) -> str:
+    """The URL of a document to write to MANIFEST.md, which is usually committed."""
+    parts = parse.urlsplit(url)
+    fields = [field.partition("=") for field in parts.query.split("&")]
+    query = "&".join(
+        name + equals + ("REDACTED" if equals and re.search(r"(?i)auth|key|passw|secret|sig|token", name) else value)
+        for name, equals, value in fields
+    )
+    return parts._replace(netloc=parts.netloc.rpartition("@")[2], query=query).geturl()
 
 
 def docstring_text(text: str) -> str:

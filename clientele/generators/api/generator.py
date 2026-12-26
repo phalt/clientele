@@ -94,7 +94,7 @@ class APIGenerator(generators.Generator):
         base_url = "http://localhost"
         if self.spec.servers and len(self.spec.servers) > 0:
             base_url = self.spec.servers[0].url
-            console.log(f"[cyan]Detected base URL from spec: {base_url}[/cyan]")
+            console.log(f"[cyan]Detected base URL from spec: {utils.terminal_text(base_url)}[/cyan]")
 
         writer.write_to_init(output_dir=self.output_dir)
         for (
@@ -120,11 +120,11 @@ class APIGenerator(generators.Generator):
         if manifest_file.exists():
             os.remove(manifest_file)
         template = writer.templates.get_template("manifest.jinja2")
-        generate_command = f"{f'-u {self.url}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen{self._env_prefix_arg()}{f' --base-class {self.base_class}' if self.base_class else ''}"  # noqa
+        generate_command = f"{f'-u {utils.url_without_secrets(self.url)}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen{self._env_prefix_arg()}{f' --base-class {self.base_class}' if self.base_class else ''}"  # noqa
         content = (
             template.render(
-                api_version=self.spec.info.version if self.spec.info else "N/A",
-                openapi_version=str(self.spec.version),
+                api_version=utils.one_line(self.spec.info.version) if self.spec.info else "N/A",
+                openapi_version=utils.one_line(str(self.spec.version)),
                 clientele_version=settings.VERSION,
                 command=generate_command,
             )

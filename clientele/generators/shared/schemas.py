@@ -144,8 +144,8 @@ def order_by_eager_refs(schemas: dict[str, dict]) -> list[str]:
             i = min(j for j, done in enumerate(emitted) if not done)
             cycle = sorted(keys[j] for j, done in enumerate(emitted) if not done and pending[j])
             console.log(
-                f"[yellow]Warning: reference cycle among schemas {', '.join(cycle)}; "
-                f"emitting {keys[i]} in spec order, schemas.py may not import"
+                f"[yellow]Warning: reference cycle among schemas {utils.terminal_text(', '.join(cycle))}; "
+                f"emitting {utils.terminal_text(keys[i])} in spec order, schemas.py may not import"
             )
         if emitted[i]:
             continue
