@@ -160,6 +160,48 @@ def post_input_data(result: dict, data: InputData) -> InputData:
 - Pydantic will run `model_validate` on the `data` parameter before sending the HTTP POST request.
 - This pattern is identical in `PUT` / `PATCH` / `DELETE` decorators functions.
 
+## Forms, files and raw content
+
+A body is sent as JSON, unless you set `content_type`:
+
+```python
+from clientele import api
+from pydantic import BaseModel
+
+client = api.APIClient(base_url="https://httpbin.org")
+
+
+class Login(BaseModel):
+    username: str
+    password: str
+
+
+class Upload(BaseModel):
+    title: str
+    file: bytes
+
+
+@client.post("/post", content_type="application/x-www-form-urlencoded")
+def login(result: dict, data: Login) -> dict:
+    return result
+
+
+@client.post("/post", content_type="multipart/form-data")
+def upload(result: dict, data: Upload) -> dict:
+    return result
+
+
+@client.put("/put", content_type="image/png")
+def put_image(result: dict, data: bytes) -> dict:
+    return result
+```
+
+- A form takes a model or a `dict`. A list is sent as a repeated field, and `None` is left out.
+- In a `multipart/form-data` body, `bytes` are sent as a file that has the name of its field.
+- Any other content type takes `str` or `bytes`, and sends it as it is.
+- The whole body is held in memory.
+- Clients generated from an OpenAPI document set `content_type` when an operation doesn't accept JSON.
+
 ## Inspect HTTP responses
 
 ```python

@@ -54,9 +54,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         )
 
     def _full_url(self, url: str) -> str:
-        if url.startswith("http://") or url.startswith("https://"):
-            return url
-        return self.base_url + url
+        return backends.join_url(self.base_url, url)
 
     def build_client(self) -> requests_lib.Session:
         if not self._sync_client:
@@ -88,6 +86,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> response.Response:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         requests_response = session.request(
             method,
             self._full_url(url),
@@ -113,6 +112,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         session = self.build_client()
+        kwargs["params"] = backends.plain_params(kwargs.get("params"))
         requests_response = session.request(
             method,
             self._full_url(url),

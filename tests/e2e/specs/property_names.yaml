@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info: {title: Awkward property names, version: "1"}
+paths:
+  /names:
+    post:
+      operationId: post_names
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Names"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Names"}}}}
+components:
+  schemas:
+    Names:
+      type: object
+      required: [class, "2fa"]
+      properties:
+        class: {type: string}
+        "2fa": {type: boolean}
+        "+1": {type: integer}
+        "-1": {type: integer}
+        _id: {type: string}
+        id: {type: integer}
+        fooBar: {type: string}
+        foo_bar: {type: integer}
+        "@type": {type: string}
+        $schema: {type: string}
+        "say \"hi\"": {type: string}
+        model_config: {type: string}
+        json: {type: string}
+        copy: {type: string}
+        URL: {type: string}
+        日本: {type: string}
+        m²: {type: number}
+        -1st: {type: string}

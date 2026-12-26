@@ -232,17 +232,17 @@ def test_strip_none_from_type():
 
 def test_get_client_project_directory_path():
     """Test converting output directory to dot-notation path."""
-    # Test basic conversion
+    # Without a trailing slash the client uses relative imports
     result = utils.get_client_project_directory_path("path/to/client")
-    assert result == "path.to"
+    assert result == ""
 
     # Test single level
     result = utils.get_client_project_directory_path("client")
     assert result == ""
 
     # Test with multiple levels
-    result = utils.get_client_project_directory_path("a/b/c/d")
-    assert result == "a.b.c"
+    result = utils.get_client_project_directory_path("a/b/c/d/")
+    assert result == "a.b.c.d"
 
 
 def test_get_client_project_directory_path_edge_cases():
@@ -254,3 +254,7 @@ def test_get_client_project_directory_path_edge_cases():
     # Path with trailing slash
     result = utils.get_client_project_directory_path("path/to/client/")
     assert result == "path.to.client"
+
+    # Paths that aren't dotted module names
+    for output_dir in ("./client/", "../client/", "my-client/", "path/class/"):
+        assert utils.get_client_project_directory_path(output_dir) == ""

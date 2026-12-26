@@ -5,7 +5,7 @@ import typing
 
 import pydantic
 
-from clientele.schemas import ListResponse  # noqa
+from clientele.schemas import DecimalNumber, ListResponse  # noqa
 
 
 class UserOut(pydantic.BaseModel):

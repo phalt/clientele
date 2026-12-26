@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import functools
+import hashlib
 import inspect
+import json
 import typing
 
 from clientele import api
@@ -69,6 +71,7 @@ def memoize(
             cache_backend = backend
 
         path_template, http_method = _extract_request_context(func)
+        client = _extract_client(func)
 
         def _generate_cache_key(args: tuple, kwargs: dict) -> str:
             """Generate cache key from arguments (shared by sync and async wrappers)."""
@@ -83,6 +86,10 @@ def memoize(
                 return key(**key_args)
             else:
                 cache_key = generate_cache_key(func, args, kwargs, path_template)
+                if client is not None:
+                    # Two functions can call one path, and return different types
+                    scope = _client_scope(client, kwargs.get("headers"))
+                    cache_key = f"{func.__module__}.{getattr(func, '__qualname__', '')}:{scope}{cache_key}"
                 return f"{http_method}:{cache_key}" if http_method else cache_key
 
         @functools.wraps(func)
@@ -160,37 +167,51 @@ def _extract_request_context(func: typing.Callable) -> tuple[typing.Optional[str
         >>> _extract_request_context(regular_function)
         (None, None)
     """
-    try:
-        closure = getattr(func, "__closure__", None)
-        if closure is None:
-            return (None, None)
+    for item in _closure_contents(func):
+        item_dict = getattr(item, "__dict__", {})
+        path_template, method = item_dict.get("path_template"), item_dict.get("method")
+        if isinstance(path_template, str) and isinstance(method, str):
+            return (path_template, method.upper())
+    return (None, None)
 
-        for cell in closure:
-            cell_contents = cell.cell_contents
-            if hasattr(cell_contents, "__dict__"):
-                cell_dict = getattr(cell_contents, "__dict__", {})
-                if "method" in cell_dict and "path_template" in cell_dict:
-                    path_template = cell_dict.get("path_template")
-                    method = cell_dict.get("method")
-                    if isinstance(path_template, str) and isinstance(method, str):
-                        return (path_template, method.upper())
 
-        return (None, None)
-    except (AttributeError, TypeError):
-        return (None, None)
+def _closure_contents(func: typing.Callable) -> typing.Iterator[typing.Any]:
+    """What a decorated function holds in its closure, including decorators between it and `@memoize`."""
+    seen: typing.Optional[typing.Callable] = func
+    while seen is not None:
+        for cell in getattr(seen, "__closure__", None) or ():
+            try:
+                yield cell.cell_contents
+            except ValueError:  # an empty cell
+                continue
+        seen = getattr(seen, "__wrapped__", None)
+
+
+def _extract_client(func: typing.Callable) -> typing.Optional[api.APIClient]:
+    """The APIClient that a decorated function sends its requests with, if there is one."""
+    return next((item for item in _closure_contents(func) if isinstance(item, api.APIClient)), None)
+
+
+def _client_scope(client: api.APIClient, headers: typing.Any) -> str:
+    """
+    The part of a cache key that identifies the API, and the caller.
+
+    Two clients can have the same paths, and share a cache backend. Headers can also change a
+    response, above all `Authorization`: without them in the key, one user gets another's data.
+    They can hold secrets, so only their digest is in the key.
+    """
+    # A function can have a parameter of its own called `headers`, with any type
+    request_headers = headers if isinstance(headers, dict) else {}
+    merged = {name.lower(): value for name, value in {**client.config.headers, **request_headers}.items()}
+    if not merged:
+        return client.config.base_url.rstrip("/")
+    digest = hashlib.sha256(json.dumps(sorted(merged.items()), default=str).encode()).hexdigest()[:16]
+    return f"{digest}@{client.config.base_url.rstrip('/')}"
 
 
 def _extract_cache_backend(func: typing.Callable) -> CacheBackend:
-    try:
-        closure = getattr(func, "__closure__", None)
-        if closure is None:
-            return _default_backend
-        for cell in closure:
-            cell_contents = cell.cell_contents
-            if isinstance(cell_contents, api.APIClient):
-                backend = cell_contents.config.cache_backend
-                # Use config backend if it is set
-                return backend if backend is not None else _default_backend
-    except (AttributeError, TypeError):
-        return _default_backend
+    client = _extract_client(func)
+    # Use config backend if it is set
+    if client is not None and client.config.cache_backend is not None:
+        return client.config.cache_backend
     return _default_backend

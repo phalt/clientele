@@ -27,7 +27,8 @@ class PreparedCall(pydantic.BaseModel):
     call_arguments: dict[str, typing.Any]
     url_path: str
     query_params: dict[str, typing.Any] | None
-    data_payload: dict[str, typing.Any] | None
+    # Any JSON value (a list of models is sent as an array), or an EncodedBody
+    data_payload: typing.Any
     headers_override: dict[str, str] | None
     result_annotation: typing.Any
 
@@ -48,11 +49,14 @@ class RequestContext(pydantic.BaseModel):
     func: typing.Callable[..., typing.Any]
     signature: inspect.Signature
     type_hints: dict[str, typing.Any]
-    response_map: typing.Mapping[int, type[typing.Any] | None] | None = None
+    # Values are checked by _validate_response_map. They can be a union, which isn't a `type`.
+    response_map: typing.Mapping[int, typing.Any] | None = None
     response_parser: (
         typing.Callable[[http_response.Response], typing.Any] | typing.Callable[[str], typing.Any] | None
     ) = None
     streaming: bool = False
+    # How the body is encoded. None is JSON.
+    content_type: str | None = None
     query_alias_map: dict[str, str] = {}
 
 
@@ -135,11 +139,14 @@ def _extract_query_alias_map(type_hints: dict[str, typing.Any]) -> dict[str, str
     """
     alias_map: dict[str, str] = {}
     for name, annotation in type_hints.items():
-        if typing.get_origin(annotation) is not typing.Annotated:
-            continue
-        for meta in getattr(annotation, "__metadata__", ()):
-            if isinstance(meta, Query):
-                alias_map[name] = meta.alias
+        # `Annotated[...]` can also be inside a union, such as `Optional[Annotated[...]]`
+        is_union = typing.get_origin(annotation) is typing.Union
+        for candidate in typing.get_args(annotation) if is_union else (annotation,):
+            if typing.get_origin(candidate) is not typing.Annotated:
+                continue
+            for meta in getattr(candidate, "__metadata__", ()):
+                if isinstance(meta, Query):
+                    alias_map[name] = meta.alias
     return alias_map
 
 
@@ -152,6 +159,7 @@ def build_request_context(
     | typing.Callable[[str], typing.Any]
     | None = None,
     streaming: bool = False,
+    content_type: str | None = None,
 ) -> RequestContext:
     signature = inspect.signature(func)
     # Get type hints with proper handling of forward references
@@ -194,12 +202,33 @@ def build_request_context(
         response_map=response_map,
         response_parser=response_parser,
         streaming=streaming,
+        content_type=content_type,
         query_alias_map=_extract_query_alias_map(type_hints),
     )
 
 
+def _union_members(annotation: typing.Any) -> list[typing.Any]:
+    """The members of a union, with or without `Annotated[..., Field(discriminator=...)]`, or an empty list."""
+    if typing.get_origin(annotation) is typing.Annotated:
+        annotation = typing.get_args(annotation)[0]
+    if typing.get_origin(annotation) in (typing.Union, types.UnionType):
+        return list(typing.get_args(annotation))
+    return []
+
+
+def _is_response_model(annotation: typing.Any) -> bool:
+    """True for a Pydantic model, a TypedDict, a list of models, or a union of these."""
+    if members := _union_members(annotation):
+        return all(_is_response_model(member) for member in members)
+    return (
+        type_utils.is_pydantic_model(annotation)
+        or type_utils.is_typeddict(annotation)
+        or type_utils.is_list_of_pydantic_model(annotation)
+    )
+
+
 def _validate_response_map(
-    response_map: typing.Mapping[int, type[typing.Any] | None],
+    response_map: typing.Mapping[int, typing.Any],
     func: typing.Callable[..., typing.Any],
     type_hints: dict[str, typing.Any],
 ) -> None:
@@ -217,11 +246,7 @@ def _validate_response_map(
     for status_code, model_class in response_map.items():
         if model_class is None:
             continue
-        if not (
-            type_utils.is_pydantic_model(model_class)
-            or type_utils.is_typeddict(model_class)
-            or type_utils.is_list_of_pydantic_model(model_class)
-        ):
+        if not _is_response_model(model_class):
             raise ValueError(
                 f"response_map value for status code {status_code} must be a Pydantic BaseModel subclass or TypedDict"
             )
@@ -241,8 +266,10 @@ def _validate_response_map(
                     f"Please add 'None' to the 'result' parameter type of '{func_name}'."
                 )
             continue
-        if model_class not in result_types:
-            missing_model = model_class.__name__
+        # `(A | B) | C` is the same type as `A | B | C`, so look for a union's members too
+        members = _union_members(model_class)
+        if model_class not in result_types and not (members and all(m in result_types for m in members)):
+            missing_model = getattr(model_class, "__name__", str(model_class))
             func_name = getattr(func, "__name__", "<function>")
             raise ValueError(
                 f"Response model '{missing_model}' for status code {status_code} "

@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: {title: Responses with several media types, version: "1"}
+paths:
+  /report:
+    get:
+      operationId: get_report
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Report"}}
+            application/xml: {schema: {$ref: "#/components/schemas/XmlReport"}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+components:
+  schemas:
+    Report: {type: object, required: [rows], properties: {rows: {type: integer}}}
+    XmlReport: {type: object, required: [row], properties: {row: {type: string}}}
+    Error: {type: object, required: [message], properties: {message: {type: string}}}

@@ -1,9 +1,12 @@
 import functools
+import json
 import keyword
 import os
 import pathlib
 import re
+import typing
 
+import pydantic
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
 
 from clientele import settings
@@ -26,41 +29,49 @@ def default_env_prefix(output_dir: str) -> str:
     return f"{name}_" if name else ""
 
 
+# Names that generated modules already use. A component, or an operation, with one of
+# these names would replace the import or the client that the rest of the module needs.
+RESERVED_CLASS_NAMES = frozenset([*keyword.kwlist, "DecimalNumber", "ListResponse"])
+RESERVED_FUNCTION_NAMES = frozenset(
+    [*keyword.kwlist, "client", "clientele_api", "datetime", "decimal", "schemas", "typing", "uuid"]
+)
+
+
+def string_literal(value: str) -> str:
+    """Python source for a string, in double quotes, with anything special escaped."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def docstring_text(text: str) -> str:
+    """Escape text so that it can't end, or put an invalid escape in, a triple-quoted docstring."""
+    return text.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+
+
+def unique_name(name: str, taken: typing.Container[str]) -> str:
+    """Return `name`, or `name_2`, `name_3`, ... if it's taken."""
+    candidate, suffix = name, 2
+    while candidate in taken:
+        candidate, suffix = f"{name}_{suffix}", suffix + 1
+    return candidate
+
+
 def get_client_project_directory_path(output_dir: str) -> str:
     """
-    Returns a dot-notation path for the client directory.
+    Returns a dot-notation path for the client directory, for absolute imports.
     Assumes that the `clientele` command is being run in the
-    project root directory.
+    project root directory, and that a trailing slash marks a package path.
 
-    For absolute paths, returns an empty string (which will result in
-    relative imports being used).
+    Returns an empty string when relative imports must be used instead: for an output
+    directory without a trailing slash, an absolute path, or a path that isn't a valid
+    dotted module name (such as `./out/` or `my-client/`).
     """
-    # If it's an absolute path, return empty string for relative imports
-    if os.path.isabs(output_dir):
+    if os.path.isabs(output_dir) or not output_dir.endswith(os.sep):
         return ""
 
-    # Check if path has trailing slash
-    has_trailing_slash = output_dir.endswith(os.sep)
-
-    # Split the path by separator
-    parts = output_dir.split(os.sep)
-
-    # Filter out empty parts
-    parts = [p for p in parts if p]
-
-    # If no trailing slash, remove the last component (the directory name)
-    # If trailing slash, include all components
-    if not has_trailing_slash and len(parts) > 1:
-        parts = parts[:-1]
-    elif not has_trailing_slash and len(parts) == 1:
-        # Single directory with no trailing slash means no parent
+    parts = [p for p in output_dir.split(os.sep) if p]
+    if not all(part.isidentifier() and not keyword.iskeyword(part) for part in parts):
         return ""
-
-    # Return the path as a Python module path
-    if parts:
-        return ".".join(parts)
-
-    return ""
+    return ".".join(parts)
 
 
 # String `format`s that map to a Python type pydantic parses from the JSON string.
@@ -71,6 +82,7 @@ STRING_FORMAT_TYPES = {
     "date": "datetime.date",
     "time": "datetime.time",
     "duration": "datetime.timedelta",
+    "binary": "bytes",
 }
 
 
@@ -99,8 +111,11 @@ def class_name_titled(input_str: str) -> str:
     if " " in input_str:
         # Capitalize all the spaces
         input_str = input_str.title()
-    # Remove all the spaces!
-    return input_str.replace(" ", "")
+    # Remove all the spaces, and anything else that can't be in a Python name
+    name = "".join(c for c in input_str if f"_{c}".isidentifier())
+    if name[:1].isdigit():
+        name = f"_{name}"
+    return f"{name}_" if name in RESERVED_CLASS_NAMES else name
 
 
 @functools.lru_cache(maxsize=256)
@@ -112,7 +127,7 @@ def snake_case_prop(input_str: str) -> str:
     # Sanitize: replace special chars and keep only valid Python identifier characters
     trans_table = str.maketrans({">": "", "<": "", "-": "_", ".": "_", "/": "_", " ": "_"})
     result = input_str.translate(trans_table)
-    result = "".join(c for c in result if c.isalnum() or c == "_")
+    result = "".join(c for c in result if f"_{c}".isidentifier())
 
     # Handle empty or digit-starting identifiers
     if not result:
@@ -134,11 +149,55 @@ def snake_case_prop(input_str: str) -> str:
         # Only strip leading underscores if we didn't intentionally add one for digit-starting identifier
         if not prepend_underscore:
             result = result.lstrip("_")
+            if result[:1].isdigit():
+                result = f"_{result}"
 
     return result
 
 
+@functools.lru_cache(maxsize=256)
+def model_field_name(property_name: str) -> str:
+    """
+    The pydantic field name for an API property.
+
+    This is `snake_case_prop`, except for names that pydantic doesn't accept as a field:
+    a leading underscore (e.g. from "2fa"), or one of its own `model_...` attributes.
+    """
+    name = snake_case_prop(property_name)
+    if name.startswith("_"):
+        return f"field{name}"
+    if name.startswith("model_") and hasattr(pydantic.BaseModel, name):
+        return f"{name}_"
+    return name
+
+
+def discriminated_components(members: list[dict]) -> list[str]:
+    """
+    The components in a union that pydantic can select by a discriminator.
+
+    It needs at least two members, and each one must be a model. If not, the list is empty.
+    """
+    refs = {member.get("$ref") for member in members}
+    if None in refs or len(refs) < 2:
+        return []
+    return [schema_ref(member["$ref"]) for member in members]
+
+
+def discriminated_union(union_type: str, members: list[dict], property_name: str) -> str:
+    """
+    Annotate a union with its discriminator.
+
+    Without one that pydantic can use, return the union as it is: pydantic picks the member
+    that fits best.
+    """
+    if not discriminated_components(members):
+        return union_type
+    return f'typing.Annotated[{union_type}, pydantic.Field(discriminator="{model_field_name(property_name)}")]'
+
+
 def _split_upper(s):
+    if not s:
+        return ""
     res = re.findall(".[^A-Z]*", s)
     if len(res) > 1:
         return "_".join(res)
@@ -155,8 +214,14 @@ def _snake_case(s):
 
 def get_func_name(operation: dict, path: str) -> str:
     if operation.get("operationId"):
-        return _snake_case(operation["operationId"].split("__")[0])
-    return _snake_case(path)
+        name = _snake_case(operation["operationId"].split("__")[0])
+    else:
+        name = _snake_case(path)
+    # Anything else that can't be in a Python name, such as the ":" of "jobs:list"
+    name = re.sub(r"\W", "_", name) or "root"
+    if name[0].isdigit():
+        name = f"_{name}"
+    return f"{name}_" if name in RESERVED_FUNCTION_NAMES else name
 
 
 def get_type(t):
@@ -185,7 +250,7 @@ def get_type(t):
         # Check for discriminator and wrap with Annotated if present
         if discriminator := t.get("discriminator"):
             if property_name := discriminator.get("propertyName"):
-                result = f'typing.Annotated[{result}, pydantic.Field(discriminator="{property_name}")]'
+                result = discriminated_union(result, one_of, property_name)
 
         # Apply nullable wrapper if needed
         if t_nullable:
@@ -294,17 +359,32 @@ def get_param_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, param: dict) -> 
     return cicerone_compat.parameter_to_dict(param_obj)
 
 
-@functools.lru_cache(maxsize=128)
-def response_ref(ref: str) -> str:
-    return ref.replace("#/components/responses/", "")
+def _resolve_component(components: dict, prefix: str, ref: str) -> typing.Any:
+    """Look up a component, and follow it if it's a reference to another one."""
+    seen: set[str] = set()
+    while ref and ref not in seen:
+        seen.add(ref)
+        component = components.get(ref.replace(prefix, ""))
+        ref = cicerone_compat.get_pydantic_extra(component, "$ref")
+        if not ref:
+            return component
+    return None
 
 
 def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
     """Get a `#/components/responses/...` response and convert to dict using centralized compat layer."""
-    response_obj = spec.components.responses.get(response_ref(ref))
+    response_obj = _resolve_component(spec.components.responses, "#/components/responses/", ref)
     if response_obj is None:
         return {}
     return cicerone_compat.response_to_dict(response_obj)
+
+
+def get_request_body_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
+    """Get a `#/components/requestBodies/...` request body and convert to dict using centralized compat layer."""
+    request_body_obj = _resolve_component(spec.components.request_bodies, "#/components/requestBodies/", ref)
+    if request_body_obj is None:
+        return {}
+    return cicerone_compat.request_body_to_dict(request_body_obj)
 
 
 def get_schema_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:

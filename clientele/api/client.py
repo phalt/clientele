@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import enum
 import functools
 import inspect
 import re
@@ -15,6 +16,7 @@ import pydantic_core
 from clientele.api import config as api_config
 from clientele.api import exceptions as api_exceptions
 from clientele.api import request_context, stream, type_utils
+from clientele.http import body as http_body
 from clientele.http import httpx_backend
 from clientele.http import response as http_response
 
@@ -31,8 +33,11 @@ def _serialise_param(value: typing.Any) -> typing.Any:
     Serialise date/time/duration/UUID values the way pydantic does in JSON (ISO 8601), so
     a `datetime` is sent as `2026-01-02T03:04:05Z` rather than `str()`'s
     `2026-01-02 03:04:05+00:00` and a `timedelta` as `P1D` rather than `1 day, 0:00:00`.
+    An enum member is sent as its value, not as `str()`'s `Colour.RED`.
     Lists (repeated query params) are serialised item by item; other values are unchanged.
     """
+    if isinstance(value, enum.Enum):
+        return _serialise_param(value.value)
     if isinstance(value, _ISO_TYPES):
         return pydantic_core.to_jsonable_python(value)
     if isinstance(value, (list, tuple)):
@@ -40,7 +45,19 @@ def _serialise_param(value: typing.Any) -> typing.Any:
     return value
 
 
+def _serialise_query(query: dict[str, typing.Any] | None) -> dict[str, typing.Any] | None:
+    """Serialise query values, and leave out the None ones so they don't add empty parameters to the URL."""
+    if not query:
+        return query
+    return {k: _serialise_param(v) for k, v in query.items() if v is not None}
+
+
 _INJECTED_PARAMS = frozenset({"result", "response"})
+
+
+def public_signature(signature: inspect.Signature) -> inspect.Signature:
+    """The signature that callers see: without the parameters clientele injects."""
+    return signature.replace(parameters=[p for n, p in signature.parameters.items() if n not in _INJECTED_PARAMS])
 
 
 class APIClient:
@@ -116,9 +133,10 @@ class APIClient:
         path: str,
         *,
         response_map: typing.Mapping[int, type[typing.Any] | None],
-        data: dict[str, typing.Any] | pydantic.BaseModel | None = None,
+        data: dict[str, typing.Any] | list[typing.Any] | pydantic.BaseModel | str | bytes | None = None,
         query: dict[str, typing.Any] | None = None,
         headers: dict[str, str] | None = None,
+        content_type: str | None = None,
         **path_params: typing.Any,
     ) -> typing.Any:
         """
@@ -133,14 +151,15 @@ class APIClient:
             data: Request body payload (for POST, PUT, etc.)
             query: Query parameters (optional)
             headers: Additional request headers (optional)
+            content_type: How to encode the body: JSON by default, a form, or raw content (optional)
             **path_params: Path parameters to substitute in the URL path
         """
         url_path = self._substitute_path(path, path_params)
-        data_payload = self._prepare_data_payload(data)
+        data_payload = self._prepare_data_payload(data, content_type)
         response = self._send_request(
             method=method,
             url=url_path,
-            query_params=query,
+            query_params=_serialise_query(query),
             data_payload=data_payload,
             headers_override=headers,
             response_map=response_map,
@@ -157,9 +176,10 @@ class APIClient:
         path: str,
         *,
         response_map: typing.Mapping[int, type[typing.Any] | None],
-        data: dict[str, typing.Any] | pydantic.BaseModel | None = None,
+        data: dict[str, typing.Any] | list[typing.Any] | pydantic.BaseModel | str | bytes | None = None,
         query: dict[str, typing.Any] | None = None,
         headers: dict[str, str] | None = None,
+        content_type: str | None = None,
         **path_params: typing.Any,
     ) -> typing.Any:
         """
@@ -174,14 +194,15 @@ class APIClient:
             data: Request body payload (for POST, PUT, etc.)
             query: Query parameters (optional)
             headers: Additional request headers (optional)
+            content_type: How to encode the body: JSON by default, a form, or raw content (optional)
             **path_params: Path parameters to substitute in the URL path
         """
         url_path = self._substitute_path(path, path_params)
-        data_payload = self._prepare_data_payload(data)
+        data_payload = self._prepare_data_payload(data, content_type)
         response = await self._send_request_async(
             method=method,
             url=url_path,
-            query_params=query,
+            query_params=_serialise_query(query),
             data_payload=data_payload,
             headers_override=headers,
             response_map=response_map,
@@ -192,13 +213,20 @@ class APIClient:
             response_map=response_map,
         )
 
-    def _prepare_data_payload(
-        self, data: dict[str, typing.Any] | pydantic.BaseModel | None
-    ) -> dict[str, typing.Any] | None:
+    def _prepare_data_payload(self, data: typing.Any, content_type: str | None = None) -> typing.Any:
+        """
+        Convert a request body, and everything inside it, to values that JSON can hold. A body with
+        another content type is encoded here.
+        """
+        if content_type is not None and data is not None and not http_body.is_json(content_type):
+            return http_body.encode(data, content_type, exclude_unset=self.config.request_body_exclude_unset)
         if isinstance(data, pydantic.BaseModel):
             return self._dump_body(data)
-
-        return data
+        if isinstance(data, dict):
+            return {key: self._prepare_data_payload(value) for key, value in data.items()}
+        if isinstance(data, (list, tuple)):
+            return [self._prepare_data_payload(item) for item in data]
+        return pydantic_core.to_jsonable_python(data)
 
     def _dump_body(self, model: pydantic.BaseModel) -> dict[str, typing.Any]:
         """Serialise a request body model. Fields left at their defaults are included unless
@@ -232,6 +260,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | None = None,
         streaming_response: bool = False,
+        content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "POST",
@@ -239,6 +268,7 @@ class APIClient:
             response_map=response_map,
             response_parser=response_parser,
             streaming_response=streaming_response,
+            content_type=content_type,
         )
 
     def put(
@@ -250,6 +280,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | None = None,
         streaming_response: bool = False,
+        content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "PUT",
@@ -257,6 +288,7 @@ class APIClient:
             response_map=response_map,
             response_parser=response_parser,
             streaming_response=streaming_response,
+            content_type=content_type,
         )
 
     def patch(
@@ -268,6 +300,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | None = None,
         streaming_response: bool = False,
+        content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "PATCH",
@@ -275,6 +308,7 @@ class APIClient:
             response_map=response_map,
             response_parser=response_parser,
             streaming_response=streaming_response,
+            content_type=content_type,
         )
 
     def delete(
@@ -286,6 +320,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | None = None,
         streaming_response: bool = False,
+        content_type: str | None = None,
     ) -> typing.Callable[[typing.Callable[typing.Concatenate[typing.Any, _P], _R]], typing.Callable[_P, _R]]:
         return self._create_decorator(  # type: ignore[return-value]
             "DELETE",
@@ -293,6 +328,7 @@ class APIClient:
             response_map=response_map,
             response_parser=response_parser,
             streaming_response=streaming_response,
+            content_type=content_type,
         )
 
     def _create_decorator(
@@ -305,6 +341,7 @@ class APIClient:
         | typing.Callable[[str], typing.Any]
         | None = None,
         streaming_response: bool = False,
+        content_type: str | None = None,
     ) -> typing.Callable[[typing.Any], typing.Any]:
         def decorator(func: typing.Any) -> typing.Any:
             context = request_context.build_request_context(
@@ -314,13 +351,13 @@ class APIClient:
                 response_map=response_map,
                 response_parser=response_parser,
                 streaming=streaming_response,
+                content_type=content_type,
             )
 
             # Build a public signature (without injected params) for IDE support
             # and runtime tools like the cache key generator. The full signature
             # is stored on context for internal injection in _finalise_call.
-            public_params = [p for n, p in context.signature.parameters.items() if n not in _INJECTED_PARAMS]
-            public_sig = context.signature.replace(parameters=public_params)
+            public_sig = public_signature(context.signature)
 
             if inspect.iscoroutinefunction(func):
 
@@ -365,9 +402,7 @@ class APIClient:
         # Bind against the public signature (injected params removed) so that
         # positional args from callers map to the correct parameters. The full
         # signature is kept on context for injection in _finalise_call.
-        public_params = [p for n, p in context.signature.parameters.items() if n not in _INJECTED_PARAMS]
-        public_sig = context.signature.replace(parameters=public_params)
-        bound_arguments = public_sig.bind_partial(*args, **recognized_kwargs)
+        bound_arguments = public_signature(context.signature).bind_partial(*args, **recognized_kwargs)
         bound_arguments.apply_defaults()
         call_arguments = bound_arguments.arguments
         # Note: extra_kwargs are NOT added to call_arguments - they're for query params only
@@ -402,11 +437,9 @@ class APIClient:
             if context.query_alias_map:
                 query_params = {context.query_alias_map.get(k, k): v for k, v in query_params.items()}
 
-        # Filter out None values from query params to avoid adding empty parameters to the URL
-        if query_params:
-            query_params = {k: _serialise_param(v) for k, v in query_params.items() if v is not None}
+        query_params = _serialise_query(query_params)
 
-        data_payload: dict[str, typing.Any] | None = None
+        data_payload: typing.Any = None
         if context.method in {"POST", "PUT", "PATCH", "DELETE"}:
             # Fetch 'data' payload for methods that support a body
             data_param = context.signature.parameters.get("data")
@@ -414,16 +447,16 @@ class APIClient:
 
             # Check if data is in call_arguments or extra_kwargs (for endpoints without explicit signatures)
             if "data" in call_arguments:
-                data_payload = self._prepare_body(call_arguments, data_param, data_annotation)
+                data_payload = self._prepare_body(call_arguments, data_param, data_annotation, context.content_type)
             elif "data" in extra_kwargs:
                 # For endpoints without explicit signatures, data comes from extra_kwargs
                 temp_args = {"data": extra_kwargs.pop("data")}
                 # Create a minimal data parameter if none exists
                 if data_param is None:
                     data_param = inspect.Parameter("data", inspect.Parameter.KEYWORD_ONLY)
-                data_payload = self._prepare_body(temp_args, data_param, data_annotation)
+                data_payload = self._prepare_body(temp_args, data_param, data_annotation, context.content_type)
             else:
-                data_payload = self._prepare_body(call_arguments, data_param, data_annotation)
+                data_payload = self._prepare_body(call_arguments, data_param, data_annotation, context.content_type)
 
         url_path = self._substitute_path(context.path_template, path_params)
         result_annotation = context.type_hints.get("result", inspect._empty)
@@ -487,8 +520,7 @@ class APIClient:
             "params": prepared.query_params,
             "headers": headers,
         }
-        if prepared.data_payload is not None:
-            request_kwargs["json"] = prepared.data_payload
+        self._add_body(request_kwargs, prepared.data_payload)
 
         if self.config.logger is not None:
             self.config.logger.debug(f"HTTP Streaming Request: {context.method} {prepared.url_path}")
@@ -555,8 +587,7 @@ class APIClient:
             "params": prepared.query_params,
             "headers": headers,
         }
-        if prepared.data_payload is not None:
-            request_kwargs["json"] = prepared.data_payload
+        self._add_body(request_kwargs, prepared.data_payload)
 
         if self.config.logger is not None:
             self.config.logger.debug(f"HTTP Streaming Request: {context.method} {prepared.url_path}")
@@ -589,8 +620,12 @@ class APIClient:
             raise
 
     def _prepare_body(
-        self, call_arguments: dict[str, typing.Any], data_param: inspect.Parameter | None, data_annotation: typing.Any
-    ) -> dict[str, typing.Any] | None:
+        self,
+        call_arguments: dict[str, typing.Any],
+        data_param: inspect.Parameter | None,
+        data_annotation: typing.Any,
+        content_type: str | None = None,
+    ) -> typing.Any:
         if data_param is None:
             return None
 
@@ -598,23 +633,24 @@ class APIClient:
         if payload is None:
             return None
 
-        annotation = data_annotation
-        if annotation is inspect._empty:
-            return payload
-
         if isinstance(payload, pydantic.BaseModel):
-            return self._dump_body(payload)
+            pass
+        elif type_utils.is_pydantic_model(data_annotation):
+            payload = data_annotation.model_validate(payload)
+        elif type_utils.is_typeddict(data_annotation) and not isinstance(payload, dict):
+            raise TypeError(f"Expected dict for TypedDict {data_annotation.__name__}, got {type(payload).__name__}")
 
-        if type_utils.is_pydantic_model(annotation):
-            model_instance = annotation.model_validate(payload)
-            return self._dump_body(model_instance)
+        return self._prepare_data_payload(payload, content_type)
 
-        if type_utils.is_typeddict(annotation):
-            if not isinstance(payload, dict):
-                raise TypeError(f"Expected dict for TypedDict {annotation.__name__}, got {type(payload).__name__}")
-            return payload
-
-        return payload
+    @staticmethod
+    def _add_body(request_kwargs: dict[str, typing.Any], data_payload: typing.Any) -> None:
+        """Add a prepared body to the arguments of an HTTP backend."""
+        if isinstance(data_payload, http_body.EncodedBody):
+            headers = {k: v for k, v in request_kwargs["headers"].items() if k.lower() != "content-type"}
+            request_kwargs["headers"] = {**headers, "Content-Type": data_payload.content_type}
+            request_kwargs["data"] = data_payload.content
+        elif data_payload is not None:
+            request_kwargs["json"] = data_payload
 
     def _send_request(
         self,
@@ -622,15 +658,14 @@ class APIClient:
         method: str,
         url: str,
         query_params: dict[str, typing.Any] | None,
-        data_payload: dict[str, typing.Any] | None,
+        data_payload: typing.Any,
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
         headers = {**self.config.headers, **(headers_override or {})}
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
-        if data_payload is not None:
-            request_kwargs["json"] = data_payload
+        self._add_body(request_kwargs, data_payload)
 
         if self.config.http_backend is None:
             raise RuntimeError("HTTP backend is not configured.")
@@ -662,15 +697,14 @@ class APIClient:
         method: str,
         url: str,
         query_params: dict[str, typing.Any] | None,
-        data_payload: dict[str, typing.Any] | None,
+        data_payload: typing.Any,
         headers_override: dict[str, str] | None,
         response_map: typing.Mapping[int, type[typing.Any] | None] | None = None,
     ) -> http_response.Response:
         headers = {**self.config.headers, **(headers_override or {})}
 
         request_kwargs: dict[str, typing.Any] = {"params": query_params, "headers": headers}
-        if data_payload is not None:
-            request_kwargs["json"] = data_payload
+        self._add_body(request_kwargs, data_payload)
 
         if self.config.http_backend is None:
             raise RuntimeError("HTTP backend is not configured.")
@@ -730,7 +764,9 @@ class APIClient:
             payload = None
         else:
             # Default to JSON for API responses
-            content_type = response.headers.get("content-type", "").lower()
+            # (backends differ in the case of the header names they return)
+            headers = {name.lower(): value for name, value in response.headers.items()}
+            content_type = headers.get("content-type", "").lower()
             if "json" in content_type or not content_type:
                 # JSON content or no content-type specified - assume JSON
                 try:
@@ -789,6 +825,9 @@ class APIClient:
     def _substitute_path(self, path_template: str, values: dict[str, typing.Any]) -> str:
         def replacer(match: re.Match[str]) -> str:
             key = match.group(1)
-            return parse.quote(str(_serialise_param(values.get(key))), safe="")
+            value = _serialise_param(values.get(key))
+            if isinstance(value, bool):
+                value = "true" if value else "false"
+            return parse.quote(str(value), safe="")
 
         return _PATH_PARAM_PATTERN.sub(replacer, path_template)

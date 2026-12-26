@@ -58,7 +58,7 @@ class TestOneOfSchemas:
         schemas_file = tmp_path / "schemas.py"
         schemas_content = schemas_file.read_text()
 
-        assert 'PetRequest = typing.Annotated[Cat | Dog, pydantic.Field(discriminator="type")]' in schemas_content
+        assert 'PetRequest = typing.Annotated[Cat | Dog, pydantic.Field(discriminator="type_")]' in schemas_content
         assert "class Cat(pydantic.BaseModel):" in schemas_content
         assert "class Dog(pydantic.BaseModel):" in schemas_content
 

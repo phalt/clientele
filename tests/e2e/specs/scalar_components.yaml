@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info: {title: Components and responses that aren't objects, version: "1"}
+paths:
+  /string:
+    get:
+      operationId: get_string
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: string}}}}}
+  /integer:
+    get:
+      operationId: get_integer
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: integer}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /mapped-scalar:
+    get:
+      operationId: get_mapped_scalar
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/UserId"}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /unmapped-scalar:
+    get:
+      operationId: get_unmapped_scalar
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/UserId"}}}}
+        "404": {description: Missing}
+  /mapped-digit:
+    get:
+      operationId: get_mapped_digit
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/3dColour"}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /map:
+    get:
+      operationId: get_map
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: object, additionalProperties: {type: integer}}}}}}
+  /map-component:
+    post:
+      operationId: post_map_component
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Scores"}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Scores"}}}}}
+  /array:
+    post:
+      operationId: post_array
+      requestBody: {content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/User"}}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/User"}}}}}}
+  /union:
+    post:
+      operationId: post_union
+      requestBody:
+        content: {application/json: {schema: {oneOf: [{$ref: "#/components/schemas/User"}, {$ref: "#/components/schemas/Error"}]}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {oneOf: [{$ref: "#/components/schemas/User"}, {$ref: "#/components/schemas/Error"}]}}}}
+  /users/{id}:
+    get:
+      operationId: get_user
+      parameters: [{name: id, in: path, required: true, schema: {$ref: "#/components/schemas/UserId"}}]
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}}
+components:
+  schemas:
+    UserId: {type: string, format: uuid}
+    3dColour: {type: string, enum: [red]}
+    Age: {type: integer}
+    Anything: {}
+    Scores: {type: object, additionalProperties: {type: integer}}
+    User:
+      type: object
+      required: [id]
+      properties:
+        id: {$ref: "#/components/schemas/UserId"}
+        age: {$ref: "#/components/schemas/Age"}
+        scores: {$ref: "#/components/schemas/Scores"}
+        inline_scores: {type: object, additionalProperties: {type: integer}}
+        anything: {$ref: "#/components/schemas/Anything"}
+    Error: {type: object, required: [message], properties: {message: {type: string}}}

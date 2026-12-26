@@ -7,6 +7,7 @@ import pytest
 from pydantic import BaseModel
 
 from clientele.api import request_context
+from clientele.api.params import Query
 from clientele.http import response as http_response
 
 
@@ -448,3 +449,45 @@ class TestRequestContext:
         assert context.signature == sig
         assert context.type_hints == type_hints
         assert context.streaming is False
+
+
+class TestResponseMapUnions:
+    """A union of models can be one value of a response_map."""
+
+    Item = SampleModel | ErrorModel
+
+    @pytest.mark.parametrize(
+        ("model", "result"),
+        [
+            (Item, Item),
+            (Item, typing.Union[Item, SampleTypedDict]),
+            (typing.Annotated[Item, "tag"], typing.Union[typing.Annotated[Item, "tag"], SampleTypedDict]),
+        ],
+    )
+    def test_union_of_models_is_valid(self, model, result):
+        def func(result):
+            return result
+
+        request_context._validate_response_map({200: model}, func, {"result": result})
+
+    def test_union_with_a_plain_type_is_not_valid(self):
+        def func(result):
+            return result
+
+        with pytest.raises(ValueError, match="must be a Pydantic BaseModel subclass or TypedDict"):
+            request_context._validate_response_map({200: SampleModel | str}, func, {"result": SampleModel | str})
+
+    def test_every_member_must_be_in_the_result_type(self):
+        def func(result):
+            return result
+
+        with pytest.raises(ValueError, match="is not in the 'result' parameter's type annotation"):
+            request_context._validate_response_map({200: self.Item}, func, {"result": SampleModel})
+
+
+def test_query_alias_inside_optional():
+    """Python 3.10 wraps the annotation of a parameter that is None by default in `Optional`."""
+    annotated = typing.Annotated[str | None, Query(alias="orderBy")]
+    type_hints = {"order_by": typing.Optional[annotated], "sort": annotated, "plain": str}
+
+    assert request_context._extract_query_alias_map(type_hints) == {"order_by": "orderBy", "sort": "orderBy"}

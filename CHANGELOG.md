@@ -13,6 +13,73 @@
 - `typing_extensions.TypedDict` classes are now treated as TypedDicts, so they work in `response_map` and get the same "Expected dict" `TypeError` as `typing.TypedDict`. On Python 3.11, use them for TypedDicts nested in other types, such as `list[UserDict]`. `typing-extensions` is now a declared dependency; it was already installed with pydantic.
 - Generated clients get the same field names whichever Python runs `clientele generate`: a property named `type` is now `type_` on 3.11 too, as it already was on 3.12 and later.
 
+**Caching**
+
+- **Behaviour change:** `@cache.memoize` no longer returns one API's response to a client of another API. The default key now has the base URL, so existing entries in a persistent cache are not used after the upgrade.
+- **Behaviour change:** `@cache.memoize` no longer returns one user's response to another. The default key now has a digest of the headers, if there are any. A header that changes on every request (e.g. a request ID) stops the cache from working: use `key=` for these.
+- `@cache.memoize` no longer ignores positional arguments when a call has an extra query argument.
+- `@cache.memoize` works above `@retries.retry`.
+- `@cache.memoize` accepts lists and dicts of dates, and models that contain them.
+- **Behaviour change:** two functions that call the same path no longer share a cache entry. They can return different types. The default key now has the name of the function.
+
+**Generated clients**
+
+- Fix clients that couldn't be imported because of an output path without a trailing slash (`a/b`), or with `./` or `-` in it.
+- Read unquoted response codes (`200:`) in YAML.
+- Read an unquoted API version (`version: 1.0`) in YAML.
+- Read OpenAPI documents as UTF-8 on every platform.
+- Read OpenAPI 3.1 types in shared parameters, shared responses and the parameters of a path.
+- Use all the types of `type: [string, integer]`, not only the first.
+- Use the JSON schema of a response that has several media types, not the last one.
+- Fix clients that couldn't be imported because of a `default`, `2XX`, `4XX` or `5XX` response next to other responses. `2XX` (or `default`, without a 2xx code) is the success response; the others raise an exception that has the response.
+- Fix clients that couldn't be imported because of quotes or backslashes in enum values, property names and paths.
+- Fix clients that couldn't be imported because of quotes or backslashes in descriptions.
+- Fix integer enums, which were generated as strings.
+- Fix enums that allow `null`, which had a member with the text `None`.
+- Fix clients that couldn't be imported because of an enum value such as `-a-`.
+- Fix clients that couldn't be imported because of a property that pydantic doesn't accept as a field name, e.g. `2fa` or `model_config`.
+- Fix properties that replaced each other, e.g. `fooBar` and `foo_bar`. The second is now `foo_bar_2`.
+- Fix clients that couldn't be imported because of a property with a character that Python names can't have, e.g. `m²`, or a digit after a dash.
+- Fix clients that couldn't be imported because of a property named after a module or type that the class uses, e.g. `uuid`.
+- Fix clients that couldn't be used because of a query parameter with the format `decimal`.
+- Fix query parameters that replaced each other, e.g. `created` and `created<`, or a path and a query parameter with one name. The second is now `created_2`.
+- Fix parameters named like one of clientele's own arguments, e.g. `result`, `data` or `query`. They now end with an underscore.
+- Fix operations that replaced each other, e.g. `GET` and `POST` of one path without an `operationId`. The second is now `users_post`.
+- Fix clients that couldn't be imported because of an operation name that isn't valid in Python, or that hides a name the module needs, e.g. `import`, `jobs:list` or `client`.
+- Fix clients that couldn't be imported because of a component name that isn't valid in Python, or that hides a name the module needs, e.g. `3dModel`, `None` or `ListResponse`.
+- Fix `allOf` losing properties from nested `allOf`, from parts without a `type`, and next to `allOf`.
+- Fix clients that couldn't be imported because of a discriminator that isn't snake_case, or is a reserved word (e.g. `petType`, `type`).
+- Fix clients that couldn't be imported because of a discriminator that is a plain `string`, or isn't in `required`.
+- Fix clients that couldn't be imported because of an enum in a `response_map`.
+- Fix responses that are a string, a number or a map, which were generated as empty models.
+- Fix request bodies that are an array, a map, a union, a string or a number, which were generated as empty models.
+- Fix components that are a string, a number, a map or have no type, which were generated as empty models.
+- Fix `requestBody` references being ignored.
+- Fix shared responses and request bodies that refer to another one.
+- Send form, file and raw request bodies as the document says, not as JSON. A `format: binary` property is now `bytes`, and a body that is neither JSON nor a form (e.g. `image/png`) is `str | bytes`.
+- Send a `type: number, format: decimal` property as a JSON number, not as a string. Its type is now `clientele.schemas.DecimalNumber`: a `decimal.Decimal` that is a number in JSON. JSON numbers are sent with the precision of a `float`.
+
+**Requests and responses**
+
+- `client.request()` and `client.arequest()` serialise query values as decorated functions do.
+- An enum member in a query or a path is sent as its value.
+- Every HTTP backend sends the same query for a `bool` (`true`) and a `Decimal`.
+- A `bool` in a path is sent as `true` or `false`, not `True` or `False`.
+- Every HTTP backend joins the base URL and the path with one slash.
+- The default backend keeps a query that is in the path when the call has more query arguments.
+- Request bodies can be, or contain, lists of models, dates and UUIDs.
+- Text responses that look like JSON are no longer parsed with the `requests`, `niquests` and `aiohttp` backends.
+- The `aiohttp` backend reads the charset of a response.
+- `HTTPStatusError` and `APIException` have a message, e.g. `HTTP 404 (GET https://api.example.com/users/1)`.
+- `FakeHTTPBackend` uses the most specific path that has a response in its queue.
+- The default backend no longer adds a slash to the GraphQL URL.
+- GraphQL functions accept positional arguments.
+- GraphQL functions accept `headers=`, as other functions do.
+- GraphQL variables can be, or contain, models, dates and UUIDs.
+- `response_map` accepts a union of models.
+- On Python 3.10, an optional query parameter with `Query(alias=...)` is sent with its alias.
+- Requests can send form, file and raw bodies: set `content_type`, e.g. `@client.post("/login", content_type="application/x-www-form-urlencoded")`. Custom HTTP backends get these bodies as `data` (bytes), not `json`.
+
 ## 3.0.0
 
 A major release: entries marked **Breaking**, **Behaviour change** or **Typing change** need attention when upgrading. Regenerate your clients and review the diff; an existing `config.py` is never overwritten.

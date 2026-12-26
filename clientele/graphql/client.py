@@ -6,6 +6,7 @@ import inspect
 import typing
 
 from clientele.api import APIClient, request_context
+from clientele.api.client import public_signature
 
 _P = typing.ParamSpec("_P")
 _R = typing.TypeVar("_R")
@@ -98,14 +99,14 @@ class GraphQLClient(APIClient):
                 async def async_wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
                     return await self._execute_graphql_async(context, graphql_string, args, kwargs)
 
-                setattr(async_wrapper, "__signature__", context.signature)
+                setattr(async_wrapper, "__signature__", public_signature(context.signature))
                 return async_wrapper
 
             @functools.wraps(func)
             def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
                 return self._execute_graphql_sync(context, graphql_string, args, kwargs)
 
-            setattr(wrapper, "__signature__", context.signature)
+            setattr(wrapper, "__signature__", public_signature(context.signature))
             return wrapper
 
         return decorator
@@ -118,11 +119,11 @@ class GraphQLClient(APIClient):
         kwargs: dict[str, typing.Any],
     ) -> typing.Any:
         """Execute a synchronous GraphQL request."""
-        variables = self._extract_variables(context, args, kwargs)
+        bound, headers = self._bind_arguments(context, args, kwargs)
 
         payload = {
             "query": graphql_string,
-            "variables": variables,
+            "variables": self._extract_variables(bound),
         }
 
         response = self._send_request(
@@ -130,7 +131,7 @@ class GraphQLClient(APIClient):
             url=context.path_template,
             query_params=None,
             data_payload=payload,
-            headers_override=kwargs.get("headers") if "headers" not in context.signature.parameters else None,
+            headers_override=headers,
             response_map=context.response_map,
         )
 
@@ -140,8 +141,6 @@ class GraphQLClient(APIClient):
             response_map=context.response_map,
         )
 
-        bound = context.signature.bind_partial(*args, **kwargs)
-        bound.apply_defaults()
         call_args = dict(bound.arguments)
 
         if "result" in context.signature.parameters:
@@ -159,11 +158,11 @@ class GraphQLClient(APIClient):
         kwargs: dict[str, typing.Any],
     ) -> typing.Any:
         """Execute an asynchronous GraphQL request."""
-        variables = self._extract_variables(context, args, kwargs)
+        bound, headers = self._bind_arguments(context, args, kwargs)
 
         payload = {
             "query": graphql_string,
-            "variables": variables,
+            "variables": self._extract_variables(bound),
         }
 
         response = await self._send_request_async(
@@ -171,7 +170,7 @@ class GraphQLClient(APIClient):
             url=context.path_template,
             query_params=None,
             data_payload=payload,
-            headers_override=kwargs.get("headers") if "headers" not in context.signature.parameters else None,
+            headers_override=headers,
             response_map=context.response_map,
         )
 
@@ -181,8 +180,6 @@ class GraphQLClient(APIClient):
             response_map=context.response_map,
         )
 
-        bound = context.signature.bind_partial(*args, **kwargs)
-        bound.apply_defaults()
         call_args = dict(bound.arguments)
 
         if "result" in context.signature.parameters:
@@ -192,26 +189,28 @@ class GraphQLClient(APIClient):
 
         return await context.func(**call_args)
 
-    def _extract_variables(
-        self,
-        context: request_context.RequestContext,
-        args: tuple[typing.Any, ...],
-        kwargs: dict[str, typing.Any],
-    ) -> dict[str, typing.Any]:
+    @staticmethod
+    def _bind_arguments(
+        context: request_context.RequestContext, args: tuple[typing.Any, ...], kwargs: dict[str, typing.Any]
+    ) -> tuple[inspect.BoundArguments, dict[str, str] | None]:
+        """
+        Match the caller's arguments to the function's parameters.
+
+        Returns them with the `headers` for this request, unless the function has its own `headers` parameter.
+        """
+        headers = None
+        if "headers" not in context.signature.parameters:
+            kwargs = dict(kwargs)
+            headers = kwargs.pop("headers", None)
+        bound = public_signature(context.signature).bind_partial(*args, **kwargs)
+        bound.apply_defaults()
+        return bound, headers
+
+    def _extract_variables(self, bound: inspect.BoundArguments) -> dict[str, typing.Any]:
         """
         Extract GraphQL variables from function arguments.
 
-        Excludes 'result', and 'response' which are special parameters.
         Filters out None values to follow GraphQL best practices.
         """
-        bound = context.signature.bind_partial(*args, **kwargs)
-        bound.apply_defaults()
-
-        variables = {}
-        for param_name, param_value in bound.arguments.items():
-            if param_name not in ("result", "response", "self"):
-                # Only include non-None values to follow GraphQL conventions
-                if param_value is not None:
-                    variables[param_name] = param_value
-
-        return variables
+        variables = {name: value for name, value in bound.arguments.items() if name != "self" and value is not None}
+        return self._prepare_data_payload(variables)

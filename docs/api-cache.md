@@ -132,17 +132,22 @@ user = await get_user(id=123)  # Cached!
 Cache keys are automatically generated from:
 
 1. **HTTP method** - Prepended to the key (e.g., `GET:`)
-2. **Path template** - The API endpoint path
-3. **Function parameters** - Sorted alphabetically for consistency
+2. **Function** - The module and name of the decorated function, because two functions can call one path and return different types
+3. **Headers** - A digest of the client's and the request's headers, if there are any, so users with different credentials never share a response
+4. **Base URL and path template** - The API endpoint
+5. **Function parameters** - Sorted alphabetically for consistency
 
 Example cache keys:
 
 ```python
 # GET /pokemon/{id} with id=25
-# Key: "GET:/pokemon/{id}:id=25"
+# Key: "GET:my_app.clients.get_pokemon:https://pokeapi.co/api/v2/pokemon/{id}:id=25"
 
 # GET /search with query="python", limit=10
-# Key: "GET:/search:limit=10:query=python"
+# Key: "GET:my_app.clients.search:https://api.example.com/search:limit=10:query=python"
+
+# The same request with headers
+# Key: "GET:my_app.clients.search:0f1c2d3e4a5b6c7d@https://api.example.com/search:limit=10:query=python"
 ```
 
 ### Excluded Parameters

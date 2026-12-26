@@ -48,6 +48,9 @@ test-requests-urllib3:  ## Run the requests backend tests with the real urllib3,
 	uv run --isolated --no-project --with-editable . --with requests --with responses --with pytest --with pytest-asyncio --with pytest-httpserver --with pytest-httpx2 \
 		pytest tests/http/backends/test_requests_backend.py
 
+test-e2e:  ## Run the end-to-end tests, and build and install the wheel
+	uv run pytest tests/e2e -m "install or not install"
+
 shell:  ## Run an ipython shell
 	uv run ipython
 

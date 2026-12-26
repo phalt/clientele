@@ -42,6 +42,14 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
 
     from clientele.generators.cicerone_compat import normalize_openapi_31_spec
 
+    def with_string_keys(node):
+        # YAML reads an unquoted response code (`200:`) as a number, but OpenAPI keys are strings
+        if isinstance(node, dict):
+            return {str(key): with_string_keys(value) for key, value in node.items()}
+        if isinstance(node, list):
+            return [with_string_keys(item) for item in node]
+        return node
+
     assert url or file, "Must pass either a URL or a file"
 
     if url is not None:
@@ -63,7 +71,7 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
     elif file is not None:
         # Read file content
         file_path = pathlib.Path(file)
-        content = file_path.read_text()
+        content = file_path.read_text(encoding="utf-8")
 
         # Parse based on file extension
         if file_path.suffix.lower() in [".yaml", ".yml"]:
@@ -72,6 +80,11 @@ def _load_openapi_spec(url: str | None = None, file: str | None = None):
             spec_dict = json.loads(content)
     else:  # pragma: no cover - guarded by the assert above
         raise AssertionError("Must pass either a URL or a file")
+
+    spec_dict = with_string_keys(spec_dict)
+    if isinstance(info := spec_dict.get("info"), dict) and "version" in info:
+        # YAML also reads an unquoted `version: 1.0` as a number
+        info["version"] = str(info["version"])
 
     # Only normalize if this is OpenAPI 3.x (not Swagger 2.x)
     # Check for 'openapi' field to identify OpenAPI 3.x specs

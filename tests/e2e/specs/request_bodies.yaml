@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info: {title: Request bodies, version: "1"}
+paths:
+  /shared:
+    post:
+      operationId: post_shared
+      requestBody: {$ref: "#/components/requestBodies/User"}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}}
+  /inline:
+    post:
+      operationId: post_inline
+      requestBody: {content: {application/json: {schema: {type: object, required: [firstName], properties: {firstName: {type: string}, tags: {type: array, items: {type: string}}}}}}}
+      responses: {"204": {description: Done}}
+  /titled:
+    post:
+      operationId: post_titled
+      requestBody: {content: {application/json: {schema: {title: A titled body, type: object, properties: {name: {type: string}}}}}}
+      responses: {"204": {description: Done}}
+components:
+  requestBodies:
+    User: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}
+  schemas:
+    User: {type: object, required: [name], properties: {name: {type: string}, role: {type: string, default: admin}}}
