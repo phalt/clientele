@@ -30,7 +30,7 @@ def memoize(
 
         @memoize(ttl=300)
         @client.get("/pokemon/{id}")
-        def get_pokemon(id: int, result: dict) -> dict:
+        def get_pokemon(result: dict, id: int) -> dict:
             return result
 
     Args:
@@ -47,20 +47,20 @@ def memoize(
         >>> # Basic usage with TTL
         >>> @memoize(ttl=300)
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
 
         >>> # Custom cache key
         >>> @memoize(ttl=600, key=lambda id: f"pokemon:{id}")
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
 
         >>> # Conditional caching based on config
         >>> ENABLE_CACHE = os.getenv("ENABLE_CACHE", "true") == "true"
         >>> @memoize(ttl=300, enabled=ENABLE_CACHE)
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
     """
 
@@ -157,7 +157,7 @@ def _extract_request_context(func: typing.Callable) -> tuple[typing.Optional[str
 
     Examples:
         >>> @client.get("/pokemon/{id}")
-        >>> def get_pokemon(id: int, result: dict) -> dict:
+        >>> def get_pokemon(result: dict, id: int) -> dict:
         >>>     return result
         >>> _extract_request_context(get_pokemon)
         ("/pokemon/{id}", "GET")
