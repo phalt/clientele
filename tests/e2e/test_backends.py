@@ -6,6 +6,7 @@ Each test runs against a real HTTP server, for each backend in each mode (sync o
 
 import asyncio
 import datetime
+import decimal
 import enum
 import json
 import typing
@@ -91,9 +92,12 @@ def harness(request, httpserver) -> Harness:
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
+        (True, "q=true"),
+        ([True, False], "q=true&q=false"),
         ([1, 2], "q=1&q=2"),
         (Colour.RED, "q=bright-red"),
         ([Colour.RED], "q=bright-red"),
+        (decimal.Decimal("1.50"), "q=1.50"),
         (NOON, "q=2026-01-02T12:00:00Z"),
         (uuid.UUID(int=1), "q=00000000-0000-0000-0000-000000000001"),
         ("a b&c", "q=a b&c"),
