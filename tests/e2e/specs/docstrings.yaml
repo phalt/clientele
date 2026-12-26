@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: {title: Text that could break the generated source, version: "1"}
+paths:
+  /quote"d:
+    get:
+      operationId: quoted_path
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Ok"}}}}}
+components:
+  schemas:
+    Ok: {type: object, required: [ok], properties: {ok: {type: boolean}, note: {type: string, default: 'a "quoted" \ default'}}}

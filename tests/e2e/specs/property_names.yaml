@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info: {title: Awkward property names, version: "1"}
+paths:
+  /names:
+    post:
+      operationId: post_names
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Names"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Names"}}}}
+components:
+  schemas:
+    Names:
+      type: object
+      required: [class]
+      properties:
+        class: {type: string}
+        id: {type: integer}
+        fooBar: {type: string}
+        "@type": {type: string}
+        $schema: {type: string}
+        "say \"hi\"": {type: string}
+        json: {type: string}
+        copy: {type: string}
+        URL: {type: string}
+        日本: {type: string}
