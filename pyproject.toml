@@ -76,6 +76,10 @@ packages = ["clientele"]
 [tool.ruff]
 line-length = 120
 
+[tool.ruff.format]
+# From 0.16, ruff also formats the code blocks in Markdown. The docs lay these out for the reader.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = [
     # Pyflakes
