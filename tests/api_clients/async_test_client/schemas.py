@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import decimal
 import enum
 import inspect
 import typing
 
 import pydantic
 
-from clientele.schemas import ListResponse  # noqa
+from clientele.schemas import DecimalNumber, ListResponse  # noqa
 
 
 class AnotherModel(pydantic.BaseModel):
@@ -23,7 +22,7 @@ class ComplexModelResponse(pydantic.BaseModel):
     a_list_of_strings: list[str]
     a_number: int
     a_string: str
-    a_decimal: decimal.Decimal
+    a_decimal: DecimalNumber
     a_float: float
     another_model: "AnotherModel"
 
@@ -61,7 +60,7 @@ class RequestDataAndParameterResponse(pydantic.BaseModel):
 
 class RequestDataRequest(pydantic.BaseModel):
     my_input: str
-    my_decimal_input: decimal.Decimal
+    my_decimal_input: DecimalNumber
 
 
 class RequestDataResponse(pydantic.BaseModel):
