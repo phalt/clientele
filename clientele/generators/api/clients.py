@@ -255,7 +255,8 @@ class ClientsGenerator:
 
     def _wrap_plain_types(self, status_code_map: dict[str, str], response_classes: list[str], func_name: str) -> None:
         """
-        A response_map needs a model for each status code, so wrap enums in a `RootModel`.
+        A response_map needs a model for each status code, so wrap enums, and components that are
+        plain types such as `UserId = uuid.UUID`, in a `RootModel`.
         """
         for status_code, class_name in status_code_map.items():
             if class_name in self.schemas_generator.plain_types:
