@@ -166,6 +166,9 @@ class SchemasGenerator:
         taken: set[str] = set()
         for arg, arg_details in properties.items():
             base = utils.snake_case_prop(arg.upper())
+            if base.startswith("_") and base.endswith("_"):
+                # The enum module reserves names like `_A_`
+                base = f"VALUE{base}"
             # Values that differ only by dropped characters (e.g. "AAA" and "AA|A") get the
             # same base name, so add a numeric suffix to keep every member unique.
             name, suffix = base, 2
