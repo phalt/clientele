@@ -29,6 +29,7 @@
 - Read OpenAPI 3.1 types in shared parameters, shared responses and the parameters of a path.
 - Use all the types of `type: [string, integer]`, not only the first.
 - Use the JSON schema of a response that has several media types, not the last one.
+- Fix clients that couldn't be imported because of a `default`, `2XX`, `4XX` or `5XX` response next to other responses. `2XX` (or `default`, without a 2xx code) is the success response; the others raise an exception that has the response.
 
 **Requests and responses**
 

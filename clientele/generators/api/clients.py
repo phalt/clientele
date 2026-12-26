@@ -22,6 +22,9 @@ METHOD_TEMPLATE_MAP = {
     "patch": "api_post_method.jinja2",
 }
 
+# A `2XX` response in a response_map with other responses is written out as these codes
+SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
+
 
 class ParametersResponse(pydantic.BaseModel):
     # Parameters that need to be passed in the URL query
@@ -156,7 +159,7 @@ class ClientsGenerator:
         """
         status_code_map: dict[str, str] = {}
         response_classes = []
-        for status_code, details in responses.items():
+        for status_code, details in self._typed_responses(responses).items():
             # Shared responses (`#/components/responses/...`) carry their content on the target
             if ref := details.get("$ref"):
                 details = utils.get_response_from_ref(spec=self.spec, ref=ref)
@@ -207,6 +210,27 @@ class ClientsGenerator:
         self.function_and_status_codes_bundle[func_name] = status_code_map
         # Use set to deduplicate, then sorted for consistent ordering
         return sorted(set(response_classes))
+
+    @staticmethod
+    def _typed_responses(responses: dict) -> dict:
+        """
+        Select the responses that the function returns, keyed by status code or `2XX`.
+
+        A response_map key is one status code, so `default`, `4XX` and `5XX` errors can't be in it.
+        They raise an exception, which holds the response. `default` is the success response when
+        there isn't a 2xx code.
+        """
+        if len(responses) <= 1:
+            return responses
+        has_success = any(code.startswith("2") for code in responses)
+        typed = {}
+        for code, details in responses.items():
+            code = code.upper()
+            if code == "DEFAULT" and not has_success:
+                code = "2XX"
+            if code.isdigit() or code == "2XX":
+                typed[code] = details
+        return typed
 
     def get_input_class_names(self, inputs: dict, func_name: str) -> list[str]:
         """
@@ -285,6 +309,9 @@ class ClientsGenerator:
 
         # Build response_map dict with schemas. prefix
         response_map_parts = []
+        if "2XX" in valid_responses:
+            success = valid_responses.pop("2XX")
+            valid_responses = {**dict.fromkeys(SUCCESS_CODES, success), **valid_responses}
         for status_code, schema_name in sorted(valid_responses.items()):
             # Add schemas. prefix to match the response types
             value = "None" if schema_name == "None" else f"schemas.{schema_name}"

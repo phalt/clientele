@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info: {title: The default and ranged response codes, version: "1"}
+paths:
+  /default-error:
+    get:
+      operationId: default_error
+      responses:
+        200: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Pet"}}}}
+        default: {description: Error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /default-only:
+    get:
+      operationId: default_only
+      responses:
+        default: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Pet"}}}}
+  /range-errors:
+    get:
+      operationId: range_errors
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Pet"}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Missing"}}}}
+        4XX: {description: Client error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        5XX: {description: Server error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /range-success:
+    post:
+      operationId: range_success
+      responses:
+        2XX: {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Pet"}}}}
+        default: {description: Error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+components:
+  schemas:
+    Pet: {type: object, required: [id], properties: {id: {type: integer}, name: {type: string}}}
+    Error: {type: object, required: [message], properties: {message: {type: string}}}
+    Missing: {type: object, required: [resource], properties: {resource: {type: string}}}
