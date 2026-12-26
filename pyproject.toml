@@ -112,7 +112,8 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = ["-p pytest_httpx2"]
+addopts = ["-p pytest_httpx2", "-m not install"]
+markers = ["install: builds and installs the wheel. Needs uv and network access. Run with `-m install`."]
 
 [tool.ty.src]
 # Exclude the mypy-specific test directory (intentional type errors for mypy plugin
