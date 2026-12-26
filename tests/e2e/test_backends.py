@@ -120,6 +120,12 @@ def test_bool_in_the_path(httpserver):
     assert get_flag(True) == {"on": True}
 
 
+@pytest.mark.parametrize("base_path", ["/api", "/api/"])
+@pytest.mark.parametrize("path", ["echo", "/echo"])
+def test_base_url_and_path_are_joined_with_one_slash(harness, base_path, path):
+    assert harness.request("GET", path, base_path=base_path)["path"] == "/api/echo"
+
+
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
 @pytest.mark.parametrize(
     ("data", "expected"),

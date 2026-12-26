@@ -55,9 +55,7 @@ class NiquestsHTTPBackend(backends.HTTPBackend):
         )
 
     def _full_url(self, url: str) -> str:
-        if url.startswith("http://") or url.startswith("https://"):
-            return url
-        return self.base_url + url
+        return backends.join_url(self.base_url, url)
 
     def build_client(self) -> niquests_lib.Session:
         if not self._sync_client:
