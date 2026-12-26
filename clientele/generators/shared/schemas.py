@@ -43,7 +43,8 @@ def build_union_type_string(
 
     # Wrap with Annotated + Field(discriminator=...) if discriminator is present
     if discriminator:
-        return f'typing.Annotated[{union_str}, pydantic.Field(discriminator="{discriminator}")]'
+        field_name = utils.model_field_name(discriminator)
+        return f'typing.Annotated[{union_str}, pydantic.Field(discriminator="{field_name}")]'
 
     return union_str
 

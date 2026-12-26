@@ -225,7 +225,9 @@ def get_type(t):
         # Check for discriminator and wrap with Annotated if present
         if discriminator := t.get("discriminator"):
             if property_name := discriminator.get("propertyName"):
-                result = f'typing.Annotated[{result}, pydantic.Field(discriminator="{property_name}")]'
+                result = (
+                    f'typing.Annotated[{result}, pydantic.Field(discriminator="{model_field_name(property_name)}")]'
+                )
 
         # Apply nullable wrapper if needed
         if t_nullable:
