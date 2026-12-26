@@ -53,6 +53,11 @@ class RequestsHTTPBackend(backends.HTTPBackend):
             verify=config.verify,
         )
 
+    def _stream_timeout(
+        self, read_timeout: float | None | backends.Unset
+    ) -> float | None | tuple[float | None, float | None]:
+        return self.timeout if read_timeout is backends.UNSET else (self.timeout, read_timeout)
+
     def _full_url(self, url: str) -> str:
         return backends.join_url(self.base_url, url)
 
@@ -109,6 +114,8 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         session = self.build_client()
@@ -117,7 +124,7 @@ class RequestsHTTPBackend(backends.HTTPBackend):
             method,
             self._full_url(url),
             stream=True,
-            timeout=self.timeout,
+            timeout=self._stream_timeout(read_timeout),
             allow_redirects=self.follow_redirects,
             **kwargs,
         )
@@ -136,6 +143,8 @@ class RequestsHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncContextManager[backends.AsyncStreamResponse]:
         raise NotImplementedError("RequestsHTTPBackend does not support async. Use HttpxHTTPBackend instead.")

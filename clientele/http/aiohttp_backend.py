@@ -124,6 +124,8 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.ContextManager[backends.StreamResponse]:
         raise NotImplementedError("AiohttpHTTPBackend does not support sync requests. Use HttpxHTTPBackend instead.")
@@ -133,14 +135,19 @@ class AiohttpHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         session = self.build_async_client()
+        timeout = self.stream_timeout
+        if read_timeout is not backends.UNSET:
+            timeout = aiohttp_lib.ClientTimeout(total=None, connect=timeout.connect, sock_read=read_timeout)
         kwargs["params"] = backends.plain_params(kwargs.get("params"))
         async with session.request(
             method,
             self._full_url(url),
-            timeout=self.stream_timeout,
+            timeout=timeout,
             allow_redirects=self.follow_redirects,
             ssl=self._ssl,
             **kwargs,

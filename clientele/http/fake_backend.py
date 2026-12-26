@@ -341,8 +341,16 @@ class FakeHTTPBackend(backends.HTTPBackend):
 
         return _QueuedStream(chunks=(), status_code=200, headers={})
 
-    def _record_stream_request(self, method: str, url: str, kwargs: dict[str, typing.Any]) -> _QueuedStream:
+    def _record_stream_request(
+        self,
+        method: str,
+        url: str,
+        kwargs: dict[str, typing.Any],
+        read_timeout: float | None | backends.Unset,
+    ) -> _QueuedStream:
         request_details: dict[str, typing.Any] = {"method": method, "url": url, "kwargs": kwargs, "streaming": True}
+        if read_timeout is not backends.UNSET:
+            request_details["read_timeout"] = read_timeout
         self.requests.append(request_details)
         # Errors take priority, as they do for requests that don't stream.
         error = self._get_next_error(url)
@@ -356,10 +364,12 @@ class FakeHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         """Open a fake synchronous stream from the next queued stream for the URL."""
-        queued = self._record_stream_request(method, url, kwargs)
+        queued = self._record_stream_request(method, url, kwargs, read_timeout)
         yield backends.StreamResponse(
             status_code=queued.status_code,
             headers=dict(queued.headers),
@@ -373,10 +383,12 @@ class FakeHTTPBackend(backends.HTTPBackend):
         self,
         method: str,
         url: str,
+        *,
+        read_timeout: float | None | backends.Unset = backends.UNSET,
         **kwargs: typing.Any,
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         """Open a fake asynchronous stream from the next queued stream for the URL."""
-        queued = self._record_stream_request(method, url, kwargs)
+        queued = self._record_stream_request(method, url, kwargs, read_timeout)
 
         async def chunks() -> typing.AsyncGenerator[bytes, None]:
             for chunk in queued.chunks:
