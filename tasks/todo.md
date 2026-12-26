@@ -393,12 +393,12 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add `ResponseFactory.sse(*events)` to `clientele/testing.py`, accepting dicts, `ServerSentEvent`s or `SSEEvent` models and producing a valid `text/event-stream` body for `queue_stream`.
 
 **Acceptance criteria:**
-- [ ] Output round-trips through the vendored decoder to the same events
-- [ ] The spec's testing example passes as written
+- [x] Output round-trips through the vendored decoder to the same events
+- [x] The spec's testing example passes as written
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/test_testing.py -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/test_testing.py -vv`
+- [x] Checks pass
 
 **Dependencies:** 11
 
@@ -413,13 +413,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Add an integration test with a FastAPI `EventSourceResponse` endpoint returning `AsyncIterable[Item]`, consumed by a Clientele `AsyncStream[Item]`. Run it over a real socket (`pytest-httpserver` or uvicorn), because httpx2's `ASGITransport` buffers whole responses. Include a keep-alive gap longer than 5 s with `SSE(read_timeout=...)` set above it.
 
 **Acceptance criteria:**
-- [ ] Typed events round-trip with `id` preserved as `last_event_id`
-- [ ] The first event arrives before the server finishes
-- [ ] The keep-alive gap does not time out when `read_timeout` covers it, and does with the default
+- [x] Typed events round-trip with `id` preserved as `last_event_id`
+- [x] The first event arrives before the server finishes
+- [x] The keep-alive gap does not time out when `read_timeout` covers it, and does with the default
 
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/integration -vv`
-- [ ] Checks pass
+- [x] Tests pass: `uv run pytest tests/integration -vv`
+- [x] Checks pass
 
 **Dependencies:** 12, 15
 
@@ -434,13 +434,13 @@ uv run ruff format --check . && uv run ruff check . && uv run ty check && uv run
 **Description:** Rewrite `docs/api-stream.md` (replace the SSE recipe with `SSE()`, both annotation styles, timeouts). Update `docs/api-http-backends.md` (new contract, custom-backend migration guide, WebSocket escape hatch), `docs/api-testing.md` (`queue_stream`, `ResponseFactory.sse`) and `docs/api-exceptions.md` (`StreamError` tree). Add the 4.0.0 CHANGELOG entry listing every breaking change.
 
 **Acceptance criteria:**
-- [ ] Every code sample in the changed docs runs (or is covered by a test)
-- [ ] CHANGELOG lists all five breaking changes from the spec, each linking to its docs section
-- [ ] `uv run zensical build --strict` passes
+- [x] Every code sample in the changed docs runs (or is covered by a test)
+- [x] CHANGELOG lists all five breaking changes from the spec, each linking to its docs section
+- [x] `uv run zensical build --strict` passes
 
 **Verification:**
-- [ ] Docs build: `uv run zensical build --strict`
-- [ ] Manual check: read `api-stream.md` top to bottom as a new user
+- [x] Docs build: `uv run zensical build --strict`
+- [x] Manual check: read `api-stream.md` top to bottom as a new user
 
 **Dependencies:** 13, 14, 16
 
