@@ -1,10 +1,18 @@
-from .opener import open_async_lines, open_sync_lines
-from .parser import hydrate_async_stream, hydrate_content, hydrate_sync_stream
+from .opener import open_async_stream, open_sync_stream
+from .parser import hydrate_content, parser_factory
+from .sse import SSE, ServerSentEvent, SSEEvent
+from .stream import AsyncStream, ParserFactory, Stream, StreamInfo
 
 __all__ = [
-    "hydrate_async_stream",
+    "SSE",
+    "AsyncStream",
+    "ParserFactory",
+    "SSEEvent",
+    "ServerSentEvent",
+    "Stream",
+    "StreamInfo",
     "hydrate_content",
-    "hydrate_sync_stream",
-    "open_async_lines",
-    "open_sync_lines",
+    "open_async_stream",
+    "open_sync_stream",
+    "parser_factory",
 ]

@@ -35,6 +35,7 @@ async def record(request: fastapi.Request, call_next: typing.Any) -> typing.Any:
     if request.url.path != "/_sandbox":
         body = (await request.body()).decode("utf-8", "replace")
         entry = {"method": request.method, "path": request.url.path, "query": request.url.query, "body": body}
+        entry["accept"] = request.headers.get("accept", "")
         with request_log.open("a", encoding="utf-8") as log:
             log.write(json.dumps(entry) + "\n")
     return await call_next(request)
@@ -58,6 +59,23 @@ async def events(count: int = 3, delay: float = 0.3) -> responses.StreamingRespo
             await asyncio.sleep(delay)
 
     return responses.StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+@app.get("/sse", include_in_schema=False)
+async def server_sent_events(delay: float = 0.3, finish: bool = True) -> responses.StreamingResponse:
+    """A comment, a token every `delay` seconds, an event of an unknown type, and `[DONE]` if `finish` is true."""
+
+    async def blocks() -> typing.AsyncIterator[str]:
+        yield ": keep-alive\n\n"
+        for number in range(3):
+            data = json.dumps({"type": "token", "text": f"café {number}", "sent_at": time.time()})
+            yield f"id: {number}\ndata: {data}\n\n"
+            await asyncio.sleep(delay)
+        yield 'data: {"type": "added-later"}\n\n'
+        if finish:
+            yield "data: [DONE]\n\n"
+
+    return responses.StreamingResponse(blocks(), media_type="text/event-stream")
 
 
 @app.get("/flaky/{key}", include_in_schema=False)

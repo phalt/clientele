@@ -157,6 +157,12 @@ class RequestsHTTPBackend(backends.HTTPBackend):
     async def aclose(self) -> None:
         pass
 
+    def is_timeout(self, error: Exception) -> bool:
+        # A read timeout in the body is a ConnectionError that holds urllib3's ReadTimeoutError.
+        return isinstance(error, requests_lib.exceptions.Timeout) or any(
+            type(arg).__name__ == "ReadTimeoutError" for arg in error.args
+        )
+
 
 def _iter_available(requests_response: requests_lib.Response) -> typing.Generator[bytes, None, None]:
     """Yield body bytes as soon as they arrive.

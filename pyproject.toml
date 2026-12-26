@@ -263,7 +263,8 @@ containers = ["clientele.api"]
 layers = [
     "client",
     "request_context | config",
-    "stream | params | exceptions",
+    "params | exceptions",
+    "stream",
     "type_utils",
 ]
 

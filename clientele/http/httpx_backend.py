@@ -193,6 +193,9 @@ class HttpxHTTPBackend(backends.HTTPBackend):
                 chunks=httpx_response.aiter_bytes(),
             )
 
+    def is_timeout(self, error: Exception) -> bool:
+        return isinstance(error, httpx2.TimeoutException)
+
 
 def _with_read_timeout(timeout: httpx2.Timeout, read_timeout: float | None) -> httpx2.Timeout:
     return httpx2.Timeout(connect=timeout.connect, read=read_timeout, write=timeout.write, pool=timeout.pool)

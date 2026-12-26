@@ -89,9 +89,29 @@ except http.HTTPStatusError as e:
     print(e.response.status_code, e.response.text)
 ```
 
-If the connection fails later, the loop raises the HTTP library's exception.
+A 3xx response that was not followed raises `HTTPStatusError` too. A 204 response is an empty stream.
+
+If the connection fails later, the loop raises `clientele.api.exceptions.StreamConnectionError`, or `StreamTimeout` if nothing arrived in time. The exception from the HTTP library is its `__cause__`.
 
 `BaseConfig(timeout=...)` (5 seconds by default) limits the wait for each read, not the length of the whole stream. Set a higher value if the server can be quiet for longer than that.
+
+## Close a stream
+
+A streamed function returns a `Stream` (or an `AsyncStream`), which is an iterator. It closes the connection at the end. If you may stop before that, use it as a context manager:
+
+```python
+async with await stream_events(n=4) as events:
+    print(events.response.status_code, events.response.headers["content-type"])
+    async for event in events:
+        if event.id == 2:
+            break
+```
+
+You can also call `close()`, or `await aclose()`. A stream that is neither read to the end nor closed gives a `ResourceWarning`.
+
+You can write `Stream[T]` and `AsyncStream[T]` in the annotations in place of `Iterator[T]` and `AsyncIterator[T]`. Import them from `clientele.api`.
+
+`@cache.memoize` can't be used on a streamed function, because a stream can be read only once.
 
 ## Support methods
 
@@ -120,44 +140,91 @@ for event in stream_events_sync():
     print(event.text)
 ```
 
-## Parsing Server-Sent Events (SSE)
+## Server-Sent Events (SSE)
 
-For Server-Sent Events format (with `data:`, `event:`, `id:` fields), use a custom `response_parser` to extract the data:
+Use `streaming_response=SSE()` for a `text/event-stream` response. The data of each event is parsed as JSON and validated:
 
 ```python
-from typing import AsyncIterator
-import json
+from typing import Annotated, Literal
 
-def parse_sse(line: str) -> dict | None:
-    """Parse SSE format: extracts data from 'data: {json}' lines."""
-    if line.startswith('data: '):
-        json_str = line[6:]  # Remove 'data: ' prefix
-        return json.loads(json_str)
-    # Skip other SSE fields (event:, id:, retry:, comments)
-    return None
+from clientele.api import SSE, AsyncStream
+from pydantic import BaseModel, Field
 
-class ChatMessage(BaseModel):
-    role: str
-    content: str
 
-@client.post("/chat/stream", streaming_response=True, response_parser=parse_sse)
-async def stream_chat(result: AsyncIterator[ChatMessage], data: dict) -> AsyncIterator[ChatMessage]:
+class Delta(BaseModel):
+    type: Literal["delta"]
+    text: str
+
+
+class Usage(BaseModel):
+    type: Literal["usage"]
+    output_tokens: int
+
+
+ChatChunk = Annotated[Delta | Usage, Field(discriminator="type")]
+
+
+@client.post("/chat", streaming_response=SSE(sentinel="[DONE]", ignore_unknown=True))
+async def chat(result: AsyncStream[ChatChunk], data: dict) -> AsyncStream[ChatChunk]:
     return result
 ```
 
 ```python
-# Server sends SSE format:
-# data: {"role": "assistant", "content": "Hello"}
-#
-# data: {"role": "assistant", "content": "How can I help?"}
-#
-
-async for message in await stream_chat(data={"prompt": "Hi"}):
-    if message:  # Skip None values from non-data lines
-        print(f"{message.role}: {message.content}")
+async with await chat(data={"prompt": "Hi"}) as chunks:
+    async for chunk in chunks:
+        if isinstance(chunk, Delta):
+            print(chunk.text, end="")
 ```
 
-**Note**: The `response_parser` receives each line as a string and should return the parsed value. Return `None` to skip lines (e.g., SSE comments or event type declarations).
+The item type sets what you get:
+
+| Item type | You get |
+|---|---|
+| A model, a union of models, or another type such as `dict` | The data of the event, parsed as JSON |
+| `str` | The data of the event, not parsed |
+| `ServerSentEvent` | The whole event: `event`, `data`, `id` and `retry` |
+| A subclass of `SSEEvent`, or a union of them | The whole event, validated |
+
+Use `SSEEvent` if the name of the event sets the type of its data:
+
+```python
+from clientele.api import SSEEvent, Stream
+from pydantic import Json
+
+
+class Token(BaseModel):
+    text: str
+
+
+class TokenEvent(SSEEvent):
+    event: Literal["token"]
+    data: Json[Token]
+
+
+class DoneEvent(SSEEvent):
+    event: Literal["done"]
+
+
+BuildEvent = Annotated[TokenEvent | DoneEvent, Field(discriminator="event")]
+
+
+@client.get("/builds/{build_id}/events", streaming_response=SSE())
+def build_events(result: Stream[BuildEvent], build_id: int) -> Stream[BuildEvent]:
+    return result
+```
+
+`SSE` has these options:
+
+- `sentinel`: the data of the event that ends the stream. If the body ends without it, the loop raises `StreamIncomplete`.
+- `ignore_unknown`: skip the events that no member of a discriminated union accepts. Events named `error` still raise.
+- `max_event_size`: the most bytes in one event, 1 MiB by default. A larger event raises `EventTooLarge`.
+- `read_timeout`: the longest time to wait for data, in seconds. The default is the timeout of the client, 5 seconds. Many servers are quiet for longer than that (FastAPI sends a comment every 15 seconds), so set it to suit your server. `None` means no limit.
+
+The request has the header `Accept: text/event-stream`. It replaces an `Accept` in `BaseConfig.headers` that does not contain `text/event-stream`. To send another one, use `headers=` in the call.
+
+A response that is not `text/event-stream` raises `UnexpectedContentType` when you call the function. An event that does not match the item type raises `StreamValidationError`, which has the event in `.event`. All of these exceptions are in `clientele.api.exceptions`, and are subclasses of `StreamError`.
+
+The ID of the last event is in `.last_event_id` of the stream. Clientele does not reconnect.
 
 ## Custom Parsing with response_parser
 
@@ -185,4 +252,6 @@ async for log_entry in await stream_logs():
     print(f"{log_entry['timestamp']}: {log_entry['message']}")
 ```
 
-The `response_parser` is called for each non-empty line received from the stream, giving you full control over how the data is transformed before being yielded to your code.
+The `response_parser` is called for each non-empty line received from the stream, giving you full control over how the data is transformed before being yielded to your code. With `SSE()`, it is called with a `ServerSentEvent` for each event.
+
+Return `None` to skip an item. You can annotate the parser as `-> LogEntry | None` for a `result` of `AsyncIterator[LogEntry]`.

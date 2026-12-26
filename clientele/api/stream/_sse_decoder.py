@@ -68,10 +68,22 @@ class SSEDecoder:
     @property
     def in_event(self) -> bool:
         """True after part of an event: its closing blank line has not arrived."""
-        pending = b"".join(self._pending)
-        if self._at_start:
-            pending = pending.removeprefix(_BYTE_ORDER_MARK)
+        pending = self._pending_line()
         return self._has_fields or bool(pending and not pending.startswith(b":"))
+
+    @property
+    def incomplete_data(self) -> str | None:
+        """The data of the event that in_event is about, or None if it has no data field yet."""
+        data = list(self._data)
+        name, _, value = self._pending_line().decode("utf-8", errors="replace").partition(":")
+        if name == "data":
+            data.append(value.removeprefix(" "))
+        return "\n".join(data) if data else None
+
+    def _pending_line(self) -> bytes:
+        """What has arrived of a line that has no line ending yet."""
+        line = b"".join(self._pending)
+        return line.removeprefix(_BYTE_ORDER_MARK) if self._at_start else line
 
     def decode(self, chunk: bytes) -> typing.Generator[sse.ServerSentEvent, None, None]:
         """Feed one chunk and yield the events it completes. Read every event before you feed the next chunk.

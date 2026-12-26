@@ -13,7 +13,6 @@ JSONL record containing one would be cut in half.
 from __future__ import annotations
 
 import codecs
-import typing
 
 
 class LineDecoder:
@@ -50,21 +49,3 @@ class LineDecoder:
         line = "".join(self._pending).removesuffix("\r")
         self._pending = []
         return [line] if line else []
-
-
-def iter_lines(chunks: typing.Iterable[bytes]) -> typing.Generator[str, None, None]:
-    """Yield each non-empty line from a sync stream of byte chunks."""
-    decoder = LineDecoder()
-    for chunk in chunks:
-        yield from decoder.decode(chunk)
-    yield from decoder.flush()
-
-
-async def aiter_lines(chunks: typing.AsyncIterable[bytes]) -> typing.AsyncGenerator[str, None]:
-    """Yield each non-empty line from an async stream of byte chunks."""
-    decoder = LineDecoder()
-    async for chunk in chunks:
-        for line in decoder.decode(chunk):
-            yield line
-    for line in decoder.flush():
-        yield line

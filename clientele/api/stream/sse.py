@@ -4,6 +4,32 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import typing
+
+import pydantic
+
+from clientele.http import backends
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class SSE:
+    """Read a streaming response as server-sent events: `streaming_response=SSE()`.
+
+    Attributes:
+        sentinel: The data of the event that ends the stream, such as "[DONE]". It is compared
+            before validation and is not given to you. StreamIncomplete is raised if the body
+            ends without it.
+        ignore_unknown: Skip the events that no member of the discriminated union accepts,
+            except those named "error". Other invalid events still raise.
+        max_event_size: The most bytes in one event. None means no limit.
+        read_timeout: Seconds to wait for the response headers and for each read of the body.
+            None means no limit. The default is the timeout of the HTTP backend.
+    """
+
+    sentinel: str | None = None
+    ignore_unknown: bool = False
+    max_event_size: int | None = 1024 * 1024
+    read_timeout: float | None | backends.Unset = backends.UNSET
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -25,3 +51,22 @@ class ServerSentEvent:
     def json(self) -> object:
         """Parse data as JSON."""
         return json.loads(self.data)
+
+
+class SSEEvent(pydantic.BaseModel):
+    """Base class for items that have the fields of the event, and not only its data.
+
+    Use `Json[Model]` for data that is JSON:
+
+        class TokenEvent(SSEEvent):
+            event: Literal["token"]
+            data: Json[Token]
+    """
+
+    # Frozen, so a subclass can narrow the type of a field and type checkers accept it.
+    model_config = pydantic.ConfigDict(frozen=True)
+
+    event: str = "message"
+    data: typing.Any = ""
+    id: str = ""
+    retry: int | None = None

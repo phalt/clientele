@@ -7,6 +7,7 @@ import json
 import typing
 
 from clientele import api
+from clientele.api import request_context
 from clientele.cache.backends import MemoryBackend
 from clientele.cache.key_generator import IGNORE_KEYS, generate_cache_key
 from clientele.cache.types import CacheBackend
@@ -43,6 +44,9 @@ def memoize(
     Returns:
         Decorated function with caching behavior
 
+    Raises:
+        TypeError: If the function has a streaming_response
+
     Examples:
         >>> # Basic usage with TTL
         >>> @memoize(ttl=300)
@@ -69,6 +73,10 @@ def memoize(
             cache_backend = _extract_cache_backend(func)
         else:
             cache_backend = backend
+
+        if any(isinstance(item, request_context.RequestContext) and item.streaming for item in _closure_contents(func)):
+            name = getattr(func, "__name__", "<function>")
+            raise TypeError(f"@memoize can't be used on '{name}': a stream can be read only once.")
 
         path_template, http_method = _extract_request_context(func)
         client = _extract_client(func)
