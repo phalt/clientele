@@ -79,6 +79,14 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             request_url=request_url,
         )
 
+    def _request_url(self, url: str, kwargs: dict[str, typing.Any]) -> str:
+        """
+        Add `params` to a query that the URL has already. httpx2 replaces the URL's query with them.
+        """
+        if "?" in url and kwargs.get("params"):
+            return str(httpx2.URL(url).copy_merge_params(kwargs.pop("params")))
+        return url
+
     def send_sync_request(
         self,
         method: str,
@@ -96,6 +104,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             A generic clientele.http.Response object
         """
         client = self.build_client()
+        url = self._request_url(url, kwargs)
         httpx_response = client.request(method, url, **kwargs)
         return self.convert_to_response(httpx_response)
 
@@ -116,6 +125,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
             A generic clientele.http.Response object
         """
         client = self.build_async_client()
+        url = self._request_url(url, kwargs)
         httpx_response = await client.request(method, url, **kwargs)
         return self.convert_to_response(httpx_response)
 
@@ -140,6 +150,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
     ) -> typing.Generator[backends.StreamResponse, None, None]:
         """Open a synchronous streaming request with httpx2.Client.stream()."""
         client = self.build_client()
+        url = self._request_url(url, kwargs)
         with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.StreamResponse(
                 status_code=httpx_response.status_code,
@@ -158,6 +169,7 @@ class HttpxHTTPBackend(backends.HTTPBackend):
     ) -> typing.AsyncGenerator[backends.AsyncStreamResponse, None]:
         """Open an asynchronous streaming request with httpx2.AsyncClient.stream()."""
         client = self.build_async_client()
+        url = self._request_url(url, kwargs)
         async with client.stream(method, url, **kwargs) as httpx_response:
             yield backends.AsyncStreamResponse(
                 status_code=httpx_response.status_code,

@@ -19,6 +19,7 @@
 - Every HTTP backend sends the same query for a `bool` (`true`) and a `Decimal`.
 - A `bool` in a path is sent as `true` or `false`, not `True` or `False`.
 - Every HTTP backend joins the base URL and the path with one slash.
+- The default backend keeps a query that is in the path when the call has more query arguments.
 
 ## 3.0.0
 
