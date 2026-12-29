@@ -2,40 +2,49 @@
 
 Use `client.request` to send a request without a decorated function. The response is still validated.
 
+<div data-run-examples hidden></div>
+
 ## GET requests
 
 ```python
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
-class Pokemon(BaseModel):
-    name: str
-    height: int
-    weight: int
+class Book(BaseModel):
+    title: str
+    author: str
 
 result = client.request(
     "GET",
-    "/pokemon/{pokemon_id}",
-    response_map={200: Pokemon},
-    pokemon_id=1
+    "/books/{book_id}",
+    response_map={200: Book},
+    book_id=1,
 )
+print(result)
+#> title='Dune' author='Frank Herbert'
 ```
 
 - `response_map` is required.
-- Other keyword arguments, such as `pokemon_id`, fill the path.
+- Other keyword arguments, such as `book_id`, fill the path.
 - Use `query={...}` for query parameters.
 
 ## POST requests
 
 ```python
+class NewBook(BaseModel):
+    title: str
+    author: str
+
 result = client.request(
     "POST",
-    "/pokemon",
-    response_map={201: Pokemon},
-    data=CreatePokemonRequest(name="PikachuTew")
+    "/books",
+    response_map={201: Book},
+    data=NewBook(title="My first novel", author="Ada"),
 )
+print(result)
+#> title='My first novel' author='Ada'
 ```
 
 ## Async

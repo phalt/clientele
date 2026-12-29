@@ -8,6 +8,8 @@ The default HTTP backend needs one more package:
 pip install "clientele[ws]"
 ```
 
+<div data-run-examples hidden></div>
+
 ## Example
 
 ```python
@@ -17,7 +19,7 @@ from clientele import api
 from clientele.api import AsyncWebSocket
 from pydantic import BaseModel, Field
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Say(BaseModel):
@@ -51,7 +53,13 @@ async def talk() -> list[str]:
         async for message in socket:
             authors.append(message.author)
     return authors
+
+
+print(await talk())
+#> ['bot', 'you', 'bot']
 ```
+
+You are alone in this room with a bot. It closes the socket after 2 seconds without a message, so the loop ends.
 
 The first type in `AsyncWebSocket[...]` is what you receive, and the second is what you send. Type checkers report a message of the wrong type.
 
@@ -63,7 +71,7 @@ In a function without `async`, use `WebSocket` and `with`:
 from clientele import api
 from clientele.api import WebSocket
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 @client.websocket("/echo")
@@ -75,6 +83,10 @@ def shout(text: str) -> str:
     with echo() as socket:
         socket.send(text.upper())
         return socket.receive(timeout=5)
+
+
+print(shout("hello"))
+#> HELLO
 ```
 
 ## Message types
@@ -96,7 +108,7 @@ def shout(text: str) -> str:
 
 **Clientele answers the server's pings only while you receive.** Many servers disconnect a client that does not answer. If your program only sends, or works for a long time between messages, receive in another task:
 
-```python
+```python {.no-run}
 async with asyncio.TaskGroup() as group:
     receiving = group.create_task(handle_messages(socket))
     await send_measurements(socket)
@@ -107,7 +119,7 @@ If you cancel a `send()`, the message may be on the network in part, so the sock
 
 ## Options
 
-```python
+```python {.no-run}
 @client.websocket(
     "/rooms/{room}",
     subprotocols=["chat.v2", "chat.v1"],
@@ -144,6 +156,10 @@ A loop ends without an exception if the server closes the socket with code 1000 
 Clientele does not connect again by itself, because it can't know which messages you missed. Call the function again:
 
 ```python
+import asyncio
+
+from clientele.api import exceptions
+
 while True:
     try:
         async with await join_room(room="general") as socket:
@@ -152,6 +168,7 @@ while True:
         break
     except exceptions.WebSocketConnectionError:
         await asyncio.sleep(1)
+#> type='joined' author='bot'
 ```
 
 `@retries.retry` tries again if the server refuses the connection with a 5xx status. It does nothing for a socket that is open.
@@ -179,7 +196,7 @@ from clientele import api
 from clientele.api import WebSocket
 from clientele.testing import configure_client_for_testing
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 @client.websocket("/numbers")
@@ -196,6 +213,9 @@ def test_numbers():
         assert [message["number"] for message in socket] == [1, 2]
 
     assert record.sent == ['{"start":1}']
+
+
+test_numbers()
 ```
 
 After the last message, the server closes the socket with `close_code=1000`, which you can change. An exception in the list is raised there, as if the connection failed. To refuse the connection, use `queue_response` with an error status.

@@ -12,15 +12,17 @@ Clientele sends requests with [httpx2](https://pypi.org/project/httpx2/) by defa
 
 You can also [write your own](#write-a-backend).
 
+<div data-run-examples hidden></div>
+
 ## Change the backend
 
 Make the backend from your config, then set it as the `http_backend`:
 
-```python
+```python {.no-browser}
 from clientele import api
 from clientele.http.niquests_backend import NiquestsHTTPBackend
 
-config = api.BaseConfig(base_url="https://api.example.com", timeout=30.0)
+config = api.BaseConfig(base_url="https://api.clientele.dev", timeout=30.0)
 config.http_backend = NiquestsHTTPBackend.from_config(config)
 
 client = api.APIClient(config=config)
@@ -29,6 +31,10 @@ client = api.APIClient(config=config)
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
     return result
+
+
+print(get_user(user_id=1))
+#> {'id': 1, 'name': 'Ada', 'email': 'ada1@example.com'}
 ```
 
 All the backends for HTTP libraries have `from_config`.
@@ -61,13 +67,22 @@ from clientele.http import httpx_backend
 
 http_backend = httpx_backend.HttpxHTTPBackend(
     client_options={
-        "base_url": "https://api.example.com",
+        "base_url": "https://api.clientele.dev",
         "timeout": 30.0,
         "auth": ("username", "password"),
     }
 )
 
-cfg = api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend)
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
+
+
+@client.get("/me")
+def who_am_i(result: dict) -> str:
+    return f"{result['name']}, with {result['scheme']}"
+
+
+print(who_am_i())
+#> Ada, with basic
 ```
 
 For HTTP/2, install `httpx2[http2]` and set `http2=True` in `BaseConfig`, or `"http2": True` in the `client_options`.
@@ -76,17 +91,17 @@ For HTTP/2, install `httpx2[http2]` and set `http2=True` in `BaseConfig`, or `"h
 
 niquests has the API of requests, with async support. Choose it if your project already uses it.
 
-```python
+```python {.no-browser}
 from clientele import api
 from clientele.http.niquests_backend import NiquestsHTTPBackend
 
 http_backend = NiquestsHTTPBackend(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer my-token"},
     timeout=30.0,
 )
 
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
 
 
 @client.get("/users/{user_id}")
@@ -97,6 +112,12 @@ def get_user(result: dict, user_id: int) -> dict:
 @client.get("/users/{user_id}")
 async def get_user_async(result: dict, user_id: int) -> dict:
     return result
+
+
+print(get_user(user_id=1))
+#> {'id': 1, 'name': 'Ada', 'email': 'ada1@example.com'}
+print(await get_user_async(user_id=1))
+#> {'id': 1, 'name': 'Ada', 'email': 'ada1@example.com'}
 ```
 
 Compressed streams can arrive late: niquests holds back small gzip or deflate chunks until more data arrives. If the server compresses streams, send `headers={"Accept-Encoding": "identity"}` with the request, or set it in `BaseConfig(headers=...)`.
@@ -105,22 +126,26 @@ Compressed streams can arrive late: niquests holds back small gzip or deflate ch
 
 This backend is sync only. An async function raises `NotImplementedError`. It has no HTTP/2.
 
-```python
+```python {.no-browser}
 from clientele import api
 from clientele.http.requests_backend import RequestsHTTPBackend
 
 http_backend = RequestsHTTPBackend(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer my-token"},
     timeout=30.0,
 )
 
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
 
 
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
     return result
+
+
+print(get_user(user_id=1))
+#> {'id': 1, 'name': 'Ada', 'email': 'ada1@example.com'}
 ```
 
 If `niquests` is also installed, compressed streams can arrive late, because it replaces `urllib3` with `urllib3-future`. The fix is the same as for [niquests](#niquests).
@@ -129,22 +154,26 @@ If `niquests` is also installed, compressed streams can arrive late, because it 
 
 This backend is async only. A sync function raises `NotImplementedError`. It has no HTTP/2.
 
-```python
+```python {.no-browser}
 from clientele import api
 from clientele.http.aiohttp_backend import AiohttpHTTPBackend
 
 http_backend = AiohttpHTTPBackend(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer my-token"},
     timeout=30.0,
 )
 
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
 
 
 @client.get("/users/{user_id}")
 async def get_user(result: dict, user_id: int) -> dict:
     return result
+
+
+print(await get_user(user_id=1))
+#> {'id': 1, 'name': 'Ada', 'email': 'ada1@example.com'}
 ```
 
 ## Fake backend
@@ -168,10 +197,12 @@ client = api.APIClient(config=api.BaseConfig(http_backend=backend))
 def create_user(result: dict, data: dict) -> dict:
     return result
 
-print(create_user(data={"name": "Ada"}))  # {"id": 123, "created": True}
+print(create_user(data={"name": "Ada"}))
+#> {'id': 123, 'created': True}
 
 # All requests are captured
-print(backend.requests)  # [{"method": "POST", "url": "...", "kwargs": {...}}]
+print(backend.requests[0]["method"], backend.requests[0]["url"])
+#> POST /users
 
 # Reset for next test
 backend.reset()
@@ -186,7 +217,7 @@ If the API needs cookies between calls, for example after a login, set `persist_
 ```python
 from clientele import api
 
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", persist_cookies=True))
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", persist_cookies=True))
 ```
 
 If you make the backend yourself, give `persist_cookies=True` to the backend, because it does not read the config:
@@ -194,7 +225,7 @@ If you make the backend yourself, give `persist_cookies=True` to the backend, be
 ```python
 from clientele.http import httpx_backend
 
-client_options = {"base_url": "https://api.example.com"}
+client_options = {"base_url": "https://api.clientele.dev"}
 http_backend = httpx_backend.HttpxHTTPBackend(client_options, persist_cookies=True)
 ```
 
@@ -206,7 +237,7 @@ With `follow_redirects`, the httpx2 and aiohttp backends also don't send a cooki
 
 Subclass `clientele.http.HTTPBackend` and implement its 9 abstract methods. `is_timeout` is optional.
 
-```python
+```python {.no-run}
 class HTTPBackend(abc.ABC):
     @abc.abstractmethod
     def build_client(self) -> Any:
@@ -269,7 +300,7 @@ If your backend is only sync or only async, raise `NotImplementedError` in the m
 
 `send_sync_request`, `send_async_request` and `convert_to_response` return a `clientele.http.Response`:
 
-```python
+```python {.no-run}
 class Response:
     status_code: int
     headers: dict[str, str]
@@ -337,8 +368,17 @@ class MyBackend(httpx_backend.HttpxHTTPBackend):
         return isinstance(error, httpx2.TimeoutException)
 
 
-http_backend = MyBackend(client_options={"base_url": "https://api.example.com"})
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+http_backend = MyBackend(client_options={"base_url": "https://api.clientele.dev"})
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
+
+
+@client.get("/books/{book_id}/summary", streaming_response=True)
+def summary(result: api.Stream[dict], book_id: int) -> api.Stream[dict]:
+    return result
+
+
+print("".join(item["text"] for item in summary(book_id=1)))
+#> A young noble must survive on the desert planet that every empire needs.
 ```
 
 ## WebSockets
@@ -347,7 +387,7 @@ client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com",
 
 A custom backend can support them. `open_sync_websocket` and `open_async_websocket` are optional: the default raises `NotImplementedError`. Each returns a context manager that does the handshake and yields a `WebSocketResponse` (or an `AsyncWebSocketResponse`). If the server accepts, its `connection` is an object with three methods:
 
-```python
+```python {.no-run}
 class AsyncWebSocketConnection(Protocol):
     async def send(self, data: str | bytes) -> None: ...
     async def receive(self) -> str | bytes | CloseFrame: ...
