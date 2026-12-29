@@ -1,7 +1,8 @@
 """
 Make Clientele's default HTTP backend stream and open WebSockets in a browser (Pyodide).
 
-A stand-in for changes that belong in Clientele itself. The Run buttons of the docs use it: see worker.js.
+Only the Run buttons of the docs use this: see worker.js. It changes private parts of Clientele and
+httpx2-jsfetch, so packages.json pins their versions. Run the examples again when you change a version.
 """
 
 import asyncio
