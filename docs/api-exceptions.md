@@ -9,18 +9,31 @@ A function raises an exception when the API returns a status code that you did n
 
 `HTTPStatusError` is a subclass of `APIException`, so you can catch both with one `except`:
 
+<div data-run-examples hidden></div>
+
 ```python
+from clientele import api
 from clientele.http import APIException
 
-from my_client import client
+client = api.APIClient(base_url="https://api.clientele.dev")
+
+
+@client.get("/users/{user_id}")
+def get_user(result: dict, user_id: int) -> dict:
+    return result
+
 
 try:
-    user = client.get_user(user_id=999)
+    get_user(user_id=999)
 except APIException as e:
     print(e.reason)
     print(e.response.status_code)
-    print(e.response.headers)
+    print(e.response.headers["content-type"])
     print(e.response.text)
+#> HTTP 404
+#> 404
+#> application/json
+#> {"error":"User not found","code":404}
 ```
 
 - `reason` is a text that says why the exception was raised.
@@ -39,8 +52,14 @@ If a generated client raises `APIException` for a status code that the API often
 ```python
 from clientele.http import APIException
 
+
+@client.delete("/users/{user_id}")
+def delete_user(result: None, user_id: int) -> None:
+    return result
+
+
 try:
-    result = client.delete_user(user_id=123)
+    delete_user(user_id=999)
 except APIException as e:
     match e.response.status_code:
         case 404:
@@ -49,6 +68,7 @@ except APIException as e:
             print("Permission denied")
         case _:
             raise
+#> User not found
 ```
 
 To send a request again after a 5xx response, use [retries](api-retries.md).
@@ -72,16 +92,26 @@ These exceptions are in `clientele.api.exceptions`. All of them are subclasses o
 A failure to connect, before the response starts, raises the exception of the HTTP library from the call. A line that does not match the item type of a stream without `SSE()` raises `pydantic.ValidationError`.
 
 ```python
-from clientele.api import exceptions
+from clientele.api import SSE, Stream, exceptions
+
+
+@client.get("/prices", streaming_response=SSE(sentinel="[DONE]"))
+def prices(result: Stream[dict]) -> Stream[dict]:
+    return result
+
 
 try:
-    with build_events(build_id=42) as events:
+    with prices() as events:
         for event in events:
             print(event)
 except exceptions.StreamConnectionError:
     print("The connection was lost")
 except exceptions.StreamError as e:
     print(e.reason)
+#> {'id': 1, 'price': 101}
+#> {'id': 2, 'price': 102}
+#> {'id': 3, 'price': 103}
+#> The stream ended after an event, before the sentinel '[DONE]'
 ```
 
 The stream is closed after each of these exceptions. The items before it are valid.

@@ -35,6 +35,8 @@ Fixing grammar, spelling mistakes, or expanding the documentation to cover featu
 
 Please see the **Set up** instructions below to run the docs locally on your computer.
 
+The examples call [api.clientele.dev](https://api.clientele.dev), and `make test-docs` runs all of them. The lines that start with `#>` are what an example prints. [`verify-docs`](.claude/skills/verify-docs/SKILL.md) says how to write an example, and how to mark one that can't run.
+
 ### Code
 
 Contribution by writing code for new features, or fixing bugs, is a great way to contribute to the project.

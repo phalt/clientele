@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from clientele import api
 from pydantic import BaseModel, Field
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Book(BaseModel):
@@ -34,7 +34,7 @@ class Order(BaseModel):
 def search_books(
     result: list[Book],
     q: Annotated[str, Field(description="Words from the title.")],
-    genre: Literal["fiction", "science"] | None = None,
+    genre: Literal["dystopia", "robots", "space"] | None = None,
     limit: Annotated[int, Field(ge=1, le=20)] = 5,
 ) -> list[Book]:
     """Search the catalogue. Use this first to find the ID of a book."""
@@ -47,13 +47,23 @@ def create_order(result: Order, data: NewOrder) -> Order:
     return result
 ```
 
+Call the functions yourself first:
+
+```python
+for book in search_books(q="robot"):
+    print(book)
+#> id=15 title='I, Robot' in_stock=True
+print(create_order(data=NewOrder(book_id=1, quantity=2)))
+#> id=9 status='paid'
+```
+
 The model sees `q`, `genre` and `limit`. Clientele [removes `result` from the signature](injected-parameters.md), so the model does not see it.
 
 ## Give the functions to a framework
 
 === "Pydantic AI"
 
-    ```python
+    ```python {.no-run}
     from pydantic_ai import Agent
 
     from books import create_order, search_books
@@ -64,7 +74,7 @@ The model sees `q`, `genre` and `limit`. Clientele [removes `result` from the si
 
 === "OpenAI Agents SDK"
 
-    ```python
+    ```python {.no-run}
     from agents import Agent, Runner, function_tool
 
     from books import create_order, search_books
@@ -75,7 +85,7 @@ The model sees `q`, `genre` and `limit`. Clientele [removes `result` from the si
 
 === "MCP server"
 
-    ```python
+    ```python {.no-run}
     from mcp.server import MCPServer
 
     from books import create_order, search_books
@@ -92,7 +102,7 @@ The model sees `q`, `genre` and `limit`. Clientele [removes `result` from the si
 
 === "Anthropic SDK"
 
-    ```python
+    ```python {.no-run}
     from anthropic import Anthropic, beta_tool
 
     from books import search_books
@@ -134,6 +144,10 @@ Every field that you return uses tokens. Pydantic drops the fields that are not 
 def is_in_stock(result: Book, book_id: int) -> bool:
     """Check if a book is in stock."""
     return result.in_stock
+
+
+print(is_in_stock(book_id=1))
+#> True
 ```
 
 ### Return the errors that the model can act on
@@ -151,6 +165,10 @@ class NotFound(BaseModel):
 def get_book(result: Book | NotFound, book_id: int) -> Book | NotFound:
     """Get one book by its ID."""
     return result
+
+
+print(get_book(book_id=999))
+#> error='Book not found'
 ```
 
 ### Keep secrets and user IDs out of the parameters
@@ -171,6 +189,11 @@ def tools_for(user_id: int) -> list:
         return list_orders(user_id=user_id)
 
     return [my_orders]
+
+
+[my_orders] = tools_for(user_id=7)
+print(my_orders())
+#> [Order(id=70, status='paid'), Order(id=71, status='sent')]
 ```
 
 ### Ask before a write
@@ -195,6 +218,10 @@ from clientele import cache, retries
 def list_genres(result: list[str]) -> list[str]:
     """List the genres in the catalogue."""
     return result
+
+
+print(list_genres())
+#> ['adventure', 'aliens', 'dystopia', 'experiments', 'robots', 'space', 'time-travel']
 ```
 
 Don't retry a `POST`, unless the API can ignore a duplicate.
@@ -212,13 +239,17 @@ class Token(BaseModel):
 def summarise(result: api.Stream[Token], book_id: int) -> str:
     """Summarise a book."""
     return "".join(token.text for token in result)
+
+
+print(summarise(book_id=1))
+#> A young noble must survive on the desert planet that every empire needs.
 ```
 
 ### Test without a model
 
 Call the functions in your tests with the [fake backend](api-testing.md). You don't need a model or a network:
 
-```python
+```python {.no-browser}
 from books import NewOrder, client, create_order
 from clientele.testing import ResponseFactory, configure_client_for_testing
 
@@ -228,4 +259,7 @@ def test_create_order():
     fake.queue_response("/orders", ResponseFactory.created({"id": 9, "status": "paid"}))
 
     assert create_order(data=NewOrder(book_id=1, quantity=2)).status == "paid"
+
+
+test_create_order()
 ```

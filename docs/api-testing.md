@@ -6,9 +6,38 @@
 
 ### Example
 
-This test uses a client from your own code:
+This is a client from your own code:
 
 ```python
+# my_api_client.py
+from clientele import api
+from pydantic import BaseModel
+
+client = api.APIClient(base_url="https://api.clientele.dev")
+
+
+class User(BaseModel):
+    id: int
+    name: str
+
+
+class NotFound(BaseModel):
+    error: str
+
+
+@client.get("/users/{user_id}", response_map={200: User, 404: NotFound})
+def get_user(result: User | NotFound, user_id: int) -> User | NotFound:
+    return result
+
+
+@client.post("/users", response_map={201: User})
+def create_user(result: User, data: dict) -> User:
+    return result
+```
+
+This is a test of it:
+
+```python {.no-browser}
 from my_api_client import client, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing
@@ -37,13 +66,16 @@ def test_my_api():
     assert len(fake_backend.requests) == 1
     assert fake_backend.requests[0]["method"] == "GET"
     assert "/users/1" in fake_backend.requests[0]["url"]
+
+
+test_my_api()  # pytest does this for you
 ```
 
 ### More than one response
 
 Queue a response for each path. If you queue more than one for a path, they are returned in order:
 
-```python
+```python {.no-browser}
 from my_api_client import client, create_user, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing
@@ -72,9 +104,9 @@ assert fetched.name == "Bob"
 
 ### Error responses
 
-Queue an error in the same way. This `get_user` has a model for 404 in its `response_map`:
+Queue an error in the same way. `get_user` has a model for 404 in its `response_map`:
 
-```python
+```python {.no-browser}
 from my_api_client import client, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing
@@ -101,8 +133,18 @@ Without a `response_map`, the call raises `clientele.http.HTTPStatusError`.
 Use `queue_stream` for functions with `streaming_response=True`. Each chunk is delivered separately, so a test can control where the body is split:
 
 ```python
+from collections.abc import Iterator
+
+
+@client.get("/events", streaming_response=True)
+def get_events(result: Iterator[dict]) -> Iterator[dict]:
+    return result
+
+
 fake_backend.queue_stream("/events", ['{"id": 1}\n{"i', 'd": 2}\n'])
 fake_backend.queue_stream("/events", ["Try later"], status_code=503)
+
+assert [event["id"] for event in get_events()] == [1, 2]
 ```
 
 `queue_error` also works for streams: the error is raised when the function is called.
@@ -117,7 +159,7 @@ from clientele.api import SSE, SSEEvent, Stream
 from clientele.testing import ResponseFactory, configure_client_for_testing
 from pydantic import BaseModel, Json
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Token(BaseModel):
@@ -144,6 +186,9 @@ def test_build_events():
     with build_events(build_id=42) as events:
         assert [event.data.text for event in events] == ["ok"]
         assert events.last_event_id == "1"
+
+
+test_build_events()
 ```
 
 Each event is a dict with `event`, `data`, `id` and `retry`, a `ServerSentEvent`, an `SSEEvent`, or only the data. Data that is not a `str` is sent as JSON.
@@ -159,8 +204,8 @@ Use `queue_websocket` for functions with `@client.websocket`. See [the example](
 ```python
 from clientele.testing import ResponseFactory
 
-backend.queue_response("/users", ResponseFactory.ok([{"id": 1}]))
-backend.queue_response("/users/99", ResponseFactory.not_found())
+fake_backend.queue_response("/users", ResponseFactory.ok([{"id": 1}]))
+fake_backend.queue_response("/users/99", ResponseFactory.not_found())
 ```
 
 ## NetworkErrorFactory
@@ -170,5 +215,5 @@ backend.queue_response("/users/99", ResponseFactory.not_found())
 ```python
 from clientele.testing import NetworkErrorFactory
 
-backend.queue_error("/users", NetworkErrorFactory.timeout())
+fake_backend.queue_error("/users", NetworkErrorFactory.timeout())
 ```

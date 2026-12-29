@@ -2,38 +2,42 @@
 
 `GraphQLClient` works like `APIClient`, with decorators for queries and mutations.
 
+<div data-run-examples hidden></div>
+
 ## Basic Query
 
 ```python
 from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Repository(BaseModel):
-    name: str
-    stargazerCount: int
+class Book(BaseModel):
+    title: str
+    author: str
 
-class RepositoryQueryData(BaseModel):
-    repository: Repository
+class BookQueryData(BaseModel):
+    book: Book
 
-class RepositoryQueryResponse(BaseModel):
-    data: RepositoryQueryData
+class BookQueryResponse(BaseModel):
+    data: BookQueryData
 
 @client.query("""
-    query($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-            name
-            stargazerCount
+    query($book_id: Int!) {
+        book(id: $book_id) {
+            title
+            author
         }
     }
 """)
-def get_repo(result: RepositoryQueryResponse, owner: str, name: str) -> Repository:
-    return result.data.repository
+def get_book(result: BookQueryResponse, book_id: int) -> Book:
+    return result.data.book
 
-repo = get_repo(owner="phalt", name="clientele")
-print(repo.name)  # "clientele"
-print(repo.stargazerCount)  # 100
+book = get_book(book_id=1)
+print(book.title)
+#> Dune
+print(book.author)
+#> Frank Herbert
 ```
 
 How it works:
@@ -48,37 +52,37 @@ How it works:
 from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Issue(BaseModel):
+class Review(BaseModel):
     id: str
-    title: str
+    stars: int
 
-class CreateIssueData(BaseModel):
-    issue: Issue
+class AddReviewData(BaseModel):
+    review: Review
 
-class CreateIssueMutationData(BaseModel):
-    createIssue: CreateIssueData
+class AddReviewMutationData(BaseModel):
+    addReview: AddReviewData
 
-class CreateIssueMutationResponse(BaseModel):
-    data: CreateIssueMutationData
+class AddReviewMutationResponse(BaseModel):
+    data: AddReviewMutationData
 
 @client.mutation("""
-    mutation($title: String!, $body: String!) {
-        createIssue(input: {title: $title, body: $body}) {
-            issue {
+    mutation($book_id: Int!, $stars: Int!, $text: String!) {
+        addReview(input: {bookId: $book_id, stars: $stars, text: $text}) {
+            review {
                 id
-                title
+                stars
             }
         }
     }
 """)
-def create_issue(result: CreateIssueMutationResponse, title: str, body: str) -> Issue:
-    return result.data.createIssue.issue
+def add_review(result: AddReviewMutationResponse, book_id: int, stars: int, text: str) -> Review:
+    return result.data.addReview.review
 
-issue = create_issue(title="Bug report", body="Something is broken")
-print(issue.id)  # "123"
-print(issue.title)  # "Bug report"
+review = add_review(book_id=1, stars=5, text="Needs more water")
+print(review)
+#> id='123' stars=5
 ```
 
 ## Optional Parameters
@@ -89,34 +93,39 @@ For an optional variable, use `| None = None`. A variable with the value `None` 
 from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Repository(BaseModel):
-    name: str
-    language: str | None = None
+class Book(BaseModel):
+    title: str
+    genre: str | None = None
 
-class RepositoriesQueryData(BaseModel):
-    repositories: list[Repository]
+class BooksQueryData(BaseModel):
+    books: list[Book]
 
-class RepositoriesQueryResponse(BaseModel):
-    data: RepositoriesQueryData
+class BooksQueryResponse(BaseModel):
+    data: BooksQueryData
 
 @client.query("""
-    query($owner: String!, $language: String) {
-        repositories(owner: $owner, language: $language) {
-            name
-            language
+    query($author: String!, $genre: String) {
+        books(author: $author, genre: $genre) {
+            title
+            genre
         }
     }
 """)
-def search_repos(result: RepositoriesQueryResponse, owner: str, language: str | None = None) -> list[Repository]:
-    return result.data.repositories
+def search_books(result: BooksQueryResponse, author: str, genre: str | None = None) -> list[Book]:
+    return result.data.books
 
-# Call without optional parameter - language is omitted from variables
-repos = search_repos(owner="phalt")
+# Without the optional parameter, genre is not in the variables
+print(len(search_books(author="Isaac Asimov")))
+#> 5
 
-# Call with optional parameter - language is included
-python_repos = search_repos(owner="phalt", language="Python")
+# With it, genre is in the variables
+for book in search_books(author="Isaac Asimov", genre="robots"):
+    print(book.title)
+#> I, Robot
+#> The Caves of Steel
+#> The Last Question
 ```
 
 ## Async Support
@@ -127,31 +136,33 @@ Use `async def` for queries and mutations:
 from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Repository(BaseModel):
-    name: str
-    stargazerCount: int
+class Book(BaseModel):
+    title: str
+    author: str
 
-class RepositoryQueryData(BaseModel):
-    repository: Repository
+class BookQueryData(BaseModel):
+    book: Book
 
-class RepositoryQueryResponse(BaseModel):
-    data: RepositoryQueryData
+class BookQueryResponse(BaseModel):
+    data: BookQueryData
 
 @client.query("""
-    query($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-            name
-            stargazerCount
+    query($book_id: Int!) {
+        book(id: $book_id) {
+            title
+            author
         }
     }
 """)
-async def get_repo(result: RepositoryQueryResponse, owner: str, name: str) -> Repository:
-    return result.data.repository
+async def get_book(result: BookQueryResponse, book_id: int) -> Book:
+    return result.data.book
 
 # Use with await
-repo = await get_repo(owner="phalt", name="clientele")
+book = await get_book(book_id=1)
+print(book)
+#> title='Dune' author='Frank Herbert'
 ```
 
 ### Async Mutations
@@ -160,36 +171,38 @@ repo = await get_repo(owner="phalt", name="clientele")
 from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Issue(BaseModel):
+class Review(BaseModel):
     id: str
-    title: str
+    stars: int
 
-class CreateIssueData(BaseModel):
-    issue: Issue
+class AddReviewData(BaseModel):
+    review: Review
 
-class CreateIssueMutationData(BaseModel):
-    createIssue: CreateIssueData
+class AddReviewMutationData(BaseModel):
+    addReview: AddReviewData
 
-class CreateIssueMutationResponse(BaseModel):
-    data: CreateIssueMutationData
+class AddReviewMutationResponse(BaseModel):
+    data: AddReviewMutationData
 
 @client.mutation("""
-    mutation($title: String!, $body: String) {
-        createIssue(input: {title: $title, body: $body}) {
-            issue {
+    mutation($book_id: Int!, $stars: Int!, $text: String) {
+        addReview(input: {bookId: $book_id, stars: $stars, text: $text}) {
+            review {
                 id
-                title
+                stars
             }
         }
     }
 """)
-async def create_issue(result: CreateIssueMutationResponse, title: str, body: str | None) -> Issue:
-    return result.data.createIssue.issue
+async def add_review(result: AddReviewMutationResponse, book_id: int, stars: int, text: str | None) -> Review:
+    return result.data.addReview.review
 
 # Use with await
-issue = await create_issue(title="Bug report", body=None)
+review = await add_review(book_id=1, stars=5, text=None)
+print(review)
+#> id='123' stars=5
 ```
 
 ## Inspecting the Response
@@ -201,30 +214,32 @@ from pydantic import BaseModel
 from clientele.graphql import GraphQLClient
 from clientele.http import Response
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
-class Repository(BaseModel):
-    name: str
+class Book(BaseModel):
+    title: str
 
-class RepositoryQueryData(BaseModel):
-    repository: Repository
+class BookQueryData(BaseModel):
+    book: Book
 
-class RepositoryQueryResponse(BaseModel):
-    data: RepositoryQueryData
+class BookQueryResponse(BaseModel):
+    data: BookQueryData
 
 @client.query("""
-    query($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-            name
+    query($book_id: Int!) {
+        book(id: $book_id) {
+            title
         }
     }
 """)
-def get_repo(result: RepositoryQueryResponse, response: Response, owner: str, name: str) -> Repository:
+def get_book(result: BookQueryResponse, response: Response, book_id: int) -> Book:
     print(f"Status: {response.status_code}")
-    print(f"Headers: {response.headers}")
-    return result.data.repository
+    print(f"Type: {response.headers['content-type']}")
+    return result.data.book
 
-repo = get_repo(owner="phalt", name="clientele")
+book = get_book(book_id=1)
+#> Status: 200
+#> Type: application/json
 ```
 
 ## Working with Raw Dicts
@@ -234,22 +249,24 @@ Use `result: dict` to get the JSON without validation:
 ```python
 from clientele.graphql import GraphQLClient
 
-client = GraphQLClient(base_url="https://api.github.com/graphql")
+client = GraphQLClient(base_url="https://api.clientele.dev/graphql")
 
 @client.query("""
-    query($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-            name
-            stargazerCount
+    query($book_id: Int!) {
+        book(id: $book_id) {
+            title
+            author
         }
     }
 """)
-def get_repo(result: dict, owner: str, name: str) -> dict:
-    return result["data"]["repository"]
+def get_book(result: dict, book_id: int) -> dict:
+    return result["data"]["book"]
 
-repo = get_repo(owner="phalt", name="clientele")
-print(repo["name"])  # "clientele"
-print(repo["stargazerCount"])  # 100
+book = get_book(book_id=1)
+print(book["title"])
+#> Dune
+print(book["author"])
+#> Frank Herbert
 ```
 
 ## Configuration
@@ -261,7 +278,7 @@ from clientele.graphql import GraphQLClient
 from clientele.api import BaseConfig
 
 config = BaseConfig(
-    base_url="https://api.github.com/graphql",
+    base_url="https://api.clientele.dev/graphql",
     headers={"Authorization": "Bearer YOUR_TOKEN"},
 )
 

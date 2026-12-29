@@ -1,12 +1,14 @@
 # Documentation
 
+<div data-run-examples hidden></div>
+
 ## HTTP GET example
 
 ```python
 from pydantic import BaseModel
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://api.example.com")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 class User(BaseModel):
     id: int
@@ -18,6 +20,8 @@ def get_user(result: User, user_id: int, include_details: bool = True) -> User:
     return result
 
 user = get_user(42)
+print(user)
+#> id=42 name='Grace' email='grace42@example.com'
 ```
 
 How it works:
@@ -34,7 +38,7 @@ from typing import TypedDict
 from pydantic import BaseModel
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://api.example.com")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 # Using Pydantic models
 class CreateUserRequest(BaseModel):
@@ -49,6 +53,8 @@ def create_user(result: User, data: CreateUserRequest) -> User:
     return result
 
 user = create_user(data=CreateUserRequest(name="Ada"))
+print(user)
+#> id=1 name='Ada'
 
 # Or use TypedDict for the `data` and `result` parameters
 class CreateUserRequestDict(TypedDict):
@@ -64,6 +70,8 @@ def create_user_with_dict(result: UserDict, data: CreateUserRequestDict) -> User
 
 # Pass dict directly - no instantiation needed
 user = create_user_with_dict(data={"name": "Ada"})
+print(user["name"])
+#> Ada
 
 ```
 
@@ -81,7 +89,7 @@ How request bodies work (POST, PUT, PATCH and DELETE):
 from pydantic import BaseModel
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://api.example.com")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 class UpdateUser(BaseModel):
     name: str
@@ -100,6 +108,8 @@ def update_user(result: User, user_id: int, *, data: UpdateUser) -> User:
     return result
 
 updated = update_user(1, data=UpdateUser(name="New Name", email="test@foo.com"))
+print(updated)
+#> id=1 name='New Name'
 
 # PATCH with partial data
 @client.patch("/users/{user_id}")
@@ -107,6 +117,8 @@ def patch_user_name(result: User, user_id: int, *, data: PatchNameUser) -> User:
     return result
 
 patched = patch_user_name(1, data=PatchNameUser(name="New Name"))
+print(patched)
+#> id=1 name='New Name'
 
 # DELETE that returns an empty response body
 @client.delete("/users/{user_id}")
@@ -121,6 +133,11 @@ delete_user(1)
 `result` is what the API returns. Your function can return something else:
 
 ```python
+class User(BaseModel):
+    id: int
+    name: str
+    email: str
+
 # Return the result directly (most common)
 @client.get("/users/{user_id}")
 def get_user(result: User, user_id: int) -> User:
@@ -132,10 +149,16 @@ def get_user_email(result: User, user_id: int) -> str:
     return result.email
 
 # Return multiple values as a tuple
-@client.post("/events")
-def create_event(result: EventOut, data: EventIn) -> tuple[EventOut, str]:
-    log.info("Created event %s", result.id)
+@client.post("/users")
+def add_user(result: User, data: dict) -> tuple[User, str]:
     return result, "success"
+
+print(get_user(1))
+#> id=1 name='Ada' email='ada1@example.com'
+print(get_user_email(1))
+#> ada1@example.com
+print(add_user(data={"name": "Ada"}))
+#> (User(id=1, name='Ada', email='1@example.com'), 'success')
 ```
 
 ## Injected parameters
@@ -168,7 +191,7 @@ from clientele import api as clientele_api
 from clientele.http import Response
 from pydantic import BaseModel
 
-client = clientele_api.APIClient(base_url="http://localhost:8000")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 class CustomResponseParserResponse(BaseModel):
     name: str
@@ -182,8 +205,10 @@ def custom_parser(response: Response) -> CustomResponseParserResponse:
 # The type of `result` must match
 @client.get("/users/{user_id}", response_parser=custom_parser)
 def get_user_custom_response(result: CustomResponseParserResponse, user_id: int) -> str:
-    return result.other_value
+    return f"{result.name}, {result.other_value}"
 
+print(get_user_custom_response(1))
+#> Ada, other value
 ```
 
 ## Handling multiple response bodies and status codes
@@ -194,7 +219,7 @@ An API often returns a different body for each status code. Use `response_map` t
 from pydantic import BaseModel
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://api.example.com")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 class User(BaseModel):
     id: int
@@ -221,13 +246,16 @@ match user:
         print(f"Found user: {user.name}")
     case NotFoundError():
         print(f"Error: {user.error}")
+#> Found user: Ada
 
 # For unexpected status codes, clientele.api.APIException is raised
 try:
-    get_user(-999)  # imagine the server returns 500
+    get_user(-999)  # This server returns 500 for a negative ID
 except clientele_api.APIException as e:
     print(f"Unexpected status: {e.response.status_code}")
     print(f"Reason: {e.reason}")
+#> Unexpected status: 500
+#> Reason: Unexpected status code 500. Expected one of: 200, 404
 ```
 
 ### `response_map` requirements
@@ -242,6 +270,12 @@ except clientele_api.APIException as e:
 More than one status code can have the same type:
 
 ```python
+class CreateUserRequest(BaseModel):
+    name: str
+
+class ValidationError(BaseModel):
+    detail: list[dict]
+
 @client.post(
     "/users",
     response_map={
@@ -256,12 +290,13 @@ def create_user(
     return result
 
 # Handle different responses
-response = create_user(data=CreateUserRequest(name="Alice"))
+response = create_user(data=CreateUserRequest(name=""))
 match response:
     case User():
         print(f"Created user {response.id}")
     case ValidationError():
-        print(f"Validation failed: {response.errors}")
+        print(f"Validation failed: {response.detail[0]['msg']}")
+#> Validation failed: String should have at least 1 character
 ```
 
 ## Connection persistence

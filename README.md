@@ -24,23 +24,23 @@ Or use `pip install clientele`. Clientele needs Python 3.11 or later.
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-class Pokemon(BaseModel):
+class Book(BaseModel):
     id: int
-    name: str
+    title: str
 
 
-@client.get("/pokemon/{id}")
-def get_pokemon(result: Pokemon, id: int) -> Pokemon:
-    """Fetch one Pokemon by its id."""
+@client.get("/books/{id}")
+def get_book(result: Book, id: int) -> Book:
+    """Fetch one book by its ID."""
     return result
 ```
 
 ```pycon
->>> get_pokemon(id=25)
-Pokemon(id=25, name='pikachu')
+>>> get_book(id=1)
+Book(id=1, title='Dune')
 ```
 
 You never pass `result`. Clientele fills it with the validated response.
@@ -53,11 +53,11 @@ Write one decorated function for each API operation. If you have written a FastA
 
 | You write | Clientele handles |
 |---|---|
-| `@client.get("/pokemon/{id}")` | Method and URL |
+| `@client.get("/books/{id}")` | Method and URL |
 | `id: int` | Path parameter |
 | `limit: int` | Query parameter |
 | `data: NewUser` | JSON request body |
-| `result: Pokemon` | Validated response body |
+| `result: Book` | Validated response body |
 
 Use `async def` for an async request. One client can have both sync and async functions.
 
@@ -71,7 +71,7 @@ Give each status code its own type, then match on it:
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class NewUser(BaseModel):
@@ -97,6 +97,7 @@ match create_user(data=NewUser(name="Ada")):
         print(f"Created {id}")
     case NameTaken(suggestion=name):
         print(f"Try {name}")
+#> Created 1
 ```
 
 A status code that is not in the map raises an [`APIException`](https://docs.clientele.dev/api-exceptions/).
@@ -111,8 +112,8 @@ from clientele import cache, retries
 
 @cache.memoize(ttl=300)
 @retries.retry(attempts=3)
-@client.get("/pokemon/{id}")
-def get_pokemon(result: Pokemon, id: int) -> Pokemon:
+@client.get("/books/{id}")
+def get_book(result: Book, id: int) -> Book:
     return result
 ```
 
@@ -144,9 +145,9 @@ The fake backend returns the responses you queue and records each request:
 from clientele.testing import ResponseFactory, configure_client_for_testing
 
 fake = configure_client_for_testing(client)
-fake.queue_response("/pokemon/25", ResponseFactory.ok({"id": 25, "name": "pikachu"}))
+fake.queue_response("/books/1", ResponseFactory.ok({"id": 1, "title": "Dune"}))
 
-assert get_pokemon(id=25).name == "pikachu"
+assert get_book(id=1).title == "Dune"
 assert fake.requests[0]["method"] == "GET"
 ```
 
