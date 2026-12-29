@@ -245,8 +245,7 @@ def component_schemas(spec: typing.Any) -> dict[str, dict]:
     `schema_to_dict` drops `contentMediaType`, `contentSchema`, and the keywords next to a `$ref`.
     The items of a stream need them.
     """
-    schemas = (spec.raw.get("components") or {}).get("schemas") or {}
-    return {name: schema for name, schema in schemas.items() if isinstance(schema, dict)}
+    return {name: spec.raw["components"]["schemas"][name] for name in spec.components.schemas}
 
 
 def parameter_to_dict(param) -> dict:

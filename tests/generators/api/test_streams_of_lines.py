@@ -9,7 +9,6 @@ import pytest
 
 from clientele import api, testing
 from clientele.api import client as api_client
-from clientele.generators.api import streams
 
 TOKEN = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
 COMPONENTS = {
@@ -330,7 +329,6 @@ def test_a_component_keeps_its_name(generate) -> None:
 def warnings(monkeypatch: pytest.MonkeyPatch, generate, doc: dict) -> tuple[typing.Any, str]:
     logged: list[str] = []
     monkeypatch.setattr("clientele.generators.api.clients.console.log", lambda text: logged.append(text))
-    monkeypatch.setattr(streams.console, "log", lambda text: logged.append(text))
     client = generate(doc)
     return client, "\n".join(line for line in logged if "Warning" in line)
 
@@ -370,6 +368,13 @@ def test_the_first_response_with_a_stream_is_used(generate, monkeypatch) -> None
     assert "202" not in logged
 
 
+@pytest.mark.parametrize("responses", [lines(ref("Token")), as_json(ref("Token"))])
+def test_an_extension_in_the_responses_is_not_a_response(generate, responses: dict) -> None:
+    client = generate(document({"x-codes": "all", **responses, "404": {"description": "Not found"}}))
+
+    assert is_stream(client.list_items) == (responses != as_json(ref("Token")))
+
+
 def test_the_first_media_type_of_the_table_is_used(generate, monkeypatch) -> None:
     responses = lines({"type": "integer"}, "application/x-ndjson")
     responses["200"]["content"]["application/jsonl"] = {"itemSchema": ref("Token")}
@@ -406,6 +411,11 @@ def test_lines_without_an_item_schema_are_not_a_stream(generate, monkeypatch) ->
         {"properties": {"any": True, "never": False}},
         {"oneOf": [True, ref("Token")]},
         {"type": "array", "items": False},
+        {"type": "array", "items": ref("Token/properties/text")},
+        {"oneOf": [ref("Token"), {"$ref": "other.yaml#/Token"}]},
+        {"type": "object", "properties": {"text": ref("Missing")}},
+        {"const": {"a": 1}},
+        {"const": 1.5},
     ],
 )
 def test_an_odd_schema_never_stops_the_generator(generate, item_schema: dict) -> None:

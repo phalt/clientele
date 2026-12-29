@@ -374,6 +374,32 @@ def test_a_component_can_be_an_event_here_and_a_payload_there(generate) -> None:
     assert typing.get_type_hints(client.other)["return"] == api.Stream[client.schemas.Token]
 
 
+@pytest.mark.parametrize("nullable", [True, False])
+@pytest.mark.parametrize(
+    "item_schema",
+    [
+        {"oneOf": [ref("TokenEvent"), ref("Token")]},
+        ref("Mixed"),
+        event(data=as_json({"oneOf": [ref("BuildEvent"), ref("Token")]})),
+    ],
+)
+def test_an_event_of_another_stream_can_be_in_a_payload(generate, item_schema: dict, nullable: bool) -> None:
+    """The runtime doesn't accept a union of events and other types as the item of a stream."""
+    components = {**EVENTS, "Mixed": {"oneOf": [ref("TokenEvent"), ref("Token")]}}
+    doc = document({**item_schema, **({"nullable": True} if nullable else {})}, components=components)
+    content = {"text/event-stream": {"itemSchema": ref("BuildEvent")}}
+    doc["paths"]["/other"] = {
+        "get": {"operationId": "other", "responses": {"200": {"description": "", "content": content}}}
+    }
+    client = generate(doc)
+
+    [token] = read(client, '{"text": "a"}')
+
+    assert token.root == client.schemas.Token(text="a")
+    other = typing.get_type_hints(client.other, include_extras=True)["return"]
+    assert other == api.Stream[client.schemas.BuildEvent]
+
+
 @pytest.mark.parametrize(
     "components",
     [
