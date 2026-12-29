@@ -117,6 +117,7 @@ function setup() {
           const error = await call({
             fresh: i === 0,
             filename: `example-${i + 1}.py`,
+            isConsole: blocks[i].isConsole,
             statements: statements(sources[i], blocks[i].isConsole),
           });
           if (stopped) return;

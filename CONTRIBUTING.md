@@ -42,6 +42,7 @@ Readers can run and edit the Python examples in the browser. `docs/run/` does th
 - A page has Run buttons if it contains `<div data-run-examples hidden></div>`.
 - The blocks of a page share one namespace. Run on a block gives the same result as running the page from the top to that block.
 - Write ```` ```python {.no-run} ```` for a block that can't run, such as a part of a file. Write `{.no-browser}` if it runs in Python but not in a browser. A block that never ends stops the blocks after it, so mark it too.
+- A block that starts with a line such as `# books.py` is also saved as that file, so later blocks can import it.
 - `docs/run/packages.json` pins Pyodide and each package. Change the version of `clientele` there after a release.
 
 ### Code
