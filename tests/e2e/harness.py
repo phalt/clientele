@@ -318,7 +318,7 @@ def _check_call(
         if inspect.isawaitable(result):
             result = server.loop.run_until_complete(result)
         if server.streaming:
-            result = _read_stream(result, server)
+            items = _read_stream(result, server)
     except Exception as error:
         raise _Mismatch(f"the call failed: {type(error).__name__}: {str(error).splitlines()[:1]}") from error
 
@@ -333,7 +333,7 @@ def _check_call(
         _check_body(request, documented[0], body)
 
     if server.streaming:
-        _check_items(result, server.stream_body(operation)[2])
+        _check_items(items, server.stream_body(operation)[2])
         return
     _, expected, has_body = server.success_body(operation)
     if has_body and _dump(result) != expected:
