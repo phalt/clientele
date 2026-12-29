@@ -34,6 +34,7 @@ theme:
         name: Switch to light mode
 extra_css:
   - clientele.css
+  - run/run.css
 repo_name: phalt/clientele
 repo_url: https://github.com/phalt/clientele
 nav:
@@ -66,11 +67,16 @@ nav:
     - Django Ninja: server-django-ninja.md
   - Change Log: CHANGELOG.md
 
+extra_javascript:
+  - path: run/run.js
+    type: module
+
 markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.inlinehilite
-  - pymdownx.highlight
+  - pymdownx.highlight:
+      pygments_lang_class: true
   - pymdownx.snippets
   - pymdownx.superfences
   - pymdownx.tabbed:

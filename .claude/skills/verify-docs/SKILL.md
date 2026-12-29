@@ -25,6 +25,18 @@ uv run --isolated --no-project --with 'clientele[ws]' --with aiohttp --with requ
 
 The first line of the output says which `clientele` it used. Pass pages as arguments to check only those.
 
+### The Run buttons
+
+CI presses each Run button in Chromium, Firefox and WebKit. To do it here:
+
+```sh
+uv run zensical build --strict
+uvx playwright@1.63.0 install chromium
+uv run --no-project --with playwright==1.63.0 python .claude/skills/verify-docs/scripts/check_run_buttons.py
+```
+
+It uses the released package that `docs/run/packages.json` pins, not this checkout.
+
 ## What it checks
 
 - The blocks of a page run in order, in one namespace and a new process, with top-level `await`. The Run buttons on the site follow the same rule.

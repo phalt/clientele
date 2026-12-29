@@ -137,10 +137,10 @@ body { background: var(--page); }
 .md-typeset a.cl-btn { display: inline-flex; align-items: center; min-height: 2.4rem; margin: 0 .4rem .4rem 0; padding: 0 .95rem; border: 2px solid var(--ink); border-radius: .3rem; color: var(--ink); font-size: .8rem; font-weight: 600; text-decoration: none; }
 .md-typeset a.cl-btn--solid, .md-typeset a.cl-btn:hover { background: var(--ink); color: #fff; }
 .md-typeset .cl-hero__code .highlight { --md-code-bg-color: var(--ink); margin: 0; }
-.md-typeset .cl-hero__code .highlight + .highlight { --md-code-bg-color: var(--brown); }
+.md-typeset .cl-hero__code .highlight ~ .highlight { --md-code-bg-color: var(--brown); }
 .md-typeset .cl-hero__code .highlight pre { margin: 0; }
 .md-typeset .cl-hero__code .highlight pre > code { border-radius: .5rem .5rem 0 0; }
-.md-typeset .cl-hero__code .highlight + .highlight pre > code { border-radius: 0 0 .5rem .5rem; }
+.md-typeset .cl-hero__code .highlight ~ .highlight pre > code { border-radius: 0 0 .5rem .5rem; }
 
 /* Footer */
 .md-footer { background: var(--ink); color: #fff; border: 0; margin-top: 3rem; }

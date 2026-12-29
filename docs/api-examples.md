@@ -569,6 +569,35 @@ async for event in await stream_events(n=4):
 
 See [Streaming](api-stream.md) for more.
 
+## WebSockets
+
+The first type in `WebSocket[...]` is what you receive, and the second is what you send. This server sends each message back. The default HTTP backend needs `pip install "clientele[ws]"`.
+
+```python
+from clientele import api
+from clientele.api import WebSocket
+from pydantic import BaseModel
+
+client = api.APIClient(base_url="https://api.clientele.dev")
+
+
+class Note(BaseModel):
+    text: str
+
+
+@client.websocket("/echo")
+def echo(result: WebSocket[Note, Note]) -> WebSocket[Note, Note]:
+    return result
+
+
+with echo() as socket:
+    socket.send(Note(text="Hello"))
+    print(socket.receive(timeout=5))
+#> text='Hello'
+```
+
+See [WebSockets](api-websocket.md) for `async` functions, several message types and errors.
+
 ## Direct requests
 
 ```python

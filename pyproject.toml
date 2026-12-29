@@ -124,10 +124,11 @@ addopts = ["-p pytest_httpx2", "-m not install"]
 markers = ["install: builds and installs the wheel. Needs uv and network access. Run with `-m install`."]
 
 [tool.ty.src]
+# docs/run is Python for the browser: it imports modules that only Pyodide has.
 # Exclude the mypy-specific test directory (intentional type errors for mypy plugin
 # verification), server_examples (Django ORM patterns ty cannot resolve) and the journeys of the
 # verify-clientele skill (they import generated clients, and have intentional type errors).
-exclude = ["tests/mypy", "server_examples", ".claude/skills/verify-clientele/journeys"]
+exclude = ["tests/mypy", "server_examples", ".claude/skills/verify-clientele/journeys", "docs/run"]
 
 # ---------------------------------------------------------------------------
 # Import Linter: architectural contracts. Run with `make lint-imports`.

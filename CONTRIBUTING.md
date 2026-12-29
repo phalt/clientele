@@ -37,6 +37,15 @@ Please see the **Set up** instructions below to run the docs locally on your com
 
 The examples call [api.clientele.dev](https://api.clientele.dev), and `make test-docs` runs all of them. The lines that start with `#>` are what an example prints. [`verify-docs`](.claude/skills/verify-docs/SKILL.md) says how to write an example, and how to mark one that can't run.
 
+#### Run the examples
+
+Readers can run and edit the Python examples in the browser. `docs/run/` does this with [Pyodide](https://pyodide.org/).
+
+- A page has Run buttons if it contains `<div data-run-examples hidden></div>`.
+- The blocks of a page share one namespace. Run on a block gives the same result as running the page from the top to that block.
+- A block that never ends stops the blocks after it, so mark it `{.no-run}`.
+- `docs/run/packages.json` pins Pyodide and each package. Change the version of `clientele` there after a release.
+
 ### Code
 
 Contribution by writing code for new features, or fixing bugs, is a great way to contribute to the project.
