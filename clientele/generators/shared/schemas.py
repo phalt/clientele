@@ -194,6 +194,10 @@ class SchemasGenerator:
         self.base_class = base_class
         # Class names that aren't models: enums, and aliases of a plain type (see `value_type`)
         self.plain_types: set[str] = set()
+        # The schema of each component and each inline class, by class name
+        self.sources: dict[str, typing.Any] = {
+            utils.class_name_titled(name): schema for name, schema in cicerone_compat.component_schemas(spec).items()
+        }
         self._discriminator_tags = self._collect_discriminator_tags()
 
     def _collect_discriminator_tags(self) -> dict[str, dict[str, list[str]]]:
@@ -292,6 +296,7 @@ class SchemasGenerator:
     def generate_headers_class(self, properties: dict, func_name: str) -> str:
         template = self.writer.templates.get_template("schema_class.jinja2")
         class_name = f"{utils.class_name_titled(func_name)}Headers"
+        self.sources[class_name] = properties
         string_props = "\n".join(
             f"    {utils.model_field_name(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
             for k, v in properties.items()
@@ -414,7 +419,12 @@ class SchemasGenerator:
         `inline` marks the body of a request or response rather than a component. It always gets a
         class, never a plain type, because `response_map` and `data` are matched by class.
         """
-        schema_key = utils.class_name_titled(schema_key)
+        self.write_schema(utils.class_name_titled(schema_key), schema, inline=inline)
+
+    def write_schema(self, schema_key: str, schema: dict, inline: bool = False) -> None:
+        """`make_schema_class` for a name that is already the name of a class."""
+        if inline:
+            self.sources[schema_key] = schema
 
         if one_of := schema.get("oneOf"):
             discriminator = None

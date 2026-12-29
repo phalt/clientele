@@ -1,6 +1,7 @@
 """Generates the client.py file for the api generator."""
 
 import collections
+import dataclasses
 import typing
 
 import pydantic
@@ -8,7 +9,7 @@ from cicerone.spec import openapi_spec as cicerone_openapi_spec
 from rich import console as rich_console
 
 from clientele.generators import cicerone_compat
-from clientele.generators.api import writer
+from clientele.generators.api import streams, writer
 from clientele.generators.shared import schemas, utils
 
 console = rich_console.Console()
@@ -37,6 +38,20 @@ SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
 def _is_sequence(media_type: typing.Any) -> bool:
     """True if the document has the type of each item of this content, and not the type of all of it."""
     return isinstance(media_type, dict) and "itemSchema" in media_type and "schema" not in media_type
+
+
+@dataclasses.dataclass(frozen=True)
+class Operation:
+    """An operation of the document that gets at least one function."""
+
+    url: str
+    method: str
+    func_name: str
+    details: dict
+    # From the path, for all of its operations
+    parameters: list[dict]
+    summary: typing.Optional[str]
+    responses: streams.Responses
 
 
 class ParametersResponse(pydantic.BaseModel):
@@ -93,6 +108,44 @@ class ClientsGenerator:
         self.asyncio = asyncio
         self.function_and_status_codes_bundle = {}
         self.function_names: set[str] = set()
+        self.operations = self._read_operations()
+        self.item_types = streams.ItemTypes(spec=spec, schemas_generator=schemas_generator)
+
+    def _read_operations(self) -> list[Operation]:
+        """Find the operations, and give each one the name of its function."""
+        operations = []
+        paths = self.spec.paths.items if self.spec.paths else {}
+        for url, path_item in paths.items():
+            # Convert path_item to operations dict using centralized compat layer
+            path_operations = cicerone_compat.path_item_to_operations_dict(path_item)
+            for method, details in path_operations.items():
+                if method.lower() not in METHOD_TEMPLATE_MAP:
+                    continue
+                func_name = utils.get_func_name(details, url)
+                if func_name in self.function_names:
+                    # Another operation has this name, e.g. GET and POST of one path with no operationId
+                    func_name = utils.unique_name(f"{func_name}_{method}", self.function_names)
+                self.function_names.add(func_name)
+
+                # Handle missing responses (OpenAPI spec violation, but handle gracefully)
+                if "responses" not in details:
+                    console.log(
+                        f"[yellow]Warning: Operation {func_name} has no responses defined, using default 200 response"
+                    )
+                operations.append(
+                    Operation(
+                        url=url,
+                        method=method,
+                        func_name=func_name,
+                        details=details,
+                        parameters=path_operations.get("parameters", []),
+                        summary=path_operations.get("summary"),
+                        responses=streams.read_responses(
+                            self.spec, details.get("responses", {"200": {"description": "Success"}})
+                        ),
+                    )
+                )
+        return operations
 
     def generate_paths(self) -> None:
         # Check if the spec has paths
@@ -100,10 +153,10 @@ class ClientsGenerator:
             console.log("No paths found in spec, skipping client generation...")
             return
 
-        for path, path_item in self.spec.paths.items.items():
-            # Convert path_item to operations dict using centralized compat layer
-            operations_dict = cicerone_compat.path_item_to_operations_dict(path_item)
-            self.write_path_to_client((path, operations_dict))
+        functions = [function for operation in self.operations for function in self._read_functions(operation)]
+        # The class of a stream item gets a name that no other class has, so it is written after all of those
+        for stream, arguments in functions:
+            self._write_function(stream, arguments)
         console.log(f"Generated {self.results['get']} GET methods...")
         console.log(f"Generated {self.results['post']} POST methods...")
         console.log(f"Generated {self.results['put']} PUT methods...")
@@ -389,32 +442,30 @@ class ClientsGenerator:
 
         return "{" + ", ".join(response_map_parts) + "}"
 
-    def generate_function(
-        self,
-        operation: dict,
-        method: str,
-        url: str,
-        additional_parameters: list[dict],
-        summary: typing.Optional[str],
-    ) -> None:
-        func_name = utils.get_func_name(operation, url)
-        if func_name in self.function_names:
-            # Another operation has this name, e.g. GET and POST of one path with no operationId
-            func_name = utils.unique_name(f"{func_name}_{method}", self.function_names)
-        self.function_names.add(func_name)
+    def _read_functions(
+        self, operation: Operation
+    ) -> list[tuple[typing.Optional[streams.StreamResponse], dict[str, typing.Any]]]:
+        """
+        The stream that each function of an operation reads, if any, and its other arguments for the template.
 
-        # Handle missing responses (OpenAPI spec violation, but handle gracefully)
-        if "responses" not in operation:
-            console.log(f"[yellow]Warning: Operation {func_name} has no responses defined, using default 200 response")
-            responses = {"200": {"description": "Success"}}
-        else:
-            responses = operation["responses"]
+        This writes all of the schemas that the functions need, apart from the items of the streams.
+        """
+        func_name, method, details, responses = (
+            operation.func_name,
+            operation.method,
+            operation.details,
+            operation.responses,
+        )
+        for unread in responses.unread:
+            console.log(f"[yellow]Warning: {func_name} does not read the stream {utils.terminal_text(unread)}")
 
-        response_types = self.generate_response_types(responses=responses, func_name=func_name)
+        response_types = None
+        if responses.others is not None:
+            response_types = self.generate_response_types(responses=responses.others, func_name=func_name)
         function_arguments = self.generate_parameters(
-            parameters=operation.get("parameters", []),
-            additional_parameters=additional_parameters,
-            has_body=method in ["post", "put", "patch"] and bool(operation.get("requestBody")),
+            parameters=details.get("parameters", []),
+            additional_parameters=operation.parameters,
+            has_body=method in ["post", "put", "patch"] and bool(details.get("requestBody")),
         )
         # Replace path parameters in URL with sanitized names but DON'T add query args
         # In the clientele api, query args are passed as function parameters, not in the URL
@@ -423,9 +474,9 @@ class ClientsGenerator:
             for name, original in function_arguments.param_name_map.items()
             if name in function_arguments.path_args
         }
-        api_url = utils.replace_path_parameters(url, path_names)
+        api_url = utils.replace_path_parameters(operation.url, path_names)
 
-        request_body = operation.get("requestBody") or {}
+        request_body = details.get("requestBody") or {}
         if ref := request_body.get("$ref"):
             request_body = utils.get_request_body_from_ref(spec=self.spec, ref=ref)
         content_type = None
@@ -434,8 +485,6 @@ class ClientsGenerator:
             data_class_name = self.generate_input_types(request_body, func_name=func_name, content_type=content_type)
         else:
             data_class_name = None
-        self.results[method] += 1
-        template = writer.templates.get_template(METHOD_TEMPLATE_MAP[method])
         if headers := function_arguments.headers_args:
             header_class_name = self.schemas_generator.generate_headers_class(
                 properties=headers,
@@ -444,34 +493,34 @@ class ClientsGenerator:
         else:
             header_class_name = None
 
-        # Get response_map for clientele api decorator
-        response_map = self.get_response_map(func_name)
+        arguments = {
+            "func_name": func_name,
+            "function_arguments": function_arguments,
+            "data_class_name": data_class_name,
+            "header_class_name": header_class_name,
+            "api_url": utils.string_literal(api_url),
+            "method": method,
+            "summary": utils.docstring_text(details.get("summary") or operation.summary or ""),
+            "description": utils.docstring_text(details.get("description") or ""),
+            "deprecated": details.get("deprecated", False),
+            "content_type": utils.string_literal(content_type) if content_type else None,
+        }
+        if responses.stream is not None:
+            return [(responses.stream, arguments)]
+        return [
+            (None, {**arguments, "response_types": response_types, "response_map": self.get_response_map(func_name)})
+        ]
 
-        content = template.render(
-            asyncio=self.asyncio,
-            func_name=func_name,
-            function_arguments=function_arguments,
-            response_types=response_types,
-            data_class_name=data_class_name,
-            header_class_name=header_class_name,
-            api_url=utils.string_literal(api_url),
-            method=method,
-            summary=utils.docstring_text(operation.get("summary") or summary or ""),
-            description=utils.docstring_text(operation.get("description") or ""),
-            deprecated=operation.get("deprecated", False),
-            response_map=response_map,
-            content_type=utils.string_literal(content_type) if content_type else None,
-        )
-        writer.write_to_client(content=content, output_dir=self.output_dir)
-
-    def write_path_to_client(self, path: tuple[str, dict]) -> None:
-        url, operations = path
-        for method, operation in operations.items():
-            if method.lower() in METHOD_TEMPLATE_MAP:
-                self.generate_function(
-                    operation=operation,
-                    method=method,
-                    url=url,
-                    additional_parameters=operations.get("parameters", []),
-                    summary=operations.get("summary", None),
-                )
+    def _write_function(
+        self, stream: typing.Optional[streams.StreamResponse], arguments: dict[str, typing.Any]
+    ) -> None:
+        if stream is not None:
+            item_type = self.item_types.item_type(stream, arguments["func_name"])
+            arguments = {
+                **arguments,
+                "response_types": f"clientele_api.{'AsyncStream' if self.asyncio else 'Stream'}[{item_type}]",
+                "streaming_response": stream.streaming_response,
+            }
+        self.results[arguments["method"]] += 1
+        template = writer.templates.get_template(METHOD_TEMPLATE_MAP[arguments["method"]])
+        writer.write_to_client(content=template.render(asyncio=self.asyncio, **arguments), output_dir=self.output_dir)
