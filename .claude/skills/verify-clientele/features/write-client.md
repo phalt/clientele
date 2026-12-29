@@ -28,7 +28,7 @@ Preconditions: the baseline.
 
   ```sh
   awk '/^```python/ {on=1; next} /^```/ && on {exit} on' README.md > $RUN/project/readme_example.py
-  echo 'print(get_pokemon_name(id=1))' >> $RUN/project/readme_example.py
+  echo 'print(get_book(id=1))' >> $RUN/project/readme_example.py
   sandbox exec $RUN types-readme -- mypy readme_example.py
   sandbox exec $RUN types-readme -- ty check --output-format concise readme_example.py
   ```

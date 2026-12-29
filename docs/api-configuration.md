@@ -1,5 +1,7 @@
 # Configuration
 
+<div data-run-examples hidden></div>
+
 ## Base URL
 
 A `base_url` is enough. Everything else has a default:
@@ -7,7 +9,7 @@ A `base_url` is enough. Everything else has a default:
 ```python
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://myapi.com/v1")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 ```
 
 ## Standard configuration
@@ -18,7 +20,7 @@ To set more options, use `BaseConfig`:
 from clientele import api as clientele_api
 
 config = clientele_api.BaseConfig(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer <token>"},
     timeout=10.0,
 )
@@ -57,7 +59,7 @@ class Config(clientele_api.BaseConfig):
 
 Use `configure` to change the options of a client at runtime, for example when your application loads its settings after it imports the client:
 
-```python
+```python {.no-run}
 from pydantic import BaseModel
 
 from clientele import api as clientele_api
@@ -65,7 +67,7 @@ from application.config import app_config
 
 # standard configuration
 base_config = clientele_api.BaseConfig(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     timeout=10.0,
 )
 client = clientele_api.APIClient(config=base_config)
@@ -112,27 +114,31 @@ The `configure` method accepts the same keyword arguments as the `APIClient` con
 ```python
 from clientele import api as clientele_api
 
-client = clientele_api.APIClient(base_url="https://default.example.com")
+client = clientele_api.APIClient(base_url="https://api.clientele.dev")
 
 party_a = clientele_api.BaseConfig(
-    base_url="https://party-a.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer token-a"},
 )
 party_b = clientele_api.BaseConfig(
-    base_url="https://party-b.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer token-b"},
 )
 
-@client.get("/users/{user_id}")
-def get_user(result: dict, user_id: int) -> dict:
-    return result
+@client.get("/anything")
+def token_received(result: dict) -> str:
+    return result["headers"]["Authorization"]
 
 with client.using(party_a):
-    user_from_a = get_user(user_id=1)
+    print(token_received())
+#> Bearer token-a
 
 with client.using(party_b):
-    user_from_b = get_user(user_id=1)
+    print(token_received())
+#> Bearer token-b
 ```
+
+Here both configs have the same host, so that you can run the example. The `base_url` of each party is usually different.
 
 It works the same with a generated client: import `client` from its `client.py`, and make each config with the `Config` class from its `config.py`.
 

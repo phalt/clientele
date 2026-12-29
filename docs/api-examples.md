@@ -1,17 +1,23 @@
 # Clientele by example
 
-Each example is complete. Copy it into a file and run it.
+Each example is complete. Copy it and run it: the server at [api.clientele.dev](https://api.clientele.dev) is public, and has books to try Clientele with. A line that starts with `#>` is what the example prints.
+
+<div data-run-examples hidden></div>
 
 ## GET request
 
 ```python
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
-@client.get("/pokemon/{pokemon_name}")
-def get_pokemon_info(result: dict, pokemon_name: str) -> dict:
+@client.get("/books/{book_id}")
+def get_book(result: dict, book_id: int) -> dict:
     return result
+
+
+print(get_book(book_id=1))
+#> {'id': 1, 'title': 'Dune', 'author': 'Frank Herbert', 'year': 1965, 'genre': 'space', 'in_stock': True}
 ```
 
 - `result: dict` gives you the JSON without validation.
@@ -22,17 +28,21 @@ def get_pokemon_info(result: dict, pokemon_name: str) -> dict:
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-class PokemonInfo(BaseModel):
-    name: str
+class Book(BaseModel):
     id: int
+    title: str
 
 
-@client.get("/pokemon/{pokemon_name}")
-def get_pokemon_info(result: PokemonInfo, pokemon_name: str) -> PokemonInfo:
+@client.get("/books/{book_id}")
+def get_book(result: Book, book_id: int) -> Book:
     return result
+
+
+print(get_book(book_id=1))
+#> id=1 title='Dune'
 ```
 
 - Pydantic validates the response against the model.
@@ -43,11 +53,15 @@ def get_pokemon_info(result: PokemonInfo, pokemon_name: str) -> PokemonInfo:
 ```python
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
-@client.get("/pokemon/{pokemon_name}")
-def get_pokemon_info(result: dict, pokemon_name: str) -> str:
-    return result.get("name")
+@client.get("/books/{book_id}")
+def get_book_title(result: dict, book_id: int) -> str:
+    return result["title"]
+
+
+print(get_book_title(book_id=1))
+#> Dune
 ```
 
 - The function can return a different type from `result`.
@@ -60,16 +74,20 @@ def get_pokemon_info(result: dict, pokemon_name: str) -> str:
 ```python
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-@client.get("/pokemon/")
-def get_pokemon_page(result: dict, limit: int, offset: int) -> dict:
+@client.get("/books")
+def list_books(result: list[dict], limit: int, offset: int) -> list[dict]:
     return result
 ```
 
 ```python
-get_pokemon_page(limit=10, offset=30)
+for book in list_books(limit=3, offset=10):
+    print(book["title"])
+#> Last and First Men
+#> Brave New World
+#> Nightfall
 ```
 
 - Parameters that are not in the path become query parameters.
@@ -80,16 +98,20 @@ get_pokemon_page(limit=10, offset=30)
 ```python
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-@client.get("/pokemon/")
-def get_pokemon_page(result: dict) -> dict:
+@client.get("/books")
+def list_books(result: list[dict]) -> list[dict]:
     return result
 ```
 
 ```python
-get_pokemon_page(query={"limit": 10, "offset": 30})
+for book in list_books(query={"limit": 3, "offset": 10}):
+    print(book["title"])
+#> Last and First Men
+#> Brave New World
+#> Nightfall
 ```
 
 - `query` works on every function. You don't declare it in the signature.
@@ -103,19 +125,25 @@ from typing import Annotated
 
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-@client.get("/pokemon/")
-def get_pokemon_page(result: dict, order_by: Annotated[str, api.Query(alias="orderBy")]) -> dict:
+@client.get("/books")
+def list_books(result: list[dict], order_by: Annotated[str, api.Query(alias="orderBy")]) -> list[dict]:
     return result
 ```
 
 ```python
-get_pokemon_page(order_by="name")
+for book in list_books(order_by="year"):
+    print(book["year"], book["title"])
+#> 1818 Frankenstein
+#> 1864 Journey to the Centre of the Earth
+#> 1870 Twenty Thousand Leagues Under the Seas
+#> 1895 The Time Machine
+#> 1896 The Island of Doctor Moreau
 ```
 
-- The request has `?orderBy=name`.
+- The request has `?orderBy=year`.
 - Clients generated from an OpenAPI schema have aliases for all names that are not snake_case.
 
 ## POST request
@@ -123,15 +151,20 @@ get_pokemon_page(order_by="name")
 ```python
 from clientele import api
 
-client = api.APIClient(base_url="https://httpbin.org")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 @client.post("/post")
 def post_input_data(result: dict, data: dict) -> dict:
-    return result
+    return result["json"]
+
+
+print(post_input_data(data={"title": "Dune"}))
+#> {'title': 'Dune'}
 ```
 
 - `data` is sent as JSON.
+- `/post` returns what it received.
 - PUT, PATCH and DELETE work in the same way.
 
 ## Data validation
@@ -140,7 +173,7 @@ def post_input_data(result: dict, data: dict) -> dict:
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://httpbin.org")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class InputData(BaseModel):
@@ -150,7 +183,11 @@ class InputData(BaseModel):
 
 @client.post("/post")
 def post_input_data(result: dict, data: InputData) -> dict:
-    return result
+    return result["json"]
+
+
+print(post_input_data(data=InputData(name="Ada", email="ada@example.com")))
+#> {'name': 'Ada', 'email': 'ada@example.com'}
 ```
 
 - Pydantic validates `data` before the request is sent.
@@ -163,7 +200,7 @@ A body is sent as JSON, unless you set `content_type`:
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://httpbin.org")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Login(BaseModel):
@@ -178,17 +215,25 @@ class Upload(BaseModel):
 
 @client.post("/post", content_type="application/x-www-form-urlencoded")
 def login(result: dict, data: Login) -> dict:
-    return result
+    return result["form"]
 
 
 @client.post("/post", content_type="multipart/form-data")
 def upload(result: dict, data: Upload) -> dict:
-    return result
+    return result["files"]
 
 
 @client.put("/put", content_type="image/png")
-def put_image(result: dict, data: bytes) -> dict:
-    return result
+def put_image(result: dict, data: bytes) -> str:
+    return result["headers"]["Content-Type"]
+
+
+print(login(data=Login(username="ada", password="secret")))
+#> {'username': 'ada', 'password': 'secret'}
+print(upload(data=Upload(title="Dune", file=b"A beginning is a time")))
+#> {'file': '21 bytes'}
+print(put_image(data=b"PNG"))
+#> image/png
 ```
 
 - A form takes a model or a `dict`. A list is sent as a repeated field, and `None` is left out.
@@ -203,14 +248,17 @@ def put_image(result: dict, data: bytes) -> dict:
 from clientele import api
 from clientele.http import Response
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-@client.get("/pokemon/{pokemon_name}")
-def get_pokemon_info(result: dict, response: Response, pokemon_name: str) -> dict:
-    print(response.headers)
+@client.get("/books/{book_id}")
+def get_book(result: dict, response: Response, book_id: int) -> dict:
+    print(response.status_code, response.headers["content-type"])
     return result
 
+
+get_book(book_id=1)
+#> 200 application/json
 ```
 
 - Declare a `response` parameter after `result` to get the `clientele.http.Response`.
@@ -223,19 +271,23 @@ def get_pokemon_info(result: dict, response: Response, pokemon_name: str) -> dic
 from clientele import api
 from clientele.http import Response
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 def parse_response_myself(response: Response) -> dict:
     data = response.json()
     return {
-        "my_custom_key": data["name"],
+        "my_custom_key": data["title"],
     }
 
 
-@client.get("/pokemon/{pokemon_name}", response_parser=parse_response_myself)
-def get_pokemon_info(result: dict, pokemon_name: str) -> str:
+@client.get("/books/{book_id}", response_parser=parse_response_myself)
+def get_book(result: dict, book_id: int) -> str:
     return result["my_custom_key"]
+
+
+print(get_book(book_id=1))
+#> Dune
 ```
 
 - `response_parser` replaces the parsing and the validation of the response.
@@ -248,7 +300,7 @@ from clientele import api
 from clientele.http import Response
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class MyResult(BaseModel):
@@ -258,13 +310,17 @@ class MyResult(BaseModel):
 def parse_response_myself(response: Response) -> MyResult:
     data = response.json()
     return MyResult(
-        custom_key=data["name"],
+        custom_key=data["title"],
     )
 
 
-@client.get("/pokemon/{pokemon_name}", response_parser=parse_response_myself)
-def get_pokemon_info(result: MyResult, pokemon_name: str) -> str:
+@client.get("/books/{book_id}", response_parser=parse_response_myself)
+def get_book(result: MyResult, book_id: int) -> str:
     return result.custom_key
+
+
+print(get_book(book_id=1))
+#> Dune
 ```
 
 ### Using a map
@@ -274,19 +330,26 @@ from pydantic import BaseModel
 
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-class OkResult(BaseModel):
-    name: str
-
-class NotFoundResult(BaseModel):
-    name: str
+class Book(BaseModel):
+    title: str
 
 
-@client.get("/pokemon/{pokemon_name}", response_map={200: OkResult, 404: NotFoundResult})
-def get_pokemon_info(result: OkResult | NotFoundResult, pokemon_name: str) -> str:
-    return result.name
+class NotFound(BaseModel):
+    error: str
+
+
+@client.get("/books/{book_id}", response_map={200: Book, 404: NotFound})
+def get_book(result: Book | NotFound, book_id: int) -> Book | NotFound:
+    return result
+
+
+print(get_book(book_id=1))
+#> title='Dune'
+print(get_book(book_id=999))
+#> error='Book not found'
 ```
 
 - `response_map` gives each status code its own model.
@@ -299,23 +362,23 @@ from pydantic import BaseModel
 
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-class OnlyErrorResult(BaseModel):
-    name: str
+class Book(BaseModel):
+    title: str
 
 
-@client.get("/pokemon/{pokemon_name}", response_map={500: OnlyErrorResult})
-def get_pokemon_info(result: OnlyErrorResult, pokemon_name: str) -> str:
-    return result.name
+@client.get("/books/{book_id}", response_map={200: Book})
+def get_book(result: Book, book_id: int) -> Book:
+    return result
 
 
 try:
-    get_pokemon_info("pikachu")
+    get_book(book_id=999)
 except api.APIException as e:
-    print(f"Error occurred: {e.reason}")
-    print(f"Response details: {e.response}")
+    print(e.response.status_code, e.response.json())
+#> 404 {'error': 'Book not found', 'code': 404}
 ```
 
 - With a `response_map`, a status code that is not in it raises `APIException`.
@@ -329,14 +392,18 @@ except api.APIException as e:
 ```python
 from clientele import api
 
-my_config = api.BaseConfig(base_url="https://httpbin.org")
+my_config = api.BaseConfig(base_url="https://api.clientele.dev")
 
 client = api.APIClient(config=my_config)
 
 
 @client.get("/get")
-def my_function(result: dict) -> dict:
-    return result
+def my_function(result: dict) -> str:
+    return result["url"]
+
+
+print(my_function())
+#> https://api.clientele.dev/get
 ```
 
 - `BaseConfig` has the options for timeouts, headers, redirects and more.
@@ -347,7 +414,7 @@ def my_function(result: dict) -> dict:
 from clientele import api
 
 my_config = api.BaseConfig(
-    base_url="https://httpbin.org", 
+    base_url="https://api.clientele.dev",
     headers={"Custom-Header": "Hello, Clientele!"}
 )
 
@@ -356,8 +423,12 @@ client = api.APIClient(config=my_config)
 
 @client.get("/get")
 def return_headers(result: dict) -> str:
-    """httpbin returns the headers it received."""
+    """This path returns the headers it received."""
     return result["headers"]["Custom-Header"]
+
+
+print(return_headers())
+#> Hello, Clientele!
 ```
 
 - See all the options in [Configuration](api-configuration.md).
@@ -370,25 +441,26 @@ def return_headers(result: dict) -> str:
 import asyncio
 from clientele import api
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
-@client.get("/pokemon/{pokemon_id}")
-async def get_pokemon_name(result: dict, pokemon_id: int) -> str:
-    return result["name"]
+@client.get("/books/{book_id}")
+async def get_title(result: dict, book_id: int) -> str:
+    return result["title"]
 
 
-async def gather():
-    async_tasks = [get_pokemon_name(pokemon_id=i) for i in range(1, 152)]
-    return await asyncio.gather(*async_tasks)
-
-
-def get_all_pokemon_names():
-    return asyncio.run(gather())
-
+async def get_all_titles() -> list[str]:
+    return await asyncio.gather(*[get_title(book_id=i) for i in range(1, 46)])
 ```
 
-- This example sends 151 requests in parallel.
+```python
+titles = await get_all_titles()
+print(len(titles), titles[41])
+#> 45 The Hitchhiker's Guide to the Galaxy
+```
+
+- This example sends 45 requests in parallel.
+- In a file, use `asyncio.run(get_all_titles())` in place of `await`. The Python prompt that `python -m asyncio` starts, and Jupyter, accept `await` as it is.
 
 ## Caching
 
@@ -397,20 +469,20 @@ def get_all_pokemon_names():
 ```python
 from clientele import api, cache
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
+
 
 @cache.memoize(ttl=300)  # Cache for 5 minutes
-@client.get("/pokemon/{pokemon_id}")
-def get_pokemon(result: dict, pokemon_id: int) -> dict:
+@client.get("/books/{book_id}")
+def get_book(result: dict, book_id: int) -> dict:
+    print("The server answered")
     return result
 ```
 
 ```python
-# First call - hits the API
-pikachu = get_pokemon(pokemon_id=25)
-
-# Second call - returns cached result (no HTTP request)
-pikachu_cached = get_pokemon(pokemon_id=25)
+dune = get_book(book_id=1)
+#> The server answered
+dune_again = get_book(book_id=1)  # From the cache: no request
 ```
 
 ### Caching Paginated Results
@@ -418,85 +490,49 @@ pikachu_cached = get_pokemon(pokemon_id=25)
 ```python
 from clientele import api, cache
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
+
 
 @cache.memoize(ttl=300)
-@client.get("/pokemon")
-def list_pokemon(result: dict, limit: int, offset: int) -> dict:
+@client.get("/books")
+def list_books(result: list[dict], limit: int, offset: int) -> list[dict]:
+    print(f"The server answered for offset {offset}")
     return result
 ```
 
 ```python
 # Each limit/offset combination is cached separately
-page1 = list_pokemon(limit=20, offset=0)
-page2 = list_pokemon(limit=20, offset=20)
-page1_again = list_pokemon(limit=20, offset=0)  # Cached!
+page1 = list_books(limit=20, offset=0)
+#> The server answered for offset 0
+page2 = list_books(limit=20, offset=20)
+#> The server answered for offset 20
+page1_again = list_books(limit=20, offset=0)  # From the cache
 ```
 
-### Caching with Query Parameters
+### Set the cache key
 
 ```python
 from clientele import api, cache
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
-@cache.memoize(ttl=600)
-@client.get("/ability")
-def list_abilities(result: dict, limit: int, offset: int) -> dict:
-    return result
+
+@cache.memoize(ttl=300, key=lambda book_id: f"book:{book_id}")
+@client.get("/books/{book_id}")
+def get_title(result: dict, book_id: int) -> str:
+    print("The server answered")
+    return result["title"]
 ```
 
 ```python
-# Different query params = different cache entries
-abilities1 = list_abilities(limit=10, offset=0)
-abilities2 = list_abilities(limit=20, offset=0)  # Different cache entry
-abilities3 = list_abilities(limit=10, offset=0)  # Uses cached abilities1
-```
-
-### Namespace Isolation with Custom Keys
-
-```python
-from clientele import api, cache
-
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
-
-@cache.memoize(
-    ttl=300,
-    key=lambda pokemon_id, version_id: f"pokemon:{pokemon_id}:version:{version_id}"
-)
-@client.get("/pokemon/{pokemon_id}")
-def get_pokemon_version(result: dict, pokemon_id: int, version_id: int) -> dict:
-    # Custom key ensures different versions are cached separately
-    return result
-
-```
-
-```python
-# Each pokemon/version combination has its own cache entry
-red_pikachu = get_pokemon_version(pokemon_id=25, version_id=1)
-blue_pikachu = get_pokemon_version(pokemon_id=25, version_id=2)
-```
-
-### Short-Lived Cache for Rate Limiting
-
-```python
-from clientele import api, cache
-
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
-
-# 10 seconds
-@cache.memoize(ttl=10)
-@client.get("/pokemon/{pokemon_id}")
-def get_pokemon_burst(result: dict, pokemon_id: int) -> dict:
-    return result
-
-```
-
-```python
-# Multiple rapid calls within 10 seconds use cache
 for _ in range(100):
-    get_pokemon_burst(pokemon_id=25)  # Only makes 1 HTTP request
+    title = get_title(book_id=42)  # Sends one request
+#> The server answered
+print(title)
+#> The Hitchhiker's Guide to the Galaxy
 ```
+
+See [Caching](api-cache.md) for more.
 
 ## Streaming
 
@@ -509,7 +545,7 @@ from clientele import api
 from pydantic import BaseModel
 
 
-client = api.APIClient(base_url="https://httpbin.org")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Event(BaseModel):
@@ -525,6 +561,10 @@ async def stream_events(result: AsyncIterator[Event], n: int) -> AsyncIterator[E
 ```python
 async for event in await stream_events(n=4):
     print(event)
+#> id=0 url='https://api.clientele.dev/stream/4'
+#> id=1 url='https://api.clientele.dev/stream/4'
+#> id=2 url='https://api.clientele.dev/stream/4'
+#> id=3 url='https://api.clientele.dev/stream/4'
 ```
 
 See [Streaming](api-stream.md) for more.
@@ -535,20 +575,16 @@ See [Streaming](api-stream.md) for more.
 from clientele import api
 from pydantic import BaseModel
 
-client = api.APIClient(base_url="https://pokeapi.co/api/v2")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
-class Pokemon(BaseModel):
-    name: str
-    height: int
-    weight: int
+class Book(BaseModel):
+    title: str
+    author: str
 
-# Direct GET request
-result = client.request(
-    "GET",
-    "/pokemon/{pokemon_id}",
-    response_map={200: Pokemon},
-    pokemon_id=1
-)
+
+book = client.request("GET", "/books/{book_id}", response_map={200: Book}, book_id=1)
+print(book)
+#> title='Dune' author='Frank Herbert'
 ```
 
 See [direct requests](api-direct-requests.md) for more.

@@ -35,7 +35,7 @@ With a schema, the project also has:
 - a Pydantic model for each schema
 
 ```sh
-clientele start-api -u https://raw.githubusercontent.com/phalt/clientele/main/example_openapi_specs/best.json -o my_client/
+clientele start-api -u https://api.clientele.dev/openapi.json -o my_client/
 ```
 
 ![clientele start-api generating a typed API client from an OpenAPI schema](clientele_start_api.svg)
@@ -47,7 +47,15 @@ Use the `-u` or `--url` argument.
 `-o` or `--output` is the target directory for the generated client.
 
 ```sh
-clientele start-api -u https://raw.githubusercontent.com/phalt/clientele/main/example_openapi_specs/best.json -o my_client/
+clientele start-api -u https://api.clientele.dev/openapi.json -o my_client/
+```
+
+You can now call the bookshop at `api.clientele.dev`:
+
+```python {.no-run}
+from my_client import client
+
+print(client.get_book(book_id=1))
 ```
 
 ### From a file

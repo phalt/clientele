@@ -2,19 +2,23 @@
 
 Put `@cache.memoize` above `@client.get` to cache the result of a function:
 
+<div data-run-examples hidden></div>
+
 ```python
 from clientele import api, cache
 
-client = api.APIClient(base_url="https://api.example.com")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 @cache.memoize(ttl=300)  # 5 minutes
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
+    print("The server answered")
     return result
 
 
 get_user(user_id=123)  # Sends a request
+#> The server answered
 get_user(user_id=123)  # Returns the cached result
 ```
 
@@ -43,6 +47,10 @@ The default key has the function, the headers, the URL and the arguments, so you
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
     return result
+
+
+print(get_user(user_id=123))
+#> {'id': 123, 'name': 'Alan', 'email': 'alan123@example.com'}
 ```
 
 !!! warning "Your key replaces the whole default key"
@@ -60,6 +68,10 @@ ENABLE_CACHE = os.getenv("ENABLE_CACHE", "true") == "true"
 @client.get("/users/{user_id}")
 def get_user(result: dict, user_id: int) -> dict:
     return result
+
+
+print(get_user(user_id=123))
+#> {'id': 123, 'name': 'Alan', 'email': 'alan123@example.com'}
 ```
 
 ## Change the cache backend
@@ -73,7 +85,7 @@ from clientele import api, cache
 
 client = api.APIClient(
     config=api.BaseConfig(
-        base_url="https://api.example.com",
+        base_url="https://api.clientele.dev",
         cache_backend=cache.MemoryBackend(max_size=1000),
     )
 )
@@ -91,13 +103,17 @@ small_cache = cache.MemoryBackend(max_size=50)
 @client.get("/items/{item_id}")
 def get_item(result: dict, item_id: int) -> dict:
     return result
+
+
+print(get_item(item_id=1))
+#> {'id': 1, 'name': 'Item 1'}
 ```
 
 ## Write a cache backend
 
 To share a cache between processes, subclass `cache.CacheBackend`. This one uses Redis:
 
-```python
+```python {.no-run}
 import pickle
 from typing import Any, Optional
 
@@ -143,7 +159,7 @@ Unpickling runs code. Use `pickle` only with a Redis server that nobody else can
 
 Pass an instance as `backend` or `cache_backend`:
 
-```python
+```python {.no-run}
 redis_cache = RedisBackend(redis_url="redis://localhost:6379/0")
 
 
@@ -166,14 +182,14 @@ The key has these parts:
 Example cache keys:
 
 ```python
-# GET /pokemon/{id} with id=25
-# Key: "GET:my_app.clients.get_pokemon:https://pokeapi.co/api/v2/pokemon/{id}:id=25"
+# GET /books/{id} with id=25
+# Key: "GET:my_app.clients.get_book:https://api.clientele.dev/books/{id}:id=25"
 
 # GET /search with query="python", limit=10
-# Key: "GET:my_app.clients.search:https://api.example.com/search:limit=10:query=python"
+# Key: "GET:my_app.clients.search:https://api.clientele.dev/search:limit=10:query=python"
 
 # The same request with headers
-# Key: "GET:my_app.clients.search:0f1c2d3e4a5b6c7d@https://api.example.com/search:limit=10:query=python"
+# Key: "GET:my_app.clients.search:0f1c2d3e4a5b6c7d@https://api.clientele.dev/search:limit=10:query=python"
 ```
 
 `result`, `response` and `data` are not in the key.

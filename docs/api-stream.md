@@ -2,6 +2,8 @@
 
 Set `streaming_response` to read a response while it arrives: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
 
+<div data-run-examples hidden></div>
+
 ## Example
 
 ```python
@@ -11,7 +13,7 @@ from clientele import api
 from pydantic import BaseModel
 
 
-client = api.APIClient(base_url="https://httpbin.org")
+client = api.APIClient(base_url="https://api.clientele.dev")
 
 
 class Event(BaseModel):
@@ -27,6 +29,10 @@ async def stream_events(result: AsyncIterator[Event], n: int) -> AsyncIterator[E
 ```python
 async for event in await stream_events(n=4):
     print(event)
+#> id=0 url='https://api.clientele.dev/stream/4'
+#> id=1 url='https://api.clientele.dev/stream/4'
+#> id=2 url='https://api.clientele.dev/stream/4'
+#> id=3 url='https://api.clientele.dev/stream/4'
 ```
 
 ## Type-Based Hydration
@@ -44,6 +50,10 @@ async def stream_text(result: AsyncIterator[str]) -> AsyncIterator[str]:
 ```python
 async for line in await stream_text():
     print(line)  # Raw string
+#> {"id": 0, "url": "https://api.clientele.dev/events#0", "text": "event 0"}
+#> {"id": 1, "url": "https://api.clientele.dev/events#1", "text": "event 1"}
+#> {"id": 2, "url": "https://api.clientele.dev/events#2", "text": "event 2"}
+#> {"id": 3, "url": "https://api.clientele.dev/events#3", "text": "event 3"}
 ```
 
 **Dictionary (JSON parsing)**:
@@ -56,7 +66,11 @@ async def stream_json(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
 
 ```python
 async for data in await stream_json():
-    print(data["field"])  # Parsed JSON as dict
+    print(data["text"])  # Parsed JSON as dict
+#> event 0
+#> event 1
+#> event 2
+#> event 3
 ```
 
 **Pydantic Model (JSON + validation)**:
@@ -74,6 +88,10 @@ async def stream_tokens(result: AsyncIterator[Token]) -> AsyncIterator[Token]:
 ```python
 async for token in await stream_tokens():
     print(token.text, token.id)  # Validated Pydantic model
+#> Streams  0
+#> arrive  1
+#> in  2
+#> parts. 3
 ```
 
 ## Errors and timeouts
@@ -107,6 +125,7 @@ async with await stream_events(n=4) as events:
     async for event in events:
         if event.id == 2:
             break
+#> 200 application/x-ndjson
 ```
 
 You can also call `close()`, or `await aclose()`. A stream that is neither read to the end nor closed gives a `ResourceWarning`.
@@ -135,6 +154,10 @@ from clientele.api import Lines
 @client.get("/export", streaming_response=Lines(max_line_size=50 * 1024 * 1024))
 async def export(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
     return result
+
+
+print(len([book async for book in await export()]))
+#> 45
 ```
 
 `streaming_response=True` is the same as `streaming_response=Lines()`.
@@ -154,6 +177,10 @@ def stream_events_sync(result: Iterator[Event]) -> Iterator[Event]:
 ```python
 for event in stream_events_sync():
     print(event.url)
+#> https://api.clientele.dev/events#0
+#> https://api.clientele.dev/events#1
+#> https://api.clientele.dev/events#2
+#> https://api.clientele.dev/events#3
 ```
 
 ## Server-Sent Events (SSE)
@@ -190,6 +217,7 @@ async with await chat(data={"prompt": "Hi"}) as chunks:
     async for chunk in chunks:
         if isinstance(chunk, Delta):
             print(chunk.text, end="")
+#> You said: Hi
 ```
 
 The item type sets what you get:
@@ -227,6 +255,16 @@ BuildEvent = Annotated[TokenEvent | DoneEvent, Field(discriminator="event")]
 @client.get("/builds/{build_id}/events", streaming_response=SSE())
 def build_events(result: Stream[BuildEvent], build_id: int) -> Stream[BuildEvent]:
     return result
+```
+
+```python
+with build_events(build_id=42) as events:
+    for event in events:
+        if isinstance(event, TokenEvent):
+            print(event.id, event.data.text)
+#> 1 Build 42:
+#> 2 compile,
+#> 3 test.
 ```
 
 Without `SSEEvent`, the items do not have the name of the event. Use it if you need the name.
@@ -270,6 +308,7 @@ async def call_mcp(result: AsyncStream[RPCMessage], data: dict) -> AsyncStream[R
 async with await call_mcp(data={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) as messages:
     async for message in messages:
         print(message.result)
+#> {'tools': [{'name': 'search_books', 'inputSchema': {'type': 'object'}}]}
 ```
 
 - A JSON response gives one item, as if its body was the data of one event. So the code that reads the stream is the same.
@@ -286,6 +325,23 @@ A connection can end before the stream does. Use `max_reconnects` to connect aga
 def prices(result: Stream[dict]) -> Stream[dict]:
     return result
 ```
+
+```python
+with prices() as events:
+    for event in events:
+        print(event)
+#> {'id': 1, 'price': 101}
+#> {'id': 2, 'price': 102}
+#> {'id': 3, 'price': 103}
+#> {'id': 4, 'price': 104}
+#> {'id': 5, 'price': 105}
+#> {'id': 6, 'price': 106}
+#> {'id': 7, 'price': 107}
+#> {'id': 8, 'price': 108}
+#> {'id': 9, 'price': 109}
+```
+
+This server closes the connection after every 3 prices. The example gets all 9, and then a `204`.
 
 - `max_reconnects`: the most tries in a row. The count starts again when the server sends something. `None` means no limit. The default is `0`: no reconnection.
 - `reconnect_delay`: the seconds to wait before a try, 3 by default. A `retry` field from the server replaces it. The time doubles for each try in a row, up to 60 seconds.
@@ -331,6 +387,8 @@ async def stream_logs(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
 ```python
 async for log_entry in await stream_logs():
     print(f"{log_entry['timestamp']}: {log_entry['message']}")
+#> 2026-01-01T09:00:00Z: Started
+#> 2026-01-01T09:00:01Z: Disk is almost full
 ```
 
 The `response_parser` is called for each non-empty line received from the stream. With `SSE()`, it is called with a `ServerSentEvent` for each event.

@@ -1,5 +1,7 @@
 # Authentication
 
+<div data-run-examples hidden></div>
+
 ## Bearer token
 
 Send an `Authorization` header with every request:
@@ -8,10 +10,19 @@ Send an `Authorization` header with every request:
 from clientele import api
 
 config = api.BaseConfig(
-    base_url="https://api.example.com",
+    base_url="https://api.clientele.dev",
     headers={"Authorization": "Bearer my-token"},
 )
 client = api.APIClient(config=config)
+
+
+@client.get("/me")
+def who_am_i(result: dict) -> str:
+    return f"{result['name']}, with {result['scheme']}"
+
+
+print(who_am_i())
+#> Ada, with bearer
 ```
 
 An API key in a header, such as `X-API-Key`, works in the same way.
@@ -33,9 +44,18 @@ from clientele import api
 from clientele.http import HttpxHTTPBackend
 
 http_backend = HttpxHTTPBackend(
-    client_options={"base_url": "https://api.example.com", "auth": ("username", "password")},
+    client_options={"base_url": "https://api.clientele.dev", "auth": ("username", "password")},
 )
-client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com", http_backend=http_backend))
+client = api.APIClient(config=api.BaseConfig(base_url="https://api.clientele.dev", http_backend=http_backend))
+
+
+@client.get("/me")
+def who_am_i(result: dict) -> str:
+    return f"{result['name']}, with {result['scheme']}"
+
+
+print(who_am_i())
+#> Ada, with basic
 ```
 
 `auth` also accepts an [`httpx2.Auth`](https://www.python-httpx.org/advanced/authentication/) object, for other types of authentication. A backend that you make yourself does not read `BaseConfig`, so put the timeout and other options in `client_options` too.
@@ -48,5 +68,16 @@ client = api.APIClient(config=api.BaseConfig(base_url="https://api.example.com",
 Pass `headers` when you call the function. They replace headers of the client that have the same name. Type checkers report this argument, because it is not in the signature:
 
 ```python
-get_user(user_id=1, headers={"Authorization": "Bearer another-token"})
+client = api.APIClient(config=config)  # The config with the bearer token
+
+
+@client.get("/anything")
+def token_received(result: dict) -> str:
+    return result["headers"]["Authorization"]
+
+
+print(token_received())
+#> Bearer my-token
+print(token_received(headers={"Authorization": "Bearer another-token"}))
+#> Bearer another-token
 ```

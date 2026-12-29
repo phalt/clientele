@@ -51,6 +51,10 @@ test-requests-urllib3:  ## Run the requests backend tests with the real urllib3,
 test-e2e:  ## Run the end-to-end tests, and build and install the wheel
 	uv run pytest tests/e2e -m "install or not install"
 
+SERVER ?= https://api.clientele.dev
+test-docs:  ## Run the examples in the README and the docs
+	uv run python .claude/skills/verify-docs/scripts/check_docs.py --server $(SERVER)
+
 shell:  ## Run an ipython shell
 	uv run ipython
 
