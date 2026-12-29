@@ -28,6 +28,8 @@ uv add clientele
 
 Or use `pip install clientele`. Clientele needs Python 3.11 or later.
 
+<div data-run-examples hidden></div>
+
 ## Example
 
 ```python
@@ -77,7 +79,7 @@ ty, mypy and pyright reject a call with a wrong argument. Pydantic validates the
 
 Give each status code its own type, then match on it:
 
-```python
+```python {.no-run}
 from clientele import api
 from pydantic import BaseModel
 

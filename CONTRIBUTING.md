@@ -35,6 +35,15 @@ Fixing grammar, spelling mistakes, or expanding the documentation to cover featu
 
 Please see the **Set up** instructions below to run the docs locally on your computer.
 
+#### Run the examples
+
+Readers can run and edit the Python examples in the browser. `docs/run/` does this with [Pyodide](https://pyodide.org/).
+
+- A page has Run buttons if it contains `<div data-run-examples hidden></div>`.
+- The blocks of a page share one namespace. Run on a block gives the same result as running the page from the top to that block.
+- Write ```` ```python {.no-run} ```` for a block that can't run, such as a part of a file. Write `{.no-browser}` if it runs in Python but not in a browser. A block that never ends stops the blocks after it, so mark it too.
+- `docs/run/packages.json` pins Pyodide and each package. Change the version of `clientele` there after a release.
+
 ### Code
 
 Contribution by writing code for new features, or fixing bugs, is a great way to contribute to the project.

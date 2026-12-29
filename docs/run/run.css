@@ -1,0 +1,8 @@
+/* Uses the colours of the theme, so a new design needs no change here. */
+.run-bar { display: flex; align-items: center; gap: .5rem; margin: -.5em 0 1em; font-size: .7rem; }
+.run-button { padding: .3rem .9rem; border: 2px solid var(--md-primary-fg-color); border-radius: .2rem; font-weight: 700; cursor: pointer; color: var(--md-default-fg-color); }
+.run-button:first-child { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+.run-button:disabled { opacity: .5; cursor: default; }
+.md-typeset pre.run-output { margin: -.5em 0 1.5em; padding: .8rem 1rem; max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-left: .2rem solid var(--md-primary-fg-color); background: var(--md-code-bg-color); color: var(--md-code-fg-color); font-size: .68rem; line-height: 1.5; }
+.md-typeset pre.run-output.run-failed { border-left-color: #d32f2f; }
+[hidden].run-button, .md-typeset pre.run-output[hidden] { display: none; }

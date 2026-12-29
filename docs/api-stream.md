@@ -2,6 +2,8 @@
 
 Set `streaming_response` to read a response while it arrives: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
 
+<div data-run-examples hidden></div>
+
 ## Example
 
 ```python
@@ -35,33 +37,33 @@ The type inside `AsyncIterator[T]` determines how responses are parsed:
 
 **String (no parsing)**:
 
-```python
+```python {.no-run}
 @client.get("/events", streaming_response=True)
 async def stream_text(result: AsyncIterator[str]) -> AsyncIterator[str]:
     return result
 ```
 
-```python
+```python {.no-run}
 async for line in await stream_text():
     print(line)  # Raw string
 ```
 
 **Dictionary (JSON parsing)**:
 
-```python
+```python {.no-run}
 @client.get("/events", streaming_response=True)
 async def stream_json(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
     return result
 ```
 
-```python
+```python {.no-run}
 async for data in await stream_json():
     print(data["field"])  # Parsed JSON as dict
 ```
 
 **Pydantic Model (JSON + validation)**:
 
-```python
+```python {.no-run}
 class Token(BaseModel):
     text: str
     id: int
@@ -71,7 +73,7 @@ async def stream_tokens(result: AsyncIterator[Token]) -> AsyncIterator[Token]:
     return result
 ```
 
-```python
+```python {.no-run}
 async for token in await stream_tokens():
     print(token.text, token.id)  # Validated Pydantic model
 ```
@@ -129,7 +131,7 @@ Clientele streams support:
 
 A line can have at most 10 MiB, so that a server that never ends a line can't use all your memory. A longer line raises `clientele.api.exceptions.LineTooLarge`. Use `Lines` to change the limit. `None` means no limit:
 
-```python
+```python {.no-run}
 from clientele.api import Lines
 
 @client.get("/export", streaming_response=Lines(max_line_size=50 * 1024 * 1024))
@@ -143,7 +145,7 @@ async def export(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
 
 You can also use synchronous iterators for blocking streams:
 
-```python
+```python {.no-run}
 from typing import Iterator
 
 @client.get("/events", streaming_response=True)
@@ -151,7 +153,7 @@ def stream_events_sync(result: Iterator[Event]) -> Iterator[Event]:
     return result
 ```
 
-```python
+```python {.no-run}
 for event in stream_events_sync():
     print(event.url)
 ```
@@ -160,7 +162,7 @@ for event in stream_events_sync():
 
 Use `streaming_response=SSE()` for a `text/event-stream` response. The data of each event is parsed as JSON and validated:
 
-```python
+```python {.no-run}
 from typing import Annotated, Literal
 
 from clientele.api import SSE, AsyncStream
@@ -185,7 +187,7 @@ async def chat(result: AsyncStream[ChatChunk], data: dict) -> AsyncStream[ChatCh
     return result
 ```
 
-```python
+```python {.no-run}
 async with await chat(data={"prompt": "Hi"}) as chunks:
     async for chunk in chunks:
         if isinstance(chunk, Delta):
@@ -203,7 +205,7 @@ The item type sets what you get:
 
 Use `SSEEvent` if the name of the event sets the type of its data:
 
-```python
+```python {.no-run}
 from clientele.api import SSEEvent, Stream
 from pydantic import Json
 
@@ -251,7 +253,7 @@ The ID of the last event is in `.last_event_id` of the stream.
 
 Some endpoints answer the same request with `application/json` or with `text/event-stream`. The server chooses. [MCP](https://modelcontextprotocol.io/) servers do this. Use `allow_json=True` to accept both:
 
-```python
+```python {.no-run}
 class RPCMessage(BaseModel):
     jsonrpc: Literal["2.0"]
     id: int | str | None = None
@@ -266,7 +268,7 @@ async def call_mcp(result: AsyncStream[RPCMessage], data: dict) -> AsyncStream[R
     return result
 ```
 
-```python
+```python {.no-run}
 async with await call_mcp(data={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) as messages:
     async for message in messages:
         print(message.result)
@@ -281,7 +283,7 @@ async with await call_mcp(data={"jsonrpc": "2.0", "id": 1, "method": "tools/list
 
 A connection can end before the stream does. Use `max_reconnects` to connect again and continue after the last event that arrived:
 
-```python
+```python {.no-run}
 @client.get("/prices", streaming_response=SSE(max_reconnects=5))
 def prices(result: Stream[dict]) -> Stream[dict]:
     return result
@@ -311,7 +313,7 @@ To test these functions, see [Testing](api-testing.md#streaming-responses).
 
 You can provide a custom `response_parser` callback to control how each streamed line is parsed:
 
-```python
+```python {.no-run}
 from typing import AsyncIterator
 
 def parse_csv_log(line: str) -> dict:
@@ -328,7 +330,7 @@ async def stream_logs(result: AsyncIterator[dict]) -> AsyncIterator[dict]:
     return result
 ```
 
-```python
+```python {.no-run}
 async for log_entry in await stream_logs():
     print(f"{log_entry['timestamp']}: {log_entry['message']}")
 ```

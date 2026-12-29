@@ -22,7 +22,9 @@ INJECTED = {"result", "response"}
 
 
 def python_blocks(page: pathlib.Path) -> list[str]:
-    blocks = re.findall(r"^( *)```python\n(.*?)^\1```", page.read_text(encoding="utf-8"), re.DOTALL | re.MULTILINE)
+    # The language can have markers for the Run buttons, e.g. {.no-run}
+    pattern = r"^( *)```python(?: \{[^}\n]*\})?\n(.*?)^\1```"
+    blocks = re.findall(pattern, page.read_text(encoding="utf-8"), re.DOTALL | re.MULTILINE)
     return [textwrap.dedent(code) for _, code in blocks]
 
 

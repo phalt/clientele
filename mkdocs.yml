@@ -60,9 +60,16 @@ nav:
     - 🥷 Django Ninja: server-django-ninja.md
   - 📝 Change Log: CHANGELOG.md
 
+extra_css:
+  - run/run.css
+extra_javascript:
+  - path: run/run.js
+    type: module
+
 markdown_extensions:
   - pymdownx.inlinehilite
-  - pymdownx.highlight
+  - pymdownx.highlight:
+      pygments_lang_class: true
   - pymdownx.snippets
   - pymdownx.superfences
   - pymdownx.tabbed:
