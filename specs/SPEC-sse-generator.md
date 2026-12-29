@@ -301,3 +301,16 @@ The prototype also showed two errors in the first design, and the rules above no
 - The OpenAPI example as a component lost its types, because of the keywords next to `$ref`.
 
 Not tested in the prototype: hostile text, the rule for equal schemas with one title, the discriminator on a component union, and the warnings.
+
+## Amendments
+
+Made while building. Where these differ from the text above, these win.
+
+- `schema_to_dict` does not change. `cicerone_compat.component_schemas` reads the raw components, so the output for other schemas cannot change.
+- Text from the document goes through `repr`, which also escapes lone surrogates.
+- `data` without a `type` is text. An event name can also come from the `mapping` of a discriminator on `event`.
+- An inline object without properties is `RootModel[dict[str, typing.Any]]`, because an empty model drops the data.
+- A reference that leads nowhere, and a constant that Python cannot put in a `Literal`, are left out. The type is then less strict.
+- An inline schema of an error response gives no class, if the operation has only a stream function.
+- A payload of a stream that is itself an event class of another stream gets a `RootModel`, because the runtime refuses such a union.
+- Known limit: the runtime (`clientele/http/body.py`) treats each content type with "json" in its name as JSON. So a request body of `application/jsonl` text is sent as one JSON string. Two strict `xfail` tests show it. This is in the runtime, which this spec does not change.
