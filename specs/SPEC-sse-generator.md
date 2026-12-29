@@ -1,6 +1,6 @@
 # Spec: Typed streams in generated clients (`sse-generator`)
 
-Status: draft of 29 December 2026, not approved. Target release: 4.1.0.
+Status: approved 29 December 2026. Target release: 4.1.0.
 
 See [capability-map.md](capability-map.md) for the related modules, and [SPEC-sse-runtime.md](SPEC-sse-runtime.md) for the runtime that this spec uses.
 
