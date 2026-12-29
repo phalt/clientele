@@ -3,9 +3,11 @@
 import tempfile
 from pathlib import Path
 
+import cicerone
+
 from clientele.generators.api import writer as api_writer
 from clientele.generators.shared.schemas import SchemasGenerator
-from tests.generators.integration_utils import load_spec
+from tests.generators.integration_utils import load_spec, schema, schemas
 
 
 def _make_generator(spec, output_dir):
@@ -29,7 +31,7 @@ def test_schemas_generator_handles_anyof():
             ]
         }
 
-        generator.make_schema_class("TestAnyOf", schema_with_anyof)
+        generator.make_schema_class("TestAnyOf", schema(schema_with_anyof))
 
         assert "TestAnyOf" in generator.schemas
 
@@ -44,9 +46,11 @@ def test_schemas_generator_handles_ref_in_input_class():
 
         generator = _make_generator(spec, output_dir)
 
-        input_schema = {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}}
+        body = cicerone.RequestBody.model_validate(
+            {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}}
+        )
 
-        generator.generate_input_class(input_schema, "create_user")
+        generator.generate_input_class(body, "create_user", "UserInput")
 
 
 def test_schemas_generator_handles_inline_schema_in_union():
@@ -66,7 +70,7 @@ def test_schemas_generator_handles_inline_schema_in_union():
             ]
         }
 
-        generator.make_schema_class("TestMixedUnion", schema_with_mixed_oneof)
+        generator.make_schema_class("TestMixedUnion", schema(schema_with_mixed_oneof))
 
         assert "TestMixedUnion" in generator.schemas
 
@@ -91,7 +95,7 @@ def test_schemas_generator_handles_allof_with_object_properties():
             ]
         }
 
-        generator.make_schema_class("TestAllOfObject", schema_with_allof_object)
+        generator.make_schema_class("TestAllOfObject", schema(schema_with_allof_object))
 
         assert "TestAllOfObject" in generator.schemas
 
@@ -115,7 +119,7 @@ def test_generate_class_properties_with_defaults():
             "description": {"type": "string", "default": None},
         }
 
-        result = generator.generate_class_properties(properties, required=["name"])
+        result = generator.generate_class_properties(schemas(properties), required=["name"])
 
         assert "name: str\n" in result
         assert "tags: list[str] = []\n" in result
@@ -139,7 +143,7 @@ def test_generate_class_properties_default_with_alias():
             "my-field": {"type": "integer", "default": 42},
         }
 
-        result = generator.generate_class_properties(properties, required=[])
+        result = generator.generate_class_properties(schemas(properties), required=[])
 
         assert 'my_field: int = pydantic.Field(default=42, alias="my-field")' in result
         assert "model_config = pydantic.ConfigDict(populate_by_name=True, serialize_by_alias=True)" in result
@@ -161,7 +165,7 @@ def test_generate_class_properties_no_required_array_with_defaults():
             "enabled": {"type": "boolean", "default": True},
         }
 
-        result = generator.generate_class_properties(properties, required=None)
+        result = generator.generate_class_properties(schemas(properties), required=None)
 
         assert "tags: list[str] = []\n" in result
         assert "count: int = 0\n" in result
@@ -184,7 +188,7 @@ def test_generate_class_properties_with_const():
             "name": {"type": "string"},
         }
 
-        result = generator.generate_class_properties(properties, required=["action", "name"])
+        result = generator.generate_class_properties(schemas(properties), required=["action", "name"])
 
         assert "action: typing.Literal['create']\n" in result
         assert "name: str\n" in result
@@ -205,7 +209,7 @@ def test_generate_class_properties_const_with_default():
             "message": {"type": "string"},
         }
 
-        result = generator.generate_class_properties(properties, required=["message"])
+        result = generator.generate_class_properties(schemas(properties), required=["message"])
 
         assert "action: typing.Literal['add-user'] = 'add-user'\n" in result
         assert "message: str\n" in result
@@ -225,7 +229,7 @@ def test_generate_class_properties_const_with_alias():
             "action-type": {"type": "string", "const": "delete", "default": "delete"},
         }
 
-        result = generator.generate_class_properties(properties, required=[])
+        result = generator.generate_class_properties(schemas(properties), required=[])
 
         assert (
             "action_type: typing.Literal['delete'] = pydantic.Field(default='delete', alias=\"action-type\")" in result
@@ -235,9 +239,7 @@ def test_generate_class_properties_const_with_alias():
 
 def test_schemas_generator_no_components():
     """Test schemas generator with no components in spec."""
-    from cicerone import parse as cicerone_parse
-
-    spec = cicerone_parse.parse_spec_from_dict(
+    spec = cicerone.parse_dict(
         {
             "openapi": "3.0.0",
             "info": {"title": "Test API", "version": "1.0.0"},
@@ -254,9 +256,7 @@ def test_schemas_generator_no_components():
 
 def test_schemas_generator_no_schemas_in_components():
     """Test schemas generator with components but no schemas."""
-    from cicerone import parse as cicerone_parse
-
-    spec = cicerone_parse.parse_spec_from_dict(
+    spec = cicerone.parse_dict(
         {
             "openapi": "3.0.0",
             "info": {"title": "Test API", "version": "1.0.0"},

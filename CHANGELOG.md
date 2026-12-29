@@ -1,5 +1,19 @@
 # Change log
 
+## Unreleased
+
+The generator reads OpenAPI documents with [Cicerone](https://github.com/phalt/cicerone) 1.0, a complete rewrite. The code between the two libraries that corrected Cicerone's output is gone. For most documents, the generated client is the same.
+
+### Fixes
+
+- **Parameters:** an operation's parameter replaces the one of its path with the same name. The function had the type of the path's parameter.
+- **References:** a `$ref` can point to any part of the document, such as `#/components/schemas/Order/properties/id`, and to another file in the same folder. A name can have a `/`. A path can be a `$ref`. The client had a class that did not exist, or no function.
+- **Keywords next to a `$ref`:** in OpenAPI 3.1, `"type": ["string", "null"]` next to a `$ref` makes the value optional. In OpenAPI 3.0, these keywords are ignored, as the specification requires. A property with a `$ref` and a `type` was a `str` and not the class.
+- **YAML:** `no`, `on` and `off` are text, as in YAML 1.2. An enum with the country code `NO` had the value `False`.
+- **OpenAPI 3.1:** a schema that is `true` no longer stops the generator. `type: "null"` is `None`, and was a nullable string.
+- **Mistakes in a document:** the command prints each one and continues. A wrong value in one place stopped it.
+- **Order:** the types of a request body with several content types have the order of the document. It was random.
+
 ## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:

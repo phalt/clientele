@@ -3,11 +3,10 @@
 import collections
 import typing
 
+import cicerone
 import pydantic
-from cicerone.spec import openapi_spec as cicerone_openapi_spec
 from rich import console as rich_console
 
-from clientele.generators import cicerone_compat
 from clientele.generators.api import writer
 from clientele.generators.shared import schemas, utils
 
@@ -32,6 +31,9 @@ FORM_CONTENT_TYPES = ("application/x-www-form-urlencoded", "multipart/form-data"
 
 # A `2XX` response in a response_map with other responses is written out as these codes
 SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
+
+# The body of a response that has a content type and no schema
+NO_SCHEMA = cicerone.Schema.model_validate({"type": "object", "properties": {"data": {"type": "object"}}})
 
 
 class ParametersResponse(pydantic.BaseModel):
@@ -68,7 +70,7 @@ class ClientsGenerator:
     """
 
     results: dict[str, int]
-    spec: cicerone_openapi_spec.OpenAPISpec
+    spec: cicerone.OpenAPI
     output_dir: str
     schemas_generator: schemas.SchemasGenerator
     # Status codes per generated function, used to build response_map arguments
@@ -76,7 +78,7 @@ class ClientsGenerator:
 
     def __init__(
         self,
-        spec: cicerone_openapi_spec.OpenAPISpec,
+        spec: cicerone.OpenAPI,
         output_dir: str,
         schemas_generator: schemas.SchemasGenerator,
         asyncio: bool,
@@ -91,42 +93,39 @@ class ClientsGenerator:
 
     def generate_paths(self) -> None:
         # Check if the spec has paths
-        if not self.spec.paths or not self.spec.paths.items:
+        if not self.spec.paths:
             console.log("No paths found in spec, skipping client generation...")
             return
 
-        for path, path_item in self.spec.paths.items.items():
-            # Convert path_item to operations dict using centralized compat layer
-            operations_dict = cicerone_compat.path_item_to_operations_dict(path_item)
-            self.write_path_to_client((path, operations_dict))
+        for endpoint in self.spec.operations():
+            if endpoint.method.lower() in METHOD_TEMPLATE_MAP:
+                self.generate_function(endpoint)
         console.log(f"Generated {self.results['get']} GET methods...")
         console.log(f"Generated {self.results['post']} POST methods...")
         console.log(f"Generated {self.results['put']} PUT methods...")
         console.log(f"Generated {self.results['patch']} PATCH methods...")
         console.log(f"Generated {self.results['delete']} DELETE methods...")
 
-    def generate_parameters(
-        self, parameters: list[dict], additional_parameters: list[dict], has_body: bool = False
-    ) -> ParametersResponse:
+    def _parameter_type(self, parameter: cicerone.Parameter) -> str:
+        if parameter.schema_ is None and parameter.content:
+            # Serialized by a media type, such as JSON in a query string. The caller must encode it.
+            return "str"
+        return utils.get_type(parameter.schema_, self.spec)
+
+    def generate_parameters(self, parameters: list[cicerone.Parameter], has_body: bool = False) -> ParametersResponse:
         param_keys = set()
-        seen: set[tuple[str, typing.Optional[str]]] = set()
         query_args = {}
         path_args = {}
         headers_args = {}
         param_name_map = {}  # Maps sanitized name to original name
         optional_keys: set[str] = set()
-        all_parameters = parameters + additional_parameters
-        for param in all_parameters:
-            if param.get("$ref"):
-                # Get the actual parameter it is referencing
-                param = utils.get_param_from_ref(spec=self.spec, param=param)
-            # Sanitize the parameter name to be a valid Python identifier
-            original_name = param["name"]
-            in_ = param.get("in")
-            # The operation's own parameters come first, and replace the path's
-            if (original_name, in_) in seen:
+        for param in parameters:
+            if not param.name:
+                ref = utils.terminal_text(param.ref or "with no name")
+                console.log(f"[yellow]Warning: parameter {ref} can't be used, skipping it")
                 continue
-            seen.add((original_name, in_))
+            # Sanitize the parameter name to be a valid Python identifier
+            original_name, in_ = param.name, param.in_
             clean_key = utils.snake_case_prop(original_name)
             if in_ in ("query", "path"):
                 reserved = RESERVED_QUERY_ARGUMENTS if in_ == "query" else RESERVED_PATH_ARGUMENTS
@@ -137,10 +136,10 @@ class ClientsGenerator:
                 param_keys.add(clean_key)
                 # Store mapping from sanitized to original name
                 param_name_map[clean_key] = original_name
-            required = param.get("required", False) or in_ != "query"
+            required = param.required or in_ != "query"
             if in_ == "query":
                 # URL query string values
-                param_type = utils.resolve_forward_refs_for_client(utils.get_type(param["schema"]))
+                param_type = utils.resolve_forward_refs_for_client(self._parameter_type(param))
                 if not required:
                     param_type = f"typing.Optional[{utils.strip_none_from_type(param_type)}]"
                     optional_keys.add(clean_key)
@@ -153,7 +152,7 @@ class ClientsGenerator:
                 query_args[clean_key] = param_type
             elif in_ == "path":
                 # Function arguments
-                param_type = utils.resolve_forward_refs_for_client(utils.get_type(param["schema"]))
+                param_type = utils.resolve_forward_refs_for_client(self._parameter_type(param))
                 if required:
                     path_args[clean_key] = param_type
                 else:
@@ -162,7 +161,7 @@ class ClientsGenerator:
                     optional_keys.add(clean_key)
             elif in_ == "header":
                 # Header object arguments
-                headers_args[param["name"]] = utils.get_type(param["schema"])
+                headers_args[param.name] = self._parameter_type(param)
         return ParametersResponse(
             query_args=query_args,
             path_args=path_args,
@@ -171,7 +170,7 @@ class ClientsGenerator:
             optional_keys=optional_keys,
         )
 
-    def get_response_class_names(self, responses: dict, func_name: str) -> list[str]:
+    def get_response_class_names(self, responses: cicerone.Responses, func_name: str) -> list[str]:
         """
         Generates a list of response class for this operation.
         For each response found, also generate the schema by calling
@@ -181,40 +180,36 @@ class ClientsGenerator:
         status_code_map: dict[str, str] = {}
         response_classes = []
         for status_code, details in self._typed_responses(responses).items():
-            # Shared responses (`#/components/responses/...`) carry their content on the target
-            if ref := details.get("$ref"):
-                details = utils.get_response_from_ref(spec=self.spec, ref=ref)
             # Handle responses without content (e.g., 204 No Content)
-            if "content" not in details or not details.get("content"):
+            if not details.content:
                 # For no-content responses, use None as the response type
                 status_code_map[status_code] = "None"
                 # Don't add None to response_classes list as it's not a schema class
                 continue
 
-            for media_type, content in details.get("content", {}).items():
+            for media_type, content in details.content.items():
                 # Skip if no schema is defined (e.g., only examples)
-                if "schema" not in content:
+                if content.schema_ is None:
                     console.log(f"[yellow]Warning: Response {status_code} has no schema, using typing.Any")
                     class_name = utils.class_name_titled(func_name + status_code + "Response")
                     # Generate a minimal schema with Any type
                     self.schemas_generator.make_schema_class(
                         func_name + status_code + "Response",
-                        schema={"type": "object", "properties": {"data": {"type": "object"}}},
+                        schema=NO_SCHEMA,
                     )
                     status_code_map[status_code] = class_name
                     response_classes.append(class_name)
                     continue
 
-                class_name = ""
-                if ref := content["schema"].get("$ref", False):
-                    # An object reference, so should be generated
-                    # by the schema generator later.
-                    class_name = utils.class_name_titled(utils.schema_ref(ref))
-                elif title := content["schema"].get("title", False):
+                schema = utils.usable_schema(content.schema_, self.spec)
+                if component := utils.component_class(schema.ref, self.spec):
+                    # The schema generator generates components later
+                    class_name = component
+                elif schema.title:
                     # This usually means we have an object that isn't
                     # $ref so we need to create the schema class here
-                    class_name = utils.class_name_titled(title)
-                    self.schemas_generator.make_schema_class(class_name, schema=content["schema"], inline=True)
+                    class_name = utils.class_name_titled(schema.title)
+                    self.schemas_generator.make_schema_class(class_name, schema=schema, inline=True)
                 else:
                     # At this point we're just making things up!
                     # It is likely it isn't an object it is just a simple response.
@@ -223,7 +218,7 @@ class ClientsGenerator:
                     # Pass the schema directly - make_schema_class knows how to handle arrays
                     self.schemas_generator.make_schema_class(
                         func_name + status_code + "Response",
-                        schema=content["schema"],
+                        schema=schema,
                         inline=True,
                     )
                 if "json" in media_type or status_code not in status_code_map:
@@ -235,8 +230,7 @@ class ClientsGenerator:
         # Use set to deduplicate, then sorted for consistent ordering
         return sorted(set(response_classes))
 
-    @staticmethod
-    def _typed_responses(responses: dict) -> dict:
+    def _typed_responses(self, responses: cicerone.Responses) -> dict[str, cicerone.Response]:
         """
         Select the responses that the function returns, keyed by status code or `2XX`.
 
@@ -244,11 +238,12 @@ class ClientsGenerator:
         They raise an exception, which holds the response. `default` is the success response when
         there isn't a 2xx code.
         """
-        if len(responses) <= 1:
-            return responses
-        has_success = any(code.startswith("2") for code in responses)
+        followed = {code: utils.follow(response, self.spec) for code, response in responses.items()}
+        if len(followed) <= 1:
+            return followed
+        has_success = any(code.startswith("2") for code in followed)
         typed = {}
-        for code, details in responses.items():
+        for code, details in followed.items():
             code = code.upper()
             if code == "DEFAULT" and not has_success:
                 code = "2XX"
@@ -270,27 +265,19 @@ class ClientsGenerator:
                 status_code_map[status_code] = wrapper
                 response_classes[:] = [wrapper if name == class_name else name for name in response_classes]
 
-    def get_input_class_names(self, inputs: dict, func_name: str) -> list[str]:
+    def get_input_class_names(self, request_body: cicerone.RequestBody, func_name: str) -> list[str]:
         """
-        Generates a list of input class for this operation.
+        Generates a list of input class for this operation, without duplicates.
         """
-        input_classes = []
-        for _, details in inputs.items():
-            for encoding, content in details.get("content", {}).items():
-                class_name = ""
-                if ref := content["schema"].get("$ref", False):
-                    class_name = utils.class_name_titled(utils.schema_ref(ref))
-                elif title := content["schema"].get("title", False):
-                    class_name = title
-                else:
-                    # Use function name + encoding to create unique class name
-                    class_name = f"{func_name}_{encoding}"
-                class_name = utils.class_name_titled(class_name)
-                input_classes.append(class_name)
-        # Return deduplicated list - order doesn't matter for this use case
-        return list(set(input_classes))
+        names = [
+            self.schemas_generator.input_class_name(
+                utils.usable_schema(content.schema_, self.spec), func_name, encoding
+            )
+            for encoding, content in request_body.content.items()
+        ]
+        return list(dict.fromkeys(names))
 
-    def generate_response_types(self, responses: dict, func_name: str) -> str:
+    def generate_response_types(self, responses: cicerone.Responses, func_name: str) -> str:
         response_class_names = self.get_response_class_names(responses=responses, func_name=func_name)
         union_items = [f"schemas.{r}" for r in response_class_names]
         if response_class_names and self._no_content_success_codes(func_name):
@@ -304,33 +291,33 @@ class ClientsGenerator:
             return f"schemas.{response_class_names[0]}"
 
     @staticmethod
-    def _content_type(request_body: dict) -> typing.Optional[str]:
+    def _content_type(request_body: cicerone.RequestBody) -> typing.Optional[str]:
         """
         The content type to send a request body with, or None for JSON.
 
         A function sends one content type, so JSON is used if the operation accepts it, and the
         first one in the document if not.
         """
-        media_types = list(request_body.get("content", {}))
+        media_types = list(request_body.content)
         if not media_types or any("json" in media_type or "*" in media_type for media_type in media_types):
             return None
         return media_types[0]
 
     def generate_input_types(
-        self, request_body: dict, func_name: str, content_type: typing.Optional[str] = None
+        self, request_body: cicerone.RequestBody, func_name: str, content_type: typing.Optional[str] = None
     ) -> str:
         if content_type is not None:
             if not content_type.startswith(FORM_CONTENT_TYPES):
                 # The runtime sends any other content as it is, so the caller must encode it
                 return utils.union_for_py_ver(["str", "bytes"])
-            request_body = {"content": {content_type: request_body["content"][content_type]}}
-        input_class_names = self.get_input_class_names(inputs={"": request_body}, func_name=func_name)
+            request_body = request_body.model_copy(
+                update={"content": {content_type: request_body.content[content_type]}}
+            )
+        input_class_names = self.get_input_class_names(request_body, func_name=func_name)
         for input_class in input_class_names:
             if input_class not in self.schemas_generator.schemas.keys():
                 # It doesn't exist! Generate the schema for it
-                self.schemas_generator.generate_input_class(
-                    schema=request_body, func_name=func_name, input_class=input_class
-                )
+                self.schemas_generator.generate_input_class(request_body, func_name=func_name, input_class=input_class)
         if len(input_class_names) > 1:
             return utils.union_for_py_ver([f"schemas.{r}" for r in input_class_names])
         elif len(input_class_names) == 0:
@@ -377,14 +364,8 @@ class ClientsGenerator:
 
         return "{" + ", ".join(response_map_parts) + "}"
 
-    def generate_function(
-        self,
-        operation: dict,
-        method: str,
-        url: str,
-        additional_parameters: list[dict],
-        summary: typing.Optional[str],
-    ) -> None:
+    def generate_function(self, endpoint: cicerone.Endpoint) -> None:
+        operation, method, url = endpoint.operation, endpoint.method.lower(), endpoint.path
         func_name = utils.get_func_name(operation, url)
         if func_name in self.function_names:
             # Another operation has this name, e.g. GET and POST of one path with no operationId
@@ -392,18 +373,15 @@ class ClientsGenerator:
         self.function_names.add(func_name)
 
         # Handle missing responses (OpenAPI spec violation, but handle gracefully)
-        if "responses" not in operation:
-            console.log(f"[yellow]Warning: Operation {func_name} has no responses defined, using default 200 response")
-            responses = {"200": {"description": "Success"}}
-        else:
-            responses = operation["responses"]
+        if not operation.responses:
+            console.log(f"[yellow]Warning: Operation {func_name} has no responses defined, it returns None")
 
-        response_types = self.generate_response_types(responses=responses, func_name=func_name)
-        function_arguments = self.generate_parameters(
-            parameters=operation.get("parameters", []),
-            additional_parameters=additional_parameters,
-            has_body=method in ["post", "put", "patch"] and bool(operation.get("requestBody")),
-        )
+        request_body = None
+        if method in ["post", "put", "patch"] and operation.request_body:
+            request_body = utils.follow(operation.request_body, self.spec)
+
+        response_types = self.generate_response_types(responses=operation.responses, func_name=func_name)
+        function_arguments = self.generate_parameters(endpoint.parameters, has_body=request_body is not None)
         # Replace path parameters in URL with sanitized names but DON'T add query args
         # In the clientele api, query args are passed as function parameters, not in the URL
         path_names = {
@@ -413,15 +391,11 @@ class ClientsGenerator:
         }
         api_url = utils.replace_path_parameters(url, path_names)
 
-        request_body = operation.get("requestBody") or {}
-        if ref := request_body.get("$ref"):
-            request_body = utils.get_request_body_from_ref(spec=self.spec, ref=ref)
         content_type = None
-        if method in ["post", "put", "patch"] and request_body:
+        data_class_name = None
+        if request_body:
             content_type = self._content_type(request_body)
             data_class_name = self.generate_input_types(request_body, func_name=func_name, content_type=content_type)
-        else:
-            data_class_name = None
         self.results[method] += 1
         template = writer.templates.get_template(METHOD_TEMPLATE_MAP[method])
         if headers := function_arguments.headers_args:
@@ -444,22 +418,10 @@ class ClientsGenerator:
             header_class_name=header_class_name,
             api_url=utils.string_literal(api_url),
             method=method,
-            summary=utils.docstring_text(operation.get("summary") or summary or ""),
-            description=utils.docstring_text(operation.get("description") or ""),
-            deprecated=operation.get("deprecated", False),
+            summary=utils.docstring_text(operation.summary or ""),
+            description=utils.docstring_text(operation.description or ""),
+            deprecated=operation.deprecated,
             response_map=response_map,
             content_type=utils.string_literal(content_type) if content_type else None,
         )
         writer.write_to_client(content=content, output_dir=self.output_dir)
-
-    def write_path_to_client(self, path: tuple[str, dict]) -> None:
-        url, operations = path
-        for method, operation in operations.items():
-            if method.lower() in METHOD_TEMPLATE_MAP:
-                self.generate_function(
-                    operation=operation,
-                    method=method,
-                    url=url,
-                    additional_parameters=operations.get("parameters", []),
-                    summary=operations.get("summary", None),
-                )

@@ -19,9 +19,7 @@ core = []
 cli = [
     "click>=8.3.1",
     "rich>=14.2.0",
-    "cicerone==0.3.0",
-    "pyyaml>=6.0.3",
-    "types-pyyaml>=6.0.12.20250915",
+    "cicerone[yaml]>=1.0,<2",
     "jinja2>=3.1.6",
     "ruff>=0.15.5",
 ]
@@ -49,6 +47,8 @@ dev = [
     "zensical>=0.1.0,<0.2",
     "ipython>=8.37.0",
     "pytest-httpx2>=1.0.0",
+    "pyyaml>=6.0.3",
+    "types-pyyaml>=6.0.12.20250915",
     "pytest>=9.0.2",
     "pytest-asyncio>=1.2.0",
     "pytest-cov>=7.1.0",
@@ -74,6 +74,10 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv.sources]
+# Until cicerone 1.0.0 is on PyPI. Remove this table then, and run `uv lock`.
+cicerone = { git = "https://github.com/phalt/cicerone", rev = "bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["clientele"]
@@ -300,13 +304,12 @@ removed or swapped without touching each other.
 
 [[tool.importlinter.contracts]]
 id = "codegen-layers"
-name = "Code generation: CLI -> generators -> shared -> OpenAPI compatibility"
+name = "Code generation: CLI -> generators -> shared"
 type = "layers"
 layers = [
     "clientele.cli",
     "clientele.generators.api | clientele.generators.basic",
     "clientele.generators.shared",
-    "clientele.generators.cicerone_compat",
 ]
 broken_contract_guidance = """
 Code shared by the api and basic generators belongs in clientele.generators.shared, not in one

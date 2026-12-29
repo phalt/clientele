@@ -11,8 +11,8 @@ import json
 import sys
 from contextlib import contextmanager
 
+import cicerone
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
 from clientele.generators.shared.schemas import SchemasGenerator
@@ -61,7 +61,7 @@ def generated(tmp_path):
     spec_path.write_text(json.dumps(SPEC))
     output_dir = tmp_path / "issue_277_client"
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_file(str(spec_path)),
+        spec=cicerone.parse_file(str(spec_path)),
         output_dir=str(output_dir),
         asyncio=False,
         regen=True,
@@ -103,7 +103,7 @@ def test_non_colliding_enum_output_is_unchanged(generated):
 
 
 def test_generate_enum_properties_dedupes_member_names():
-    generator = SchemasGenerator(spec=cicerone_parse.parse_spec_from_dict(SPEC), output_dir="", writer=None)
+    generator = SchemasGenerator(spec=cicerone.parse_dict(SPEC), output_dir="", writer=None)
     values = ["AAA", "AA|A", "A|AA", "B"]
 
     result = generator.generate_enum_properties({v: f'"{v}"' for v in values})
@@ -112,7 +112,7 @@ def test_generate_enum_properties_dedupes_member_names():
 
 
 def test_generate_enum_properties_suffix_does_not_clash_with_real_value():
-    generator = SchemasGenerator(spec=cicerone_parse.parse_spec_from_dict(SPEC), output_dir="", writer=None)
+    generator = SchemasGenerator(spec=cicerone.parse_dict(SPEC), output_dir="", writer=None)
     values = ["X", "X|", "X_2"]
 
     result = generator.generate_enum_properties({v: f'"{v}"' for v in values})

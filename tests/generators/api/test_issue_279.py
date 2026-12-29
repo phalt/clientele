@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-from cicerone import parse as cicerone_parse
+import cicerone
 
 from clientele.generators.api import generator as api_generator
 
@@ -108,7 +108,7 @@ def test_format_client_warns_and_skips_when_ruff_is_unavailable(tmp_path):
     spec_path.write_text(json.dumps(SPEC))
     output_dir = tmp_path / "issue_279_client"
     generator = api_generator.APIGenerator(
-        spec=cicerone_parse.parse_spec_from_file(str(spec_path)),
+        spec=cicerone.parse_file(str(spec_path)),
         output_dir=str(output_dir),
         asyncio=False,
         regen=True,
@@ -132,7 +132,7 @@ def test_format_client_runs_the_resolved_ruff_binary(tmp_path):
     spec_path.write_text(json.dumps(SPEC))
     output_dir = tmp_path / "issue_279_client"
     generator = api_generator.APIGenerator(
-        spec=cicerone_parse.parse_spec_from_file(str(spec_path)),
+        spec=cicerone.parse_file(str(spec_path)),
         output_dir=str(output_dir),
         asyncio=False,
         regen=True,

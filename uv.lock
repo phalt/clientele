@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten'",
@@ -8,8 +8,8 @@ resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform == 'emscripten'",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation != 'PyPy') or (python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten')",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation == 'PyPy') or (python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation == 'PyPy' and sys_platform == 'emscripten')",
     "python_full_version < '3.11.5'",
 ]
 
@@ -500,15 +500,15 @@ wheels = [
 
 [[package]]
 name = "cicerone"
-version = "0.3.0"
-source = { registry = "https://pypi.org/simple" }
+version = "1.0.0"
+source = { git = "https://github.com/phalt/cicerone?rev=bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a#bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" }
 dependencies = [
     { name = "pydantic" },
-    { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/98/41/b35fb2536f69e2ec7ef477e5fdb86ff700ab5483e2ade32c091c6d313ed7/cicerone-0.3.0.tar.gz", hash = "sha256:65b70b9718159a09c6448dabf5811551e082bc95a7fb66bf608bf7f4c6574bec", size = 249745, upload-time = "2025-12-21T14:26:51.023Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/d8/74b02952cfaa43fb1856a0dede9fe6442b25a26fac4ae1ff4c991e651d05/cicerone-0.3.0-py3-none-any.whl", hash = "sha256:0e66047d33392a783aef80b988c1bab5b2c7aee5f46f9a0086f07424339c6bab", size = 33745, upload-time = "2025-12-21T14:26:49.713Z" },
+
+[package.optional-dependencies]
+yaml = [
+    { name = "pyyaml" },
 ]
 
 [[package]]
@@ -534,13 +534,11 @@ dependencies = [
 
 [package.optional-dependencies]
 cli = [
-    { name = "cicerone" },
+    { name = "cicerone", extra = ["yaml"] },
     { name = "click" },
     { name = "jinja2" },
-    { name = "pyyaml" },
     { name = "rich" },
     { name = "ruff" },
-    { name = "types-pyyaml" },
 ]
 ws = [
     { name = "wsproto" },
@@ -566,11 +564,13 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-httpserver" },
     { name = "pytest-httpx2" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "responses" },
     { name = "trio" },
     { name = "trustme" },
     { name = "ty" },
+    { name = "types-pyyaml" },
     { name = "uvicorn" },
     { name = "websockets" },
     { name = "zensical" },
@@ -578,17 +578,15 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cicerone", marker = "extra == 'cli'", specifier = "==0.3.0" },
+    { name = "cicerone", extras = ["yaml"], marker = "extra == 'cli'", git = "https://github.com/phalt/cicerone?rev=bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" },
     { name = "click", marker = "extra == 'cli'", specifier = ">=8.3.1" },
     { name = "httpx2", specifier = ">=2.12.0" },
     { name = "jinja2", marker = "extra == 'cli'", specifier = ">=3.1.6" },
     { name = "pydantic", specifier = ">=2.12.5" },
     { name = "pydantic-settings", specifier = ">=2.12.0" },
-    { name = "pyyaml", marker = "extra == 'cli'", specifier = ">=6.0.3" },
     { name = "rich", marker = "extra == 'cli'", specifier = ">=14.2.0" },
     { name = "ruff", marker = "extra == 'cli'", specifier = ">=0.15.5" },
     { name = "stamina", specifier = ">=25.2.0" },
-    { name = "types-pyyaml", marker = "extra == 'cli'", specifier = ">=6.0.12.20250915" },
     { name = "typing-extensions", specifier = ">=4.14.1" },
     { name = "wsproto", marker = "extra == 'ws'", specifier = ">=1.2.0" },
 ]
@@ -615,11 +613,13 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-httpserver", specifier = ">=1.1.3" },
     { name = "pytest-httpx2", specifier = ">=1.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "requests", specifier = ">=2.32.0" },
     { name = "responses", specifier = ">=0.25.0" },
     { name = "trio", specifier = ">=0.31.0" },
     { name = "trustme", specifier = ">=1.2.1" },
     { name = "ty", specifier = ">=0.0.38" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20250915" },
     { name = "uvicorn", specifier = ">=0.20.0" },
     { name = "websockets", specifier = ">=15.0.1" },
     { name = "zensical", specifier = ">=0.1.0,<0.2" },
@@ -2433,8 +2433,8 @@ resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform == 'emscripten'",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation != 'PyPy') or (python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten')",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation == 'PyPy') or (python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_python_implementation == 'PyPy' and sys_platform == 'emscripten')",
 ]
 dependencies = [
     { name = "markdown" },

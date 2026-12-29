@@ -7,18 +7,21 @@ import re
 import typing
 from urllib import parse
 
+import cicerone
 import pydantic
-from cicerone.spec import openapi_spec as cicerone_openapi_spec
 from rich import markup
 
 from clientele import settings
-from clientele.generators import cicerone_compat
 
 # Soft keywords are pinned rather than read from keyword.softkwlist, which differs by
 # interpreter ("type" from 3.12, "lazy" from 3.15): generated names must not depend on
 # the Python running the CLI. These are 3.12's, which generated clients already use.
 _SOFT_KEYWORDS = ("_", "case", "match", "type")
 RESERVED_WORDS = frozenset(list(keyword.kwlist) + list(_SOFT_KEYWORDS))
+
+
+AnySchema = cicerone.Schema | bool
+Node = typing.TypeVar("Node", bound=cicerone.Node)
 
 
 def default_env_prefix(output_dir: str) -> str:
@@ -105,7 +108,6 @@ STRING_FORMAT_TYPES = {
     "date": "datetime.date",
     "time": "datetime.time",
     "duration": "datetime.timedelta",
-    "binary": "bytes",
 }
 
 
@@ -117,8 +119,6 @@ class DataType:
     ARRAY = "array"
     OBJECT = "object"
     NULL = "null"
-    ONE_OF = "oneOf"
-    ANY_OF = "anyOf"
 
 
 @functools.lru_cache(maxsize=256)
@@ -194,26 +194,84 @@ def model_field_name(property_name: str) -> str:
     return name
 
 
-def discriminated_components(members: list[dict]) -> list[str]:
+def follow(node: Node, spec: cicerone.OpenAPI) -> Node:
+    """The object that a reference points to. A reference with no target gives the reference itself."""
+    try:
+        return spec.deref(node)
+    except cicerone.RefError:
+        return node
+
+
+def component_class(ref: str | None, spec: cicerone.OpenAPI) -> str | None:
+    """The class name for a reference to a schema component, or None if it points to anything else."""
+    component = spec.component_name(ref) if ref else None
+    return class_name_titled(component[1]) if component and component[0] == "schemas" else None
+
+
+def usable_schema(schema: AnySchema | None, spec: cicerone.OpenAPI) -> cicerone.Schema:
     """
-    The components in a union that pydantic can select by a discriminator.
+    A schema to generate code from: one with keywords of its own, or a reference to a component.
+
+    A component has a name, so a reference to it stays. A reference to anything else, such as a
+    property of another schema, gives its target. `true`, and what has no schema, permit any value.
+    """
+    if isinstance(schema, cicerone.Schema) and schema.ref and not component_class(schema.ref, spec):
+        target = follow(schema, spec)
+        # A reference with no target gives itself
+        schema = None if target is schema else target
+    return schema if isinstance(schema, cicerone.Schema) else cicerone.Schema()
+
+
+def union_members(schema: cicerone.Schema) -> list[AnySchema]:
+    """The members of `anyOf`, or one for each type in `type: [string, integer]`."""
+    types = [each for each in schema.types if each != DataType.NULL]
+    if len(types) < 2:
+        return schema.any_of
+    # `format` and these other keywords apply to each type
+    shared = {k: v for k, v in schema.to_dict().items() if k in ("format", "items", "properties", "required")}
+    return [cicerone.Schema.model_validate({**shared, "type": each}) for each in types]
+
+
+def single_type(schema: cicerone.Schema) -> str | None:
+    """The type of a schema, without the `null` in `type: [string, "null"]`."""
+    types = [each for each in schema.types if each != DataType.NULL]
+    return types[0] if types else next(iter(schema.types), None)
+
+
+def is_optional(schema: cicerone.Schema) -> bool:
+    """True if null is permitted next to the type. A null member of `anyOf` or `oneOf` is in the union instead."""
+    return schema.nullable or (DataType.NULL in schema.types and schema.types != [DataType.NULL])
+
+
+def is_binary(schema: cicerone.Schema) -> bool:
+    if schema.format == "binary":
+        return True
+    # How OpenAPI 3.1 describes a file
+    return bool(
+        single_type(schema) == DataType.STRING and schema.content_media_type and schema.content_encoding is None
+    )
+
+
+def discriminated_components(members: list[AnySchema], spec: cicerone.OpenAPI) -> list[str]:
+    """
+    The class names in a union that pydantic can select by a discriminator.
 
     It needs at least two members, and each one must be a model. If not, the list is empty.
     """
-    refs = {member.get("$ref") for member in members}
-    if None in refs or len(refs) < 2:
+    names = [component_class(member.ref, spec) if isinstance(member, cicerone.Schema) else None for member in members]
+    if len(set(names)) < 2:
         return []
-    return [schema_ref(member["$ref"]) for member in members]
+    return [name for name in names if name] if all(names) else []
 
 
-def discriminated_union(union_type: str, members: list[dict], property_name: str) -> str:
+def discriminated_union(union_type: str, members: list[AnySchema], property_name: str, spec: cicerone.OpenAPI) -> str:
     """
     Annotate a union with its discriminator.
 
     Without one that pydantic can use, return the union as it is: pydantic picks the member
     that fits best.
     """
-    if not discriminated_components(members):
+    if not discriminated_components(members, spec):
         return union_type
     return f'typing.Annotated[{union_type}, pydantic.Field(discriminator="{model_field_name(property_name)}")]'
 
@@ -235,9 +293,9 @@ def _snake_case(s):
     return s[1:].lower() if s and s[0] == "_" else s.lower()
 
 
-def get_func_name(operation: dict, path: str) -> str:
-    if operation.get("operationId"):
-        name = _snake_case(operation["operationId"].split("__")[0])
+def get_func_name(operation: cicerone.Operation, path: str) -> str:
+    if operation.operation_id:
+        name = _snake_case(operation.operation_id.split("__")[0])
     else:
         name = _snake_case(path)
     # Anything else that can't be in a Python name, such as the ":" of "jobs:list"
@@ -247,93 +305,51 @@ def get_func_name(operation: dict, path: str) -> str:
     return f"{name}_" if name in RESERVED_FUNCTION_NAMES else name
 
 
-def get_type(t):
-    if "const" in t:
-        return f"typing.Literal[{repr(t['const'])}]"
+def get_type(schema: AnySchema | None, spec: cicerone.OpenAPI, inside: frozenset[str] = frozenset()) -> str:
+    """The Python type of a schema. A component is a quoted name, because its class can come later in the file."""
+    if isinstance(schema, cicerone.Schema) and schema.ref:
+        if name := component_class(schema.ref, spec):
+            return f'typing.Optional["{name}"]' if spec.is_nullable(schema) else f'"{name}"'
+        if schema.ref in inside:
+            # A schema without a name that contains itself
+            return "typing.Any"
+        inside |= {schema.ref}
+    schema = usable_schema(schema, spec)
+
+    if schema.has_const:
+        return f"typing.Literal[{schema.const!r}]"
 
     # An inline enum (e.g. a property) becomes a Literal, like `const`, so it can be a
     # discriminator. Top-level enum components are generated as enum.Enum classes elsewhere.
-    if (enum_values := t.get("enum")) and "$ref" not in t:
-        literal_values = [v for v in enum_values if v is not None]
+    if schema.enum:
+        literal_values = [v for v in schema.enum if v is not None]
         if literal_values and all(isinstance(v, (str, int)) for v in literal_values):
             literal = f"typing.Literal[{', '.join(repr(v) for v in literal_values)}]"
-            if t.get("nullable", False) or None in enum_values:
-                return f"typing.Optional[{literal}]"
-            return literal
+            return f"typing.Optional[{literal}]" if is_optional(schema) or None in schema.enum else literal
 
-    t_type = t.get("type")
-    t_format = t.get("format")
-    t_nullable = t.get("nullable", False)
-
-    # Handle oneOf - creates a union type (with optional discriminator support)
-    if one_of := t.get("oneOf"):
-        union_types = [get_type(schema) for schema in one_of]
-        result = union_for_py_ver(union_types)
-
-        # Check for discriminator and wrap with Annotated if present
-        if discriminator := t.get("discriminator"):
-            if property_name := discriminator.get("propertyName"):
-                result = discriminated_union(result, one_of, property_name)
-
-        # Apply nullable wrapper if needed
-        if t_nullable:
-            return f"typing.Optional[{result}]"
-        return result
-
-    # Handle anyOf - creates a union type (no discriminator support per OpenAPI spec)
-    if any_of := t.get("anyOf"):
-        union_types = [get_type(schema) for schema in any_of]
-        result = union_for_py_ver(union_types)
-        # Apply nullable wrapper if needed
-        if t_nullable:
-            return f"typing.Optional[{result}]"
-        return result
-
-    # Handle regular types
-    base_type = None
-    if t_type == DataType.STRING:
-        base_type = STRING_FORMAT_TYPES.get(t_format, "str") if isinstance(t_format, str) else "str"
-    elif t_type == DataType.INTEGER:
-        base_type = "int"
-    elif t_type == DataType.NUMBER:
-        # Check formatting for a decimal type
-        if t_format == "decimal":
-            base_type = "decimal.Decimal"
-        else:
-            base_type = "float"
-    elif t_type == DataType.BOOLEAN:
-        base_type = "bool"
-    elif t_type == DataType.OBJECT:
-        base_type = "dict[str, typing.Any]"
-    elif t_type == DataType.NULL:
-        # OpenAPI 3.1.0 uses {"type": "null"} for null values
-        # In Python, this should be None
-        base_type = "None"
-    elif t_type == DataType.ARRAY:
-        inner_class = get_type(t.get("items")) if t.get("items") else "typing.Any"
-        base_type = f"list[{inner_class}]"
-    elif ref := t.get("$ref"):
-        # Handle component-based references
-        if "#/components/schemas/" in ref:
-            # Use forward reference (quoted string) for Pydantic model properties
-            # This allows classes to reference other classes that may be defined later
-            base_type = f'"{class_name_titled(ref.replace("#/components/schemas/", ""))}"'
-        else:
-            # Path-based references are not supported - use typing.Any
-            # These are inline schemas in the OpenAPI spec
-            base_type = "typing.Any"
-    elif t_type is None:
-        # In this case, make it an "Any"
-        base_type = "typing.Any"
+    schema_type = single_type(schema)
+    if schema.one_of:
+        result = union_for_py_ver([get_type(member, spec, inside) for member in schema.one_of])
+        if schema.discriminator:
+            result = discriminated_union(result, schema.one_of, schema.discriminator.property_name, spec)
+    elif members := union_members(schema):
+        # No discriminator support per OpenAPI spec
+        result = union_for_py_ver([get_type(member, spec, inside) for member in members])
+    elif schema_type == DataType.STRING:
+        result = "bytes" if is_binary(schema) else STRING_FORMAT_TYPES.get(schema.format or "", "str")
+    elif schema_type == DataType.NUMBER:
+        result = "decimal.Decimal" if schema.format == "decimal" else "float"
+    elif schema_type == DataType.ARRAY:
+        result = f"list[{get_type(schema.items, spec, inside)}]"
     else:
-        # Not a JSON schema type. Never write it to the client: it would be run as Python code.
-        base_type = "typing.Any"
-
-    # Apply nullable wrapper if the type is nullable
-    if base_type and t_nullable:
-        return f"typing.Optional[{base_type}]"
-
-    return base_type if base_type else "typing.Any"
+        # A type that isn't in JSON schema is never written to the client: it would be run as Python code
+        result = {
+            DataType.INTEGER: "int",
+            DataType.BOOLEAN: "bool",
+            DataType.OBJECT: "dict[str, typing.Any]",
+            DataType.NULL: "None",
+        }.get(schema_type or "", "typing.Any")
+    return f"typing.Optional[{result}]" if is_optional(schema) else result
 
 
 def replace_path_parameters(url: str, param_name_map: dict[str, str]) -> str:
@@ -360,63 +376,6 @@ def replace_path_parameters(url: str, param_name_map: dict[str, str]) -> str:
 
     # Find all {paramName} in URL and replace with {sanitized_name}
     return re.sub(r"\{([^}]+)\}", replace_param, url)
-
-
-@functools.lru_cache(maxsize=128)
-def schema_ref(ref: str) -> str:
-    return ref.replace("#/components/schemas/", "")
-
-
-@functools.lru_cache(maxsize=128)
-def param_ref(ref: str) -> str:
-    return ref.replace("#/components/parameters/", "")
-
-
-def get_param_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, param: dict) -> dict:
-    """Get parameter from reference and convert to dict using centralized compat layer."""
-    ref = param.get("$ref", "")
-    stripped_name = param_ref(ref)
-    param_obj = spec.components.parameters.get(stripped_name)
-    if param_obj is None:
-        return {}
-    return cicerone_compat.parameter_to_dict(param_obj)
-
-
-def _resolve_component(components: dict, prefix: str, ref: str) -> typing.Any:
-    """Look up a component, and follow it if it's a reference to another one."""
-    seen: set[str] = set()
-    while ref and ref not in seen:
-        seen.add(ref)
-        component = components.get(ref.replace(prefix, ""))
-        ref = cicerone_compat.get_pydantic_extra(component, "$ref")
-        if not ref:
-            return component
-    return None
-
-
-def get_response_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
-    """Get a `#/components/responses/...` response and convert to dict using centralized compat layer."""
-    response_obj = _resolve_component(spec.components.responses, "#/components/responses/", ref)
-    if response_obj is None:
-        return {}
-    return cicerone_compat.response_to_dict(response_obj)
-
-
-def get_request_body_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
-    """Get a `#/components/requestBodies/...` request body and convert to dict using centralized compat layer."""
-    request_body_obj = _resolve_component(spec.components.request_bodies, "#/components/requestBodies/", ref)
-    if request_body_obj is None:
-        return {}
-    return cicerone_compat.request_body_to_dict(request_body_obj)
-
-
-def get_schema_from_ref(spec: cicerone_openapi_spec.OpenAPISpec, ref: str) -> dict:
-    """Get schema from reference and convert to dict using centralized compat layer."""
-    stripped_name = schema_ref(ref)
-    schema_obj = spec.components.schemas.get(stripped_name)
-    if schema_obj is None:
-        return {}
-    return cicerone_compat.schema_to_dict(schema_obj)
 
 
 def union_for_py_ver(union_items: list) -> str:

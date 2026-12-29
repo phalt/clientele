@@ -303,9 +303,9 @@ def test_api_generator_removes_existing_files():
 
 def test_api_generator_uses_server_url_from_spec():
     """Test that the base URL from the spec servers ends up in config.py."""
-    from cicerone import parse as cicerone_parse
+    import cicerone
 
-    spec = cicerone_parse.parse_spec_from_dict(
+    spec = cicerone.parse_dict(
         {
             "openapi": "3.0.0",
             "info": {"title": "Test API", "version": "1.0.0"},

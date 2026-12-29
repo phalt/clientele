@@ -10,10 +10,11 @@ Real-world example: PokeAPI pagination response with {"previous": null}
 import tempfile
 from pathlib import Path
 
+import cicerone
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
+from clientele.generators.shared import utils
 
 
 @pytest.mark.parametrize("generator_class", [APIGenerator])
@@ -90,7 +91,7 @@ components:
         spec_file.write_text(openapi_spec)
 
         # Parse the spec
-        spec = cicerone_parse.parse_spec_from_file(str(spec_file))
+        spec = cicerone.parse_file(str(spec_file))
 
         # Generate the client
         output_dir = Path(tmpdir) / "generated_client"
@@ -211,18 +212,7 @@ components:
         spec_file = Path(tmpdir) / "test_spec.yaml"
         spec_file.write_text(openapi_spec)
 
-        # This test verifies the normalization handles OpenAPI 3.1 correctly
-        import yaml
+        spec = cicerone.parse_file(spec_file)
+        optional_field = spec.components.schemas["TestResponse"].properties["optional_field"]
 
-        from clientele.generators.cicerone_compat import normalize_openapi_31_spec
-
-        raw_spec = yaml.safe_load(openapi_spec)
-        normalized_spec = normalize_openapi_31_spec(raw_spec)
-
-        # The optional_field should have been normalized
-        test_response_schema = normalized_spec["components"]["schemas"]["TestResponse"]
-        optional_field = test_response_schema["properties"]["optional_field"]
-
-        # Should have type: string and nullable: true after normalization
-        assert optional_field.get("type") == "string", "Array type should be converted to base type"
-        assert optional_field.get("nullable") is True, "Should have nullable: true after normalization"
+        assert utils.get_type(optional_field, spec) == "typing.Optional[str]"

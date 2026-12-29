@@ -12,13 +12,12 @@ import json
 import sys
 from contextlib import contextmanager
 
+import cicerone
 import pytest
 import respx
-from cicerone import parse as cicerone_parse
 
 from clientele.api import exceptions as api_exceptions
 from clientele.generators.api.generator import APIGenerator
-from clientele.generators.cicerone_compat import normalize_openapi_31_spec
 
 CLIENT_NAME = "issue_265_client"
 ASYNC_CLIENT_NAME = "issue_265_async_client"
@@ -143,7 +142,7 @@ def _generate(tmp_path, name, asyncio):
     spec_path = tmp_path / "issue_265.json"
     spec_path.write_text(json.dumps(SPEC))
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(json.loads(json.dumps(SPEC)))),
+        spec=cicerone.parse_dict(SPEC),
         output_dir=str(tmp_path / name),
         asyncio=asyncio,
         regen=True,

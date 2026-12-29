@@ -13,16 +13,15 @@ import sys
 import uuid
 from contextlib import contextmanager
 
+import cicerone
 import pydantic
 import pytest
 import respx
-from cicerone import parse as cicerone_parse
 
 from clientele.api import client as api_client
 from clientele.api import config as api_config
 from clientele.generators.api.generator import APIGenerator
-from clientele.generators.cicerone_compat import normalize_openapi_31_spec
-from clientele.generators.shared import utils
+from tests.generators.integration_utils import python_type
 
 CLIENT_NAME = "issue_280_client"
 BASE_URL = "https://api.example.com"
@@ -110,7 +109,7 @@ def generated(tmp_path):
     spec_path = tmp_path / "issue_280.json"
     spec_path.write_text(json.dumps(SPEC))
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(SPEC)),
+        spec=cicerone.parse_dict(SPEC),
         output_dir=str(tmp_path / CLIENT_NAME),
         asyncio=False,
         regen=True,
@@ -256,7 +255,7 @@ def test_api_client_serialises_path_and_query_values(httpx2_mock: respx.Router):
     ],
 )
 def test_get_type_string_formats(schema, expected):
-    assert utils.get_type(schema) == expected
+    assert python_type(schema) == expected
 
 
 @pytest.mark.parametrize(
@@ -267,6 +266,5 @@ def test_get_type_string_formats(schema, expected):
     ],
 )
 def test_get_type_string_formats_openapi_31_nullable(schema, expected):
-    """OpenAPI 3.1 nullable forms, normalised the way the CLI does."""
-    spec = normalize_openapi_31_spec({"openapi": "3.1.0", "components": {"schemas": {"S": schema}}})
-    assert utils.get_type(spec["components"]["schemas"]["S"]) == expected
+    """OpenAPI 3.1 nullable forms."""
+    assert python_type(schema) == expected
