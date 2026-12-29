@@ -241,11 +241,11 @@ HOSTILE = [
     "it's",
     "\\",
     "{{ func_name }}",
-    "\u2028\ud800\x00",
+    "\u2028\x00",
 ]
 
 
-@pytest.mark.parametrize("text", HOSTILE)
+@pytest.mark.parametrize("text", [*HOSTILE, "\ud800"])
 def test_a_sentinel_never_becomes_code(generate, monkeypatch, text: str) -> None:
     used = []
     monkeypatch.setattr(api, "SSE", lambda **options: used.append(options) or api.stream.SSE(**options))

@@ -109,7 +109,11 @@ class ClientsGenerator:
         self.function_and_status_codes_bundle = {}
         self.function_names: set[str] = set()
         self.operations = self._read_operations()
-        self.item_types = streams.ItemTypes(spec=spec, schemas_generator=schemas_generator)
+        self.item_types = streams.ItemTypes(
+            spec=spec,
+            schemas_generator=schemas_generator,
+            streams=[each.responses.stream for each in self.operations if each.responses.stream is not None],
+        )
 
     def _read_operations(self) -> list[Operation]:
         """Find the operations, and give each one the name of its function."""
@@ -153,6 +157,7 @@ class ClientsGenerator:
             console.log("No paths found in spec, skipping client generation...")
             return
 
+        self.item_types.write_postponed()
         functions = [function for operation in self.operations for function in self._read_functions(operation)]
         # The class of a stream item gets a name that no other class has, so it is written after all of those
         for stream, arguments in functions:

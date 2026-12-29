@@ -5,6 +5,7 @@ A media type object describes a stream with `itemSchema`, which is the schema of
 """
 
 import dataclasses
+import functools
 import typing
 
 from cicerone.spec import openapi_spec as cicerone_openapi_spec
@@ -74,8 +75,43 @@ class Responses:
 class Envelope:
     """A server-sent event, as `itemSchema` describes it."""
 
+    # The values of `event` that the document allows. Empty if it doesn't say
+    names: tuple[str, ...]
     # The schema of the JSON in `data`, or None if `data` is text
     payload: dict | None
+    # The only text that `data` can have
+    constant: str | None
+    has_data: bool = dataclasses.field(compare=False)
+    # The component that describes this event, and nothing more or less
+    component: str | None = dataclasses.field(compare=False)
+
+
+@dataclasses.dataclass(frozen=True)
+class EventUnion:
+    """An item that is one of several server-sent events."""
+
+    members: "tuple[Envelope | EventUnion, ...]"
+    component: str | None = dataclasses.field(compare=False)
+
+    @property
+    def events(self) -> list[Envelope]:
+        """The events of this union and of the unions in it."""
+        return [event for member in self.members for event in _events(member)]
+
+
+def _events(event: Envelope | EventUnion) -> list[Envelope]:
+    return event.events if isinstance(event, EventUnion) else [event]
+
+
+def _member_components(event: Envelope | EventUnion) -> set[str]:
+    """The components that the alias of a union refers to."""
+    if isinstance(event, Envelope):
+        return set()
+    return {
+        name
+        for member in event.members
+        for name in ([member.component] if member.component is not None else _member_components(member))
+    }
 
 
 def read_responses(spec: cicerone_openapi_spec.OpenAPISpec, responses: dict) -> Responses:
@@ -193,23 +229,69 @@ def _union_members(schema: dict) -> list[dict]:
     return [member for member in members if member.get("type") != "null"]
 
 
+def _without_null(schema: dict) -> dict:
+    """A schema that `null` is not the only alternative to, or that alternative."""
+    members = _union_members(schema)
+    return members[0] if len(members) == 1 else schema
+
+
 class EventReader:
     """Finds the parts of a server-sent event in the schema of an item. It writes nothing."""
 
     def __init__(self, components: dict[str, dict]) -> None:
         self.components = components
+        self._read_component = functools.cache(lambda name: self._read({"$ref": name}, {}, frozenset()))
 
-    def read(self, schema: dict) -> Envelope | None:
-        """The event that a schema describes, or None if the schema describes something else."""
-        resolved = self._resolve(schema, set())
-        properties = resolved.get("properties") or {}
-        if (
-            _union_members(resolved)
-            or not properties.keys() <= _EVENT_FIELDS
-            or not properties.keys() & {"data", "event"}
-        ):
+    def read(self, schema: dict) -> Envelope | EventUnion | None:
+        """The event, or the union of events, that a schema describes. None if it describes something else."""
+        return self._read(schema, {}, frozenset())
+
+    def _read(self, schema: dict, inherited: dict, seen: frozenset[str]) -> Envelope | EventUnion | None:
+        component = self._component(schema)
+        if component in seen:
             return None
-        return Envelope(payload=self._payload(properties.get("data", {})))
+        visited = set(seen)
+        resolved = _merge({"properties": inherited}, self._resolve(schema, visited))
+        properties = resolved["properties"]
+        event: Envelope | EventUnion
+        if union := _union_members(resolved):
+            members = [self._read(member, properties, frozenset(visited)) for member in union]
+            known = [member for member in members if member is not None]
+            if len(known) < len(members):
+                return None
+            event = EventUnion(tuple(known), component)
+        elif properties.keys() <= _EVENT_FIELDS and properties.keys() & {"data", "event"}:
+            payload, constant = self._data(properties.get("data", {}))
+            names = self._names(properties.get("event", {}))
+            event = Envelope(names, payload, constant, has_data="data" in properties, component=component)
+        else:
+            return None
+        if component is None or not (inherited or seen):
+            return event
+        # The properties next to the union can add something that the class of the component doesn't have
+        alone = self._read_component(component)
+        return alone if alone == event else dataclasses.replace(event, component=None)
+
+    def _component(self, schema: dict) -> str | None:
+        """The component that a schema refers to, if the schema adds nothing to it."""
+        component, seen = None, set()
+        while True:
+            structure = [key for key in ("$ref", *_COMBINATIONS, "properties") if schema.get(key)]
+            if structure == ["$ref"]:
+                name = utils.schema_ref(schema["$ref"])
+                if name in seen or name not in self.components:
+                    return None
+                seen.add(name)
+                component, schema = name, self.components[name]
+            elif structure == ["allOf"] and len(schema["allOf"]) == 1 and component is None:
+                schema = schema["allOf"][0]
+            else:
+                return component
+
+    def _names(self, event: dict) -> tuple[str, ...]:
+        resolved = self._resolve(_without_null(event), set())
+        values = [resolved["const"]] if "const" in resolved else resolved.get("enum") or []
+        return tuple(dict.fromkeys(value for value in values if isinstance(value, str)))
 
     def _resolve(self, schema: dict, visited: set[str]) -> dict:
         """
@@ -227,15 +309,17 @@ class EventReader:
             resolved = _merge(resolved, self._resolve(part, visited))
         return _merge(resolved, {key: value for key, value in schema.items() if key not in ("$ref", "allOf")})
 
-    def _payload(self, data: dict) -> dict | None:
-        """The schema of the JSON in `data`, or None if `data` is text."""
-        members = _union_members(data)
-        resolved = self._resolve(members[0] if len(members) == 1 else data, set())
+    def _data(self, data: dict) -> tuple[dict | None, str | None]:
+        """The `payload` and the `constant` of an event."""
+        resolved = self._resolve(_without_null(data), set())
         if "contentSchema" in resolved:
-            return resolved["contentSchema"]
+            return resolved["contentSchema"], None
         if _is_json(resolved.get("contentMediaType")):
-            return {}
-        return None if self._is_text(data, frozenset()) else data
+            return {}, None
+        if not self._is_text(data, frozenset()):
+            return data, None
+        constant = resolved.get("const")
+        return None, constant if isinstance(constant, str) else None
 
     def _is_text(self, schema: dict, seen: frozenset[str]) -> bool:
         """True for a string. The standard says `data` is one, so a schema that doesn't say what it is counts too."""
@@ -257,15 +341,37 @@ def _is_json(media_type: typing.Any) -> bool:
     return _essence(media_type) == "application/json" or _essence(media_type).endswith("+json")
 
 
+def _has_class(event: Envelope | EventUnion) -> bool:
+    """True if the item is the event, and not only its data."""
+    return isinstance(event, EventUnion) or bool(event.names)
+
+
 class ItemTypes:
     """Gives the Python type of the items of a stream, and writes the classes that it needs to schemas.py."""
 
-    def __init__(self, spec: cicerone_openapi_spec.OpenAPISpec, schemas_generator: schemas.SchemasGenerator) -> None:
+    def __init__(
+        self,
+        spec: cicerone_openapi_spec.OpenAPISpec,
+        schemas_generator: schemas.SchemasGenerator,
+        streams: list[StreamResponse],
+    ) -> None:
         self.schemas_generator = schemas_generator
         self.components = {
             name: read_schema(schema) for name, schema in cicerone_compat.component_schemas(spec).items()
         }
-        self.events = EventReader(self.components)
+        self.reader = EventReader(self.components)
+        # What writes the classes that other classes refer to by name, until those are written
+        self._postponed: list[typing.Callable[[], None]] = []
+        self.has_event_classes = False
+        for stream in streams:
+            event = self.reader.read(stream.item_schema) if stream.media_type == EVENT_STREAM else None
+            if event is None:
+                continue
+            for each in _events(event):
+                schemas_generator.add_discriminator_tags(each.payload)
+            if _has_class(event):
+                self.has_event_classes = True
+                self._register(event)
 
     def item_type(self, stream: StreamResponse, func_name: str) -> str:
         """The type of an item, as client.py names it."""
@@ -274,14 +380,86 @@ class ItemTypes:
             item_type = self._event_type(stream.item_schema, name)
         else:
             item_type = self._json_type(stream.item_schema, f"{name}Item")
+        self.write_postponed()
         return utils.resolve_forward_refs_for_client(item_type)
 
+    def write_postponed(self) -> None:
+        """Write the payloads of the events, after everything that they can refer to."""
+        while self._postponed:
+            self._postponed.pop(0)()
+
     def _event_type(self, schema: dict, name: str) -> str:
-        """The type of a server-sent event: its payload, or `ServerSentEvent` if its data is text."""
-        event = self.events.read(schema)
+        """
+        The type of a server-sent event.
+
+        It is a subclass of `SSEEvent` if the document says what is in `event`. If not, it is the payload,
+        or `ServerSentEvent` if the data is text.
+        """
+        event = self.reader.read(schema)
+        if event is not None and _has_class(event):
+            return f'"{self._event_class(event, name, number=1)}"'
+        assert not isinstance(event, EventUnion)
         # A schema that doesn't describe an event is the payload. That isn't what the standard says, but it is clear
         payload = schema if event is None else event.payload
         return "clientele_api.ServerSentEvent" if payload is None else self._json_type(payload, f"{name}EventData")
+
+    def _register(self, event: Envelope | EventUnion) -> None:
+        """Tell the schemas generator which components are events, before it writes the components."""
+        if event.component is not None:
+            self.schemas_generator.add_discriminator_tags(self.components[event.component])
+            class_name = utils.class_name_titled(event.component)
+            self.schemas_generator.component_writers[event.component] = schemas.ComponentWriter(
+                write=functools.partial(self._write_event, event, class_name, class_name),
+                refers_to=_member_components(event),
+            )
+        for member in event.members if isinstance(event, EventUnion) else ():
+            self._register(member)
+
+    def _event_class(self, event: Envelope | EventUnion, owner: str, number: int) -> str:
+        """The class of an event, or the alias of a union of them. An inline one is written, and gets its name here."""
+        if event.component is not None:
+            return utils.class_name_titled(event.component)
+        label = ""
+        if isinstance(event, Envelope):
+            label = utils.class_name_titled(event.names[0]) if event.names else ""
+            label = label or str(number)
+        class_name, is_new = self._claim(f"{owner}{label}Event", dataclasses.asdict(event))
+        if is_new:
+            self._write_event(event, class_name, owner)
+        return class_name
+
+    def _write_event(self, event: Envelope | EventUnion, class_name: str, owner: str) -> None:
+        if isinstance(event, EventUnion):
+            self._write_event_union(event, class_name, owner)
+            return
+        lines = []
+        if names := self._event_names(event):
+            lines.append(f"    event: typing.Literal[{', '.join(map(repr, names))}]\n")
+        if event.payload is not None:
+            default_name = f"{owner}Data" if event.component else f"{owner}EventData"
+            payload = utils.remove_forward_ref_quotes(self._json_type(event.payload, default_name))
+            lines.append(f"    data: pydantic.Json[{payload}]\n")
+        elif event.constant is not None:
+            lines.append(f"    data: typing.Literal[{event.constant!r}]\n")
+        elif event.has_data:
+            lines.append("    data: str\n")
+        self.schemas_generator.write_class(class_name, "".join(lines), base="clientele_api.SSEEvent")
+
+    def _write_event_union(self, union: EventUnion, class_name: str, owner: str) -> None:
+        members = [self._event_class(member, owner, number) for number, member in enumerate(union.members, 1)]
+        union_type = utils.union_for_py_ver(members)
+        names = [self._event_names(event) for event in union.events]
+        values = [value for each in names for value in each]
+        if len(members) > 1 and all(names) and len(values) == len(set(values)):
+            union_type = f'typing.Annotated[{union_type}, pydantic.Field(discriminator="event")]'
+        self.schemas_generator.write_type_alias(class_name, union_type)
+
+    def _event_names(self, event: Envelope) -> typing.Sequence[str]:
+        """The values of `event`, which can also be in the discriminator of a union."""
+        if event.names or event.component is None:
+            return event.names
+        tags = self.schemas_generator.discriminator_tags.get(utils.class_name_titled(event.component), {})
+        return tags.get("event", ())
 
     def _json_type(self, schema: dict, default_name: str) -> str:
         """
@@ -305,7 +483,9 @@ class ItemTypes:
         elif value.get("type") == "array" or any(value.get(keyword) for keyword in (*_COMBINATIONS, "properties")):
             class_name, is_new = self._claim(name, schema)
             if is_new:
-                self.schemas_generator.write_schema(class_name, value, inline=True)
+                self._postponed.append(
+                    functools.partial(self.schemas_generator.write_schema, class_name, value, inline=True)
+                )
         else:
             plain_type = schemas.value_type(value) or utils.get_type(value)
             class_name = self._write_root_model(name, schema, plain_type, nullable)
@@ -329,7 +509,7 @@ class ItemTypes:
             root_type = utils.union_for_py_ver([utils.strip_none_from_type(root_type), "None"])
         class_name, is_new = self._claim(name, schema)
         if is_new:
-            self.schemas_generator.write_root_model(class_name, root_type)
+            self._postponed.append(functools.partial(self.schemas_generator.write_root_model, class_name, root_type))
         return class_name
 
     def _claim(self, name: str, schema: dict) -> tuple[str, bool]:

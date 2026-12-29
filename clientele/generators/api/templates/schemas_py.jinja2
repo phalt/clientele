@@ -13,4 +13,5 @@ import pydantic
 from {{ base_module }} import {{ base_name }} as _ClienteleBase
 {%- endif %}
 
-from clientele.schemas import DecimalNumber, ListResponse  # noqa
+{% if has_event_classes %}from clientele import api as clientele_api
+{% endif %}from clientele.schemas import DecimalNumber, ListResponse  # noqa
