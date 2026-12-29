@@ -190,7 +190,9 @@ class ClientsGenerator:
             for media_type, content in details.content.items():
                 # Skip if no schema is defined (e.g., only examples)
                 if content.schema_ is None:
-                    console.log(f"[yellow]Warning: Response {status_code} has no schema, using typing.Any")
+                    console.log(
+                        f"[yellow]Warning: Response {utils.terminal_text(status_code)} has no schema, using typing.Any"
+                    )
                     class_name = utils.class_name_titled(func_name + status_code + "Response")
                     # Generate a minimal schema with Any type
                     self.schemas_generator.make_schema_class(

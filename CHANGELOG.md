@@ -9,9 +9,11 @@ The generator reads OpenAPI documents with [Cicerone](https://github.com/phalt/c
 - **Parameters:** an operation's parameter replaces the one of its path with the same name. The function had the type of the path's parameter.
 - **References:** a `$ref` can point to any part of the document, such as `#/components/schemas/Order/properties/id`, and to another file in the same folder. A name can have a `/`. A path can be a `$ref`. The client had a class that did not exist, or no function.
 - **Keywords next to a `$ref`:** in OpenAPI 3.1, `"type": ["string", "null"]` next to a `$ref` makes the value optional. In OpenAPI 3.0, these keywords are ignored, as the specification requires. A property with a `$ref` and a `type` was a `str` and not the class.
-- **YAML:** `no`, `on` and `off` are text, as in YAML 1.2. An enum with the country code `NO` had the value `False`.
+- **YAML:** `no`, `on` and `off` are text, as in YAML 1.2. An enum with the country code `NO` had the value `False`. A date in a `default` is text too.
 - **OpenAPI 3.1:** a schema that is `true` no longer stops the generator. `type: "null"` is `None`, and was a nullable string.
-- **Mistakes in a document:** the command prints each one and continues. A wrong value in one place stopped it.
+- **Mistakes in a document:** the command prints each one and continues. A wrong value in one place stopped it. A value of the wrong type is not used, such as `nullable: "true"` or `required: yes`, and a `default` that does not fit the type is ignored.
+- **Maps:** a component with `additionalProperties: {}` is `dict[str, typing.Any]`. It was a class with no fields, which lost the data.
+- **`--url`:** only `http` and `https` addresses. Use `--file` for a file, not a `file://` address.
 - **Order:** the types of a request body with several content types have the order of the document. It was random.
 
 ## 4.0.0

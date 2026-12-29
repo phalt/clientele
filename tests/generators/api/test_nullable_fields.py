@@ -213,6 +213,8 @@ components:
         spec_file.write_text(openapi_spec)
 
         spec = cicerone.parse_file(spec_file)
-        optional_field = spec.components.schemas["TestResponse"].properties["optional_field"]
+        schema = spec.components.schemas["TestResponse"]
+        assert isinstance(schema, cicerone.Schema)
+        optional_field = schema.properties["optional_field"]
 
         assert utils.get_type(optional_field, spec) == "typing.Optional[str]"

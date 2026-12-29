@@ -501,7 +501,7 @@ wheels = [
 [[package]]
 name = "cicerone"
 version = "1.0.0"
-source = { git = "https://github.com/phalt/cicerone?rev=bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a#bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" }
+source = { git = "https://github.com/phalt/cicerone?rev=fb0012454e213e6a3afb9ad9abf8a8227bbdc728#fb0012454e213e6a3afb9ad9abf8a8227bbdc728" }
 dependencies = [
     { name = "pydantic" },
 ]
@@ -578,7 +578,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cicerone", extras = ["yaml"], marker = "extra == 'cli'", git = "https://github.com/phalt/cicerone?rev=bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" },
+    { name = "cicerone", extras = ["yaml"], marker = "extra == 'cli'", git = "https://github.com/phalt/cicerone?rev=fb0012454e213e6a3afb9ad9abf8a8227bbdc728" },
     { name = "click", marker = "extra == 'cli'", specifier = ">=8.3.1" },
     { name = "httpx2", specifier = ">=2.12.0" },
     { name = "jinja2", marker = "extra == 'cli'", specifier = ">=3.1.6" },

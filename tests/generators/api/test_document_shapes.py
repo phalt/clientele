@@ -269,3 +269,51 @@ def test_a_file_that_is_not_an_openapi_document(tmp_path):
     result = CliRunner().invoke(cli.cli_group, ["start-api", "-f", str(spec), "-o", str(tmp_path / "client")])
     assert "Can't read this document" in result.output
     assert not (tmp_path / "client").exists()
+
+
+def test_a_union_with_a_name_that_is_not_ascii(generate):
+    refs = [{"$ref": "#/components/schemas/Über"}, {"$ref": "#/components/schemas/Cat"}]
+    _, schemas = generate(
+        {
+            "paths": {},
+            "components": {"schemas": {"U": {"oneOf": refs}, "Über": {"type": "object"}, "Cat": {"type": "object"}}},
+        }
+    )
+    assert "U = Über | Cat" in schemas
+
+
+@pytest.mark.parametrize("version, expected", [("3.0.3", "id: typing.Optional[str]"), ("3.1.0", "id: str")])
+def test_keywords_next_to_a_reference_in_all_of(generate, version, expected):
+    base = {"type": "object", "properties": {"id": {"type": "string"}}}
+    item = {"allOf": [{"$ref": "#/components/schemas/Base", "required": ["id"]}]}
+    _, schemas = generate({"paths": {}, "components": {"schemas": {"Base": base, "Item": item}}}, version)
+    assert expected in schemas[schemas.index("class Item") :]
+
+
+@pytest.mark.parametrize("extra", [{"type": "array"}, {"oneOf": [{"type": "string"}]}, {"type": ["string", "integer"]}])
+def test_a_component_that_is_a_reference_with_keywords(generate, extra):
+    alias = {"$ref": "#/components/schemas/Tags", **extra}
+    tags = {"type": "array", "items": {"type": "string"}}
+    _, schemas = generate({"paths": {}, "components": {"schemas": {"Alias": alias, "Tags": tags}}})
+    assert "\nAlias = Tags\n" in schemas
+    assert schemas.index("class Tags") < schemas.index("Alias = Tags")
+
+
+def test_order_with_apostrophes_in_an_enum(generate):
+    members = [{"enum": ["don't know"]}, {"$ref": "#/components/schemas/Text"}, {"enum": ["won't say"]}]
+    _, schemas = generate(
+        {"paths": {}, "components": {"schemas": {"Answer": {"oneOf": members}, "Text": {"type": "string"}}}}
+    )
+    assert schemas.index("Text = str") < schemas.index("Answer = ")
+
+
+def test_a_default_of_another_type_is_not_used(generate):
+    properties = {
+        "a": {"type": "boolean", "default": "no"},
+        "b": {"type": "boolean", "default": False},
+        "c": {"type": "number", "default": 1},
+    }
+    _, schemas = generate({"paths": {}, "components": {"schemas": {"A": {"type": "object", "properties": properties}}}})
+    assert "a: typing.Optional[bool] = None" in schemas
+    assert "b: bool = False" in schemas
+    assert "c: float = 1" in schemas

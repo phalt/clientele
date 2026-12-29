@@ -40,7 +40,7 @@ def _prepare_spec(console, url: str | None = None, file: str | None = None):
 
     try:
         spec = _load_openapi_spec(url=url, file=file)
-    except (cicerone.UnsupportedVersionError, cicerone.ParseError) as error:
+    except (cicerone.CiceroneError, ValueError) as error:
         console.log(f"[red]Can't read this document: {utils.terminal_text(str(error))}")
         return None
     title, api_version = utils.terminal_text(spec.info.title), utils.terminal_text(spec.info.version)

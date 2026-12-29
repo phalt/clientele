@@ -243,6 +243,19 @@ def is_optional(schema: cicerone.Schema) -> bool:
     return schema.nullable or (DataType.NULL in schema.types and schema.types != [DataType.NULL])
 
 
+def has_usable_default(schema: cicerone.Schema) -> bool:
+    """True if there is a default that fits the type. In YAML, `default: no` is the text "no", not false."""
+    expected = {
+        # 0 and 1 work as a boolean
+        DataType.BOOLEAN: int,
+        DataType.INTEGER: int,
+        DataType.NUMBER: (int, float),
+    }.get(single_type(schema) or "", object)
+    if not schema.has_default or schema.ref:
+        return False
+    return schema.default is None or len(schema.types) > 1 or isinstance(schema.default, expected)
+
+
 def is_binary(schema: cicerone.Schema) -> bool:
     if schema.format == "binary":
         return True
@@ -405,12 +418,12 @@ def remove_forward_ref_quotes(type_string: str) -> str:
     This is used for type aliases where forward references are not needed
     because all types are defined in the same module and model_rebuild() is called.
     """
-    return re.sub(r'"([A-Za-z_][A-Za-z0-9_]*)"', r"\1", type_string)
+    return re.sub(r'"([^\W\d]\w*)"', r"\1", type_string)
 
 
 def resolve_forward_refs_for_client(type_string: str) -> str:
     """Replace forward references with schemas module references for client.py context."""
-    return re.sub(r'"([A-Za-z_][A-Za-z0-9_]*)"', r"schemas.\1", type_string)
+    return re.sub(r'"([^\W\d]\w*)"', r"schemas.\1", type_string)
 
 
 def strip_none_from_type(type_string: str) -> str:

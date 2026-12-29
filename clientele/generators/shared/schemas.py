@@ -1,3 +1,4 @@
+import ast
 import heapq
 import re
 import typing
@@ -72,13 +73,15 @@ def _eager_refs(schema: cicerone.Schema, spec: cicerone.OpenAPI) -> set[str]:
     expression counts. Other components have none: plain classes use forward references and
     `model_rebuild()`, and `allOf` inlines properties.
     """
-    if schema.one_of or utils.union_members(schema):
+    if schema.ref:
+        expression = value_type(schema, spec) or ""
+    elif schema.one_of or utils.union_members(schema):
         expression = build_union_type_string(schema.one_of or utils.union_members(schema), spec)
     elif utils.single_type(schema) == utils.DataType.ARRAY:
-        expression = _json_type(schema.items, spec)
+        expression = utils.remove_forward_ref_quotes(_json_type(schema.items, spec))
     else:
         expression = value_type(schema, spec) or ""
-    return set(re.findall(r"(?<![\w.'])[^\W\d]\w*", re.sub(r"'[^']*'", "", expression)))
+    return {node.id for node in ast.walk(ast.parse(expression)) if isinstance(node, ast.Name)}
 
 
 def order_by_eager_refs(schemas: dict[str, cicerone.Schema], spec: cicerone.OpenAPI) -> list[str]:
@@ -296,7 +299,7 @@ class SchemasGenerator:
             is_optional = arg not in (required or [])
 
             default = None
-            if arg_details.has_default and not arg_details.ref:
+            if utils.has_usable_default(arg_details):
                 default = repr(arg_details.default)
             elif is_optional and not arg_type.startswith("typing.Optional["):
                 # Don't wrap a type that already admits None (e.g. `int | None`) in Optional again
@@ -336,6 +339,9 @@ class SchemasGenerator:
         properties: Properties = {}
         required: list[str] = []
         parts = schema.all_of
+        if schema.ref and self.spec.openapi.startswith("3.0"):
+            # OpenAPI 3.0 ignores the keywords next to a reference
+            schema = cicerone.Schema.model_validate({"$ref": schema.ref})
         if schema.ref and schema.ref not in seen:
             seen |= {schema.ref}
             parts = [utils.follow(schema, self.spec)]
@@ -379,16 +385,16 @@ class SchemasGenerator:
         """
         schema_key = utils.class_name_titled(schema_key)
 
-        if schema.one_of:
+        if not schema.ref and schema.one_of:
             discriminator = schema.discriminator.property_name if schema.discriminator else None
             self._create_union_type_alias(schema_key, schema.one_of, discriminator=discriminator)
             return
 
-        if members := utils.union_members(schema):
+        if not schema.ref and (members := utils.union_members(schema)):
             self._create_union_type_alias(schema_key, members)
             return
 
-        if utils.single_type(schema) == utils.DataType.ARRAY:
+        if not schema.ref and utils.single_type(schema) == utils.DataType.ARRAY:
             # Emit a pydantic.RootModel subclass rather than a plain type alias.
             # list[...] is a GenericAlias, not a type, so pydantic rejects it
             # when it appears in response_map: dict[int, type[Any]].  A RootModel

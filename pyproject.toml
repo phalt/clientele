@@ -77,7 +77,7 @@ build-backend = "hatchling.build"
 
 [tool.uv.sources]
 # Until cicerone 1.0.0 is on PyPI. Remove this table then, and run `uv lock`.
-cicerone = { git = "https://github.com/phalt/cicerone", rev = "bf8734bbf8bb8faaae4ed8ace40ccbc0c8941d3a" }
+cicerone = { git = "https://github.com/phalt/cicerone", rev = "fb0012454e213e6a3afb9ad9abf8a8227bbdc728" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["clientele"]
