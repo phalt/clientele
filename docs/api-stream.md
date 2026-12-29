@@ -2,6 +2,8 @@
 
 Set `streaming_response` to read a response while it arrives: `True` for a stream of lines such as JSONL, and `SSE()` for [server-sent events](#server-sent-events-sse).
 
+`clientele start-api` writes these functions for you if the OpenAPI document [describes its streams](openapi-cli.md#streams).
+
 <div data-run-examples hidden></div>
 
 ## Example

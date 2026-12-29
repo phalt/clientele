@@ -74,6 +74,58 @@ Add `--asyncio` to generate `async def` functions.
 clientele start-api -f path/to/file.json -o my_client/ --asyncio
 ```
 
+### Streams
+
+If the document gives the type of the items in a stream, the client has a function that returns a typed [stream](api-stream.md). OpenAPI 3.2 has the keyword `itemSchema` for this. FastAPI writes it for each endpoint that yields its items, from version 0.134 for JSON Lines and from 0.135 for server-sent events.
+
+For example, this FastAPI endpoint:
+
+```python {.no-run}
+@app.get("/items", response_class=EventSourceResponse)
+async def items() -> AsyncIterable[Item]:
+    yield Item(name="Dune")
+```
+
+gives this function:
+
+```python {.no-run}
+@client.get("/items", streaming_response=clientele_api.SSE())
+def items(result: clientele_api.Stream[schemas.Item]) -> clientele_api.Stream[schemas.Item]:
+    return result
+```
+
+Read it as any other stream:
+
+```python {.no-run}
+with client.items() as stream:
+    for item in stream:
+        print(item.name)
+```
+
+With `--asyncio` it returns an `AsyncStream`.
+
+The media type can be `text/event-stream`, `application/jsonl`, `application/x-ndjson`, `application/ndjson` or `application/x-jsonlines`. `start-api` prints a warning for a stream that it can't read, such as `application/json-seq`.
+
+The document sets the type of the items:
+
+| In the document | Items |
+|---|---|
+| Lines, or events with JSON in `data` | The model of the JSON. A value that is not an object, such as a string or an enum, is in `.root`. |
+| Events with a name in `event` | A subclass of `SSEEvent` for each name, with the JSON in `.data` |
+| Events with text in `data` | `ServerSentEvent` |
+
+**JSON and a stream.** If an operation can answer with JSON or with a stream, you get two functions, such as `chat` and `chat_stream`. They take the same arguments. If the API needs `stream: true` in the body, set it yourself when you call `chat_stream`.
+
+**Errors.** An error status raises `HTTPStatusError` when you call a stream function. The function does not return the error model of the document. An item that does not match the document raises an exception too, also if it is an event with a new name.
+
+**Timeout.** `timeout` in `config.py` is 5 seconds, and limits the wait for each item. FastAPI sends a comment every 15 seconds when a stream is quiet, so set a higher value for such a stream.
+
+**The last event.** Some APIs end a stream with an event such as `[DONE]`. OpenAPI has no keyword for this. Add the extension `x-speakeasy-sse-sentinel: "[DONE]"` next to `itemSchema`, and the stream ends there.
+
+**The `Accept` header.** A function for server-sent events asks for `text/event-stream`. A function for lines does not ask for a type. If the server needs it, use `headers={"Accept": "application/jsonl"}` in the call.
+
+For other options, such as `max_reconnects`, write the function in your own module with the generated `client` and `schemas`. `--regen` overwrites `client.py`.
+
 ### Environment variable prefix
 
 The generated `Config` in `config.py` reads its settings from environment variables and `.env`, prefixed with the output directory's name in upper case. For `-o billing_client/` that's `BILLING_CLIENT_BASE_URL`, `BILLING_CLIENT_TIMEOUT`, `BILLING_CLIENT_HEADERS` and so on, so two clients in one app don't share settings, and generic names like `TIMEOUT` don't collide with your app's own.
