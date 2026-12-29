@@ -15,15 +15,21 @@ from clientele.generators.shared import schemas, utils
 
 console = rich_console.Console()
 
+EVENT_STREAM = "text/event-stream"
+SENTINEL = "x-speakeasy-sse-sentinel"
+
 # The media types that the runtime can read, with the `streaming_response` argument for each.
 # If a response has several of them, the first one here is used.
 STREAM_MEDIA_TYPES = {
+    EVENT_STREAM: "clientele_api.SSE()",
     "application/jsonl": "True",
     "application/x-ndjson": "True",
     "application/ndjson": "True",
     "application/x-jsonlines": "True",
 }
 
+# The fields of a server-sent event
+_EVENT_FIELDS = {"data", "event", "id", "retry"}
 _COMBINATIONS = ("allOf", "oneOf", "anyOf")
 _KEYWORD_TYPES = {
     "$ref": str,
@@ -42,10 +48,14 @@ class StreamResponse:
 
     media_type: str
     item_schema: dict
+    # The data of the event that ends the stream
+    sentinel: str | None = None
 
     @property
     def streaming_response(self) -> str:
         """The Python source of the decorator argument."""
+        if self.sentinel is not None:
+            return f"clientele_api.SSE(sentinel={self.sentinel!r})"
         return STREAM_MEDIA_TYPES[self.media_type]
 
 
@@ -58,6 +68,14 @@ class Responses:
     others: dict | None
     # Each stream that no function reads
     unread: list[str]
+
+
+@dataclasses.dataclass(frozen=True)
+class Envelope:
+    """A server-sent event, as `itemSchema` describes it."""
+
+    # The schema of the JSON in `data`, or None if `data` is text
+    payload: dict | None
 
 
 def read_responses(spec: cicerone_openapi_spec.OpenAPISpec, responses: dict) -> Responses:
@@ -83,8 +101,14 @@ def read_responses(spec: cicerone_openapi_spec.OpenAPISpec, responses: dict) -> 
     preference = list(STREAM_MEDIA_TYPES)
     code = readable[0][0]
     media_type = min((name for c, name in readable if c == code), key=lambda name: preference.index(_essence(name)))
+    details = contents[code][media_type]
+    sentinel = details.get(SENTINEL) if _essence(media_type) == EVENT_STREAM else None
     return Responses(
-        stream=StreamResponse(_essence(media_type), read_schema(contents[code][media_type]["itemSchema"])),
+        stream=StreamResponse(
+            media_type=_essence(media_type),
+            item_schema=read_schema(details["itemSchema"]),
+            sentinel=sentinel if isinstance(sentinel, str) else None,
+        ),
         others=None,
         unread=[_describe(*each) for each in streams if each != (code, media_type)],
     )
@@ -152,6 +176,87 @@ def _simplify(schema: dict) -> tuple[dict, bool]:
         schema = members[0]
 
 
+def _merge(base: dict, extra: dict) -> dict:
+    """Two schemas as one, as `allOf` does. A property that is in both gets the keywords of both."""
+    merged = {**base, **extra}
+    if "properties" in base and "properties" in extra:
+        properties = dict(base["properties"])
+        for name, schema in extra["properties"].items():
+            properties[name] = schema if "$ref" in schema else {**properties.get(name, {}), **schema}
+        merged["properties"] = properties
+    return merged
+
+
+def _union_members(schema: dict) -> list[dict]:
+    """The members of a union, without `null`."""
+    members = schema.get("oneOf") or schema.get("anyOf") or []
+    return [member for member in members if member.get("type") != "null"]
+
+
+class EventReader:
+    """Finds the parts of a server-sent event in the schema of an item. It writes nothing."""
+
+    def __init__(self, components: dict[str, dict]) -> None:
+        self.components = components
+
+    def read(self, schema: dict) -> Envelope | None:
+        """The event that a schema describes, or None if the schema describes something else."""
+        resolved = self._resolve(schema, set())
+        properties = resolved.get("properties") or {}
+        if (
+            _union_members(resolved)
+            or not properties.keys() <= _EVENT_FIELDS
+            or not properties.keys() & {"data", "event"}
+        ):
+            return None
+        return Envelope(payload=self._payload(properties.get("data", {})))
+
+    def _resolve(self, schema: dict, visited: set[str]) -> dict:
+        """
+        A schema with everything that it gets from `$ref` and `allOf`.
+
+        The names of the components that it uses are added to `visited`. One that is there already adds nothing.
+        """
+        parts = list(schema.get("allOf") or [])
+        name = utils.schema_ref(schema.get("$ref", ""))
+        if name in self.components and name not in visited:
+            visited.add(name)
+            parts.insert(0, self.components[name])
+        resolved: dict = {}
+        for part in parts:
+            resolved = _merge(resolved, self._resolve(part, visited))
+        return _merge(resolved, {key: value for key, value in schema.items() if key not in ("$ref", "allOf")})
+
+    def _payload(self, data: dict) -> dict | None:
+        """The schema of the JSON in `data`, or None if `data` is text."""
+        members = _union_members(data)
+        resolved = self._resolve(members[0] if len(members) == 1 else data, set())
+        if "contentSchema" in resolved:
+            return resolved["contentSchema"]
+        if _is_json(resolved.get("contentMediaType")):
+            return {}
+        return None if self._is_text(data, frozenset()) else data
+
+    def _is_text(self, schema: dict, seen: frozenset[str]) -> bool:
+        """True for a string. The standard says `data` is one, so a schema that doesn't say what it is counts too."""
+        visited = set(seen)
+        resolved = self._resolve(schema, visited)
+        if "type" in resolved:
+            return resolved["type"] == utils.DataType.STRING
+        if members := _union_members(resolved):
+            return all(self._is_text(member, frozenset(visited)) for member in members)
+        values = [resolved["const"]] if "const" in resolved else resolved.get("enum") or []
+        return all(isinstance(value, str) for value in values) and not any(
+            resolved.get(keyword) for keyword in ("properties", "items", "additionalProperties")
+        )
+
+
+def _is_json(media_type: typing.Any) -> bool:
+    if not isinstance(media_type, str):
+        return False
+    return _essence(media_type) == "application/json" or _essence(media_type).endswith("+json")
+
+
 class ItemTypes:
     """Gives the Python type of the items of a stream, and writes the classes that it needs to schemas.py."""
 
@@ -160,11 +265,23 @@ class ItemTypes:
         self.components = {
             name: read_schema(schema) for name, schema in cicerone_compat.component_schemas(spec).items()
         }
+        self.events = EventReader(self.components)
 
     def item_type(self, stream: StreamResponse, func_name: str) -> str:
         """The type of an item, as client.py names it."""
-        item_type = self._json_type(stream.item_schema, f"{utils.class_name_titled(func_name)}Item")
+        name = utils.class_name_titled(func_name)
+        if stream.media_type == EVENT_STREAM:
+            item_type = self._event_type(stream.item_schema, name)
+        else:
+            item_type = self._json_type(stream.item_schema, f"{name}Item")
         return utils.resolve_forward_refs_for_client(item_type)
+
+    def _event_type(self, schema: dict, name: str) -> str:
+        """The type of a server-sent event: its payload, or `ServerSentEvent` if its data is text."""
+        event = self.events.read(schema)
+        # A schema that doesn't describe an event is the payload. That isn't what the standard says, but it is clear
+        payload = schema if event is None else event.payload
+        return "clientele_api.ServerSentEvent" if payload is None else self._json_type(payload, f"{name}EventData")
 
     def _json_type(self, schema: dict, default_name: str) -> str:
         """
