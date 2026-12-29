@@ -1,34 +1,22 @@
-# Clientele
+---
+hide:
+  - navigation
+---
 
-**Your LLM's favourite Python API client.**
+<!-- overrides/main.html puts everything before "hero ends" in the orange band. -->
+<div class="cl-hero" markdown>
+<div class="cl-hero__text" markdown>
+
+# Your LLM's favourite Python API client
 
 Clientele is a strongly typed framework for API interactions. You write function signatures. Clientele handles the HTTP.
 
-<div style="text-align: center; padding-top:10px;">
-<p>
-    <a href="https://pypi.org/project/clientele">
-    <img alt="Package version" src="https://img.shields.io/pypi/v/clientele?color=%2334D058&label=latest%20version">
-    </a>
-    <img alt="Python versions" src="https://img.shields.io/badge/python-3.11+-blue">
-    <img alt="PyPI - License" src="https://img.shields.io/pypi/l/clientele">
-    <a href="https://codecov.io/github/phalt/clientele">
-    <img alt="codecov" src="https://codecov.io/github/phalt/clientele/graph/badge.svg?token=7OH7QLCGBM">
-    </a>
-    <a href="https://pepy.tech/projects/clientele">
-    <img alt="PyPI Downloads" src="https://static.pepy.tech/personalized-badge/clientele?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=Downloads">
-    </a>
-</p>
+[Get started](install.md){ .cl-btn .cl-btn--solid } [See examples](api-examples.md){ .cl-btn }
+
+`uv add clientele`
+
 </div>
-
-## Install
-
-```sh
-uv add clientele
-```
-
-Or use `pip install clientele`. Clientele needs Python 3.11 or later.
-
-## Example
+<div class="cl-hero__code" markdown>
 
 ```python
 from clientele import api
@@ -53,9 +41,11 @@ def get_pokemon(result: Pokemon, id: int) -> Pokemon:
 Pokemon(id=25, name='pikachu')
 ```
 
-You never pass `result`. Clientele fills it with the validated response.
+</div>
+</div>
+<!-- hero ends -->
 
-[See more examples](api-examples.md)
+You never pass `result`. Clientele fills it with the validated response.
 
 ## The signature describes the API call
 
