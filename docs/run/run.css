@@ -6,3 +6,9 @@
 .md-typeset pre.run-output { margin: -.5em 0 1.5em; padding: .8rem 1rem; max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-left: .2rem solid var(--md-primary-fg-color); background: var(--md-code-bg-color); color: var(--md-code-fg-color); font-size: .68rem; line-height: 1.5; }
 .md-typeset pre.run-output.run-failed { border-left-color: #d32f2f; }
 [hidden].run-button, .md-typeset pre.run-output[hidden] { display: none; }
+
+/* The hero of the home page: its two blocks are one session, so only the second has a button. */
+.cl-hero__code .run-bar { margin: .8rem 0 0; color: var(--ink); }
+.cl-hero__code .run-bar:has(~ .highlight) { display: none; }
+.cl-hero__code .run-button, .cl-hero__code .run-button:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
+.md-typeset .cl-hero__code pre.run-output { margin: .8rem 0 0; border: 0; border-radius: .5rem; background: var(--ink); color: #fff; }

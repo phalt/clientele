@@ -1,0 +1,29 @@
+{#
+  The orange band of clientele.dev, with the page title in it.
+  The title moves out of the article, so that the page has only one <h1>.
+#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+{% endblock %}
+
+{% block hero %}
+{% if "<!-- hero ends -->" in page.content %}
+<section class="cl-band cl-band--home"><div class="md-grid md-typeset">{{ (page.content | split("<!-- hero ends -->") | first) | safe }}</div></section>
+{% elif page.toc %}
+<section class="cl-band"><div class="md-grid"><h1 id="{{ page.toc[0].id }}">{{ page.toc[0].content | safe }}</h1></div></section>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if "<!-- hero ends -->" in page.content %}
+{{ (super() | split("<!-- hero ends -->") | last) | safe }}
+{% elif page.toc %}
+{% filter replace('<h1 id="' ~ page.toc[0].id ~ '">' ~ page.toc[0].content ~ "</h1>", "") %}{{ super() }}{% endfilter %}
+{% else %}
+{{ super() }}
+{% endif %}
+{% endblock %}
