@@ -2,6 +2,8 @@
 
 `configure_client_for_testing` replaces the HTTP backend of a client with a fake one. The fake backend returns the responses that you queue and records each request, so your tests need no network.
 
+<div data-run-examples hidden></div>
+
 ## FakeHTTPBackend
 
 ### Example
@@ -37,7 +39,7 @@ def create_user(result: User, data: dict) -> User:
 
 This is a test of it:
 
-```python {.no-browser}
+```python
 from my_api_client import client, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing
@@ -75,7 +77,7 @@ test_my_api()  # pytest does this for you
 
 Queue a response for each path. If you queue more than one for a path, they are returned in order:
 
-```python {.no-browser}
+```python
 from my_api_client import client, create_user, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing
@@ -106,7 +108,7 @@ assert fetched.name == "Bob"
 
 Queue an error in the same way. `get_user` has a model for 404 in its `response_map`:
 
-```python {.no-browser}
+```python
 from my_api_client import client, get_user
 from clientele.http import FakeHTTPBackend
 from clientele.testing import ResponseFactory, configure_client_for_testing

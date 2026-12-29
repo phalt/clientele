@@ -2,6 +2,8 @@
 
 You can give a Clientele function to an LLM as a tool. The agent framework reads the function's name, docstring and typed parameters, and describes them to the model.
 
+<div data-run-examples hidden></div>
+
 ## Example
 
 ```python
@@ -249,7 +251,7 @@ print(summarise(book_id=1))
 
 Call the functions in your tests with the [fake backend](api-testing.md). You don't need a model or a network:
 
-```python {.no-browser}
+```python
 from books import NewOrder, client, create_order
 from clientele.testing import ResponseFactory, configure_client_for_testing
 

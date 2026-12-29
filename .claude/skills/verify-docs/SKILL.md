@@ -42,7 +42,7 @@ It does not check the changelog or the three server integration pages (`make tes
 | In the page | Meaning |
 |---|---|
 | ```` ```python {.no-run} ```` | It can't run: a part of a file, or it needs a model, a key or another server |
-| ```` ```python {.no-browser} ```` | It runs in Python, but the Run button can't: another HTTP library, or an import of a file |
+| ```` ```python {.no-browser} ```` | It runs in Python, but the Run button can't, because it uses niquests, requests or aiohttp |
 | `# books.py` as the first line | The block is also saved as that file, so later blocks can import it |
 
 Use `.no-run` only for a reason in this table, not to hide a failure.
