@@ -173,21 +173,25 @@ def test_base_class_is_kept_in_the_manifest_regen_command(workdir):
     assert "--base-class my_pkg.models.Base" in manifest
 
 
-def test_without_the_option_output_is_unchanged(workdir):
+@pytest.mark.parametrize(
+    ("spec", "client"),
+    [("best.json", "test_client"), ("clientele_api.json", "clientele_api_client")],
+)
+def test_without_the_option_output_is_unchanged(workdir, spec, client):
     result = CliRunner().invoke(
         cli.cli_group,
         [
             "start-api",
             "-f",
-            str(REPO_ROOT / "example_openapi_specs" / "best.json"),
+            str(REPO_ROOT / "example_openapi_specs" / spec),
             "-o",
-            str(workdir / "best_client"),
+            str(workdir / client),
             "--regen",
         ],
     )
     assert result.exit_code == 0, result.output
-    generated = (workdir / "best_client" / "schemas.py").read_text()
-    committed = (REPO_ROOT / "tests" / "api_clients" / "test_client" / "schemas.py").read_text()
+    generated = (workdir / client / "schemas.py").read_text()
+    committed = (REPO_ROOT / "tests" / "api_clients" / client / "schemas.py").read_text()
     assert generated == committed
     assert "_ClienteleBase" not in generated
 

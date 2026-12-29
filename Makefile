@@ -58,11 +58,13 @@ test-docs:  ## Run the examples in the README and the docs
 shell:  ## Run an ipython shell
 	uv run ipython
 
+# clientele_api.json is a copy of https://api.clientele.dev/openapi.json
 generate-test-clients:  ## regenerate the test clients in the tests/ directory
 	uv sync
 	uv run clientele start-api -f example_openapi_specs/best.json -o tests/api_clients/test_client/ --regen
 	uv run clientele start-api -o tests/api_clients/test_basic_client/ --regen
 	uv run clientele start-api -f example_openapi_specs/best.json -o tests/api_clients/async_test_client/ --asyncio --regen
+	uv run clientele start-api -f example_openapi_specs/clientele_api.json -o tests/api_clients/clientele_api_client/ --regen
 	uv run clientele start-api -f server_examples/fastapi/openapi.json -o server_examples/fastapi/client/ --regen
 	uv run clientele start-api -f server_examples/django_rest_framework/openapi.yaml -o server_examples/django_rest_framework/client/ --regen
 	uv run clientele start-api -f server_examples/django_ninja/openapi.json -o server_examples/django_ninja/client/ --regen
