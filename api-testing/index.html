@@ -1,6 +1,7 @@
 
 
 
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -24,12 +25,12 @@
         
       
       
-      <link rel="icon" href="../favicon.png">
+      <link rel="icon" href="../favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
       
-        <title>🧪 Testing - Clientele</title>
+        <title>Testing - Clientele</title>
       
     
     
@@ -53,13 +54,9 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
+    
+      <link rel="stylesheet" href="../clientele.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -67,6 +64,10 @@
 
     
     
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+
   </head>
   
   
@@ -77,7 +78,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -95,11 +96,13 @@
     
       
 
-<header class="md-header" data-md-component="header">
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="Clientele" class="md-header__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -117,7 +120,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🧪 Testing
+              Testing
             
           </span>
         </div>
@@ -130,7 +133,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -140,7 +143,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -184,14 +187,8 @@
     </div>
   </nav>
   
-</header>
     
-    <div class="md-container" data-md-component="container">
       
-      
-        
-          
-            
 <nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
   <div class="md-grid">
     <ul class="md-tabs__list">
@@ -205,7 +202,7 @@
       <a href="./.." class="md-tabs__link">
         
   
-  ⚜️ Home
+  Home
 
       </a>
     </li>
@@ -226,7 +223,7 @@
         <a href="../install/" class="md-tabs__link">
           
   
-  🚀 Install
+  Install
 
         </a>
       </li>
@@ -250,7 +247,7 @@
         <a href="../api-overview/" class="md-tabs__link">
           
   
-  📕 Documentation
+  Documentation
 
         </a>
       </li>
@@ -272,7 +269,7 @@
         <a href="../openapi-cli/" class="md-tabs__link">
           
   
-  📟 Command line tools
+  Command line tools
 
         </a>
       </li>
@@ -294,7 +291,7 @@
         <a href="../server-fastapi/" class="md-tabs__link">
           
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
         </a>
       </li>
@@ -311,7 +308,7 @@
       <a href="../CHANGELOG/" class="md-tabs__link">
         
   
-  📝 Change Log
+  Change Log
 
       </a>
     </li>
@@ -321,7 +318,17 @@
     </ul>
   </div>
 </nav>
-          
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+
+<section class="cl-band"><div class="md-grid"><h1 id="testing">Testing</h1></div></section>
+
+
+      
         
       
       <main class="md-main" data-md-component="main">
@@ -342,7 +349,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="Clientele" class="md-nav__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     Clientele
@@ -376,7 +383,7 @@
   <span class="md-ellipsis">
     
   
-  ⚜️ Home
+  Home
 
     
   </span>
@@ -416,7 +423,7 @@
   <span class="md-ellipsis">
     
   
-  🚀 Install
+  Install
 
     
   </span>
@@ -432,7 +439,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  🚀 Install
+  Install
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -505,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-  📕 Documentation
+  Documentation
 
     
   </span>
@@ -521,7 +528,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📕 Documentation
+  Documentation
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -567,7 +574,7 @@
   <span class="md-ellipsis">
     
   
-  🎪 Examples
+  Examples
 
     
   </span>
@@ -594,7 +601,7 @@
   <span class="md-ellipsis">
     
   
-  ⚙️ Configuration
+  Configuration
 
     
   </span>
@@ -621,7 +628,7 @@
   <span class="md-ellipsis">
     
   
-  🔀 Async Support
+  Async Support
 
     
   </span>
@@ -648,7 +655,7 @@
   <span class="md-ellipsis">
     
   
-  🔐 Authentication
+  Authentication
 
     
   </span>
@@ -675,7 +682,7 @@
   <span class="md-ellipsis">
     
   
-  🔌 HTTP Backends
+  HTTP Backends
 
     
   </span>
@@ -702,7 +709,7 @@
   <span class="md-ellipsis">
     
   
-  💾 Caching
+  Caching
 
     
   </span>
@@ -729,7 +736,7 @@
   <span class="md-ellipsis">
     
   
-  🌊 Streaming
+  Streaming
 
     
   </span>
@@ -756,7 +763,7 @@
   <span class="md-ellipsis">
     
   
-  🔁 WebSockets
+  WebSockets
 
     
   </span>
@@ -783,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-  🧬 GraphQL
+  GraphQL
 
     
   </span>
@@ -810,7 +817,7 @@
   <span class="md-ellipsis">
     
   
-  🚨 Exception Handling
+  Exception Handling
 
     
   </span>
@@ -837,7 +844,7 @@
   <span class="md-ellipsis">
     
   
-  🔄 Retries
+  Retries
 
     
   </span>
@@ -864,7 +871,7 @@
   <span class="md-ellipsis">
     
   
-  🪵 Logging
+  Logging
 
     
   </span>
@@ -900,7 +907,7 @@
   <span class="md-ellipsis">
     
   
-  🧪 Testing
+  Testing
 
     
   </span>
@@ -917,7 +924,7 @@
   <span class="md-ellipsis">
     
   
-  🧪 Testing
+  Testing
 
     
   </span>
@@ -1059,7 +1066,7 @@
   <span class="md-ellipsis">
     
   
-  🎯 Direct requests
+  Direct requests
 
     
   </span>
@@ -1086,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-  🤖 LLM tools
+  LLM tools
 
     
   </span>
@@ -1113,7 +1120,7 @@
   <span class="md-ellipsis">
     
   
-  💉 Injected parameters & typing
+  Injected parameters & typing
 
     
   </span>
@@ -1162,7 +1169,7 @@
   <span class="md-ellipsis">
     
   
-  📟 Command line tools
+  Command line tools
 
     
   </span>
@@ -1178,7 +1185,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📟 Command line tools
+  Command line tools
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1197,7 +1204,7 @@
   <span class="md-ellipsis">
     
   
-  🏗️ Client creator
+  Client creator
 
     
   </span>
@@ -1246,7 +1253,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
     
   </span>
@@ -1262,7 +1269,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1281,7 +1288,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ FastAPI
+  FastAPI
 
     
   </span>
@@ -1308,7 +1315,7 @@
   <span class="md-ellipsis">
     
   
-  🦄 Django REST Framework
+  Django REST Framework
 
     
   </span>
@@ -1335,7 +1342,7 @@
   <span class="md-ellipsis">
     
   
-  🥷 Django Ninja
+  Django Ninja
 
     
   </span>
@@ -1370,7 +1377,7 @@
   <span class="md-ellipsis">
     
   
-  📝 Change Log
+  Change Log
 
     
   </span>
@@ -1530,17 +1537,47 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+
+
                   
 
   
   
 
 
-<h1 id="testing">Testing</h1>
+
 <p><code>configure_client_for_testing</code> replaces the HTTP backend of a client with a fake one. The fake backend returns the responses that you queue and records each request, so your tests need no network.</p>
+<div data-run-examples hidden></div>
+
 <h2 id="fakehttpbackend">FakeHTTPBackend</h2>
 <h3 id="example">Example</h3>
-<p>This test uses a client from your own code:</p>
+<p>This is a client from your own code:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># my_api_client.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NotFound</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="mi">404</span><span class="p">:</span> <span class="n">NotFound</span><span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span> <span class="o">|</span> <span class="n">NotFound</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span> <span class="o">|</span> <span class="n">NotFound</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">201</span><span class="p">:</span> <span class="n">User</span><span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<p>This is a test of it:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
@@ -1569,6 +1606,9 @@
     <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">fake_backend</span><span class="o">.</span><span class="n">requests</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
     <span class="k">assert</span> <span class="n">fake_backend</span><span class="o">.</span><span class="n">requests</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"GET"</span>
     <span class="k">assert</span> <span class="s2">"/users/1"</span> <span class="ow">in</span> <span class="n">fake_backend</span><span class="o">.</span><span class="n">requests</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"url"</span><span class="p">]</span>
+
+
+<span class="n">test_my_api</span><span class="p">()</span>  <span class="c1"># pytest does this for you</span>
 </code></pre></div>
 <h3 id="more-than-one-response">More than one response</h3>
 <p>Queue a response for each path. If you queue more than one for a path, they are returned in order:</p>
@@ -1598,7 +1638,7 @@
 <span class="k">assert</span> <span class="n">fetched</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"Bob"</span>
 </code></pre></div>
 <h3 id="error-responses">Error responses</h3>
-<p>Queue an error in the same way. This <code>get_user</code> has a model for 404 in its <code>response_map</code>:</p>
+<p>Queue an error in the same way. <code>get_user</code> has a model for 404 in its <code>response_map</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
@@ -1620,8 +1660,18 @@
 <p>Without a <code>response_map</code>, the call raises <code>clientele.http.HTTPStatusError</code>.</p>
 <h3 id="streaming-responses">Streaming responses</h3>
 <p>Use <code>queue_stream</code> for functions with <code>streaming_response=True</code>. Each chunk is delivered separately, so a test can control where the body is split:</p>
-<div class="highlight"><pre><span></span><code><span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_stream</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="p">[</span><span class="s1">'{"id": 1}</span><span class="se">\n</span><span class="s1">{"i'</span><span class="p">,</span> <span class="s1">'d": 2}</span><span class="se">\n</span><span class="s1">'</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_events</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_stream</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="p">[</span><span class="s1">'{"id": 1}</span><span class="se">\n</span><span class="s1">{"i'</span><span class="p">,</span> <span class="s1">'d": 2}</span><span class="se">\n</span><span class="s1">'</span><span class="p">])</span>
 <span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_stream</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Try later"</span><span class="p">],</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">503</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="p">[</span><span class="n">event</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">get_events</span><span class="p">()]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
 </code></pre></div>
 <p><code>queue_error</code> also works for streams: the error is raised when the function is called.</p>
 <p>For functions with <code>streaming_response=SSE()</code>, make the chunks with <code>ResponseFactory.sse</code>, and set the content type:</p>
@@ -1632,7 +1682,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Json</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -1659,6 +1709,9 @@
     <span class="k">with</span> <span class="n">build_events</span><span class="p">(</span><span class="n">build_id</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
         <span class="k">assert</span> <span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"ok"</span><span class="p">]</span>
         <span class="k">assert</span> <span class="n">events</span><span class="o">.</span><span class="n">last_event_id</span> <span class="o">==</span> <span class="s2">"1"</span>
+
+
+<span class="n">test_build_events</span><span class="p">()</span>
 </code></pre></div>
 <p>Each event is a dict with <code>event</code>, <code>data</code>, <code>id</code> and <code>retry</code>, a <code>ServerSentEvent</code>, an <code>SSEEvent</code>, or only the data. Data that is not a <code>str</code> is sent as JSON.</p>
 <h3 id="websockets">WebSockets</h3>
@@ -1667,14 +1720,14 @@
 <p><code>ResponseFactory</code> makes the common responses:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span>
 
-<span class="n">backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">ok</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}]))</span>
-<span class="n">backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users/99"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">not_found</span><span class="p">())</span>
+<span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">ok</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}]))</span>
+<span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users/99"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">not_found</span><span class="p">())</span>
 </code></pre></div>
 <h2 id="networkerrorfactory">NetworkErrorFactory</h2>
 <p><code>NetworkErrorFactory</code> makes network errors. The call raises the error that you queue:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NetworkErrorFactory</span>
 
-<span class="n">backend</span><span class="o">.</span><span class="n">queue_error</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">NetworkErrorFactory</span><span class="o">.</span><span class="n">timeout</span><span class="p">())</span>
+<span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_error</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">NetworkErrorFactory</span><span class="o">.</span><span class="n">timeout</span><span class="p">())</span>
 </code></pre></div>
 
 
@@ -1691,6 +1744,8 @@
 
 
                 
+
+
               </article>
             </div>
           
@@ -1707,7 +1762,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../api-logging/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 🪵 Logging">
+          <a href="../api-logging/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Logging">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1717,20 +1772,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                🪵 Logging
+                Logging
               </div>
             </div>
           </a>
         
         
           
-          <a href="../api-direct-requests/" class="md-footer__link md-footer__link--next" aria-label="Next: 🎯 Direct requests">
+          <a href="../api-direct-requests/" class="md-footer__link md-footer__link--next" aria-label="Next: Direct requests">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🎯 Direct requests
+                Direct requests
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1771,7 +1826,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>

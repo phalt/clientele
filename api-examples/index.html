@@ -1,6 +1,7 @@
 
 
 
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -24,12 +25,12 @@
         
       
       
-      <link rel="icon" href="../favicon.png">
+      <link rel="icon" href="../favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
       
-        <title>🎪 Examples - Clientele</title>
+        <title>Examples - Clientele</title>
       
     
     
@@ -53,13 +54,9 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
+    
+      <link rel="stylesheet" href="../clientele.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -67,6 +64,10 @@
 
     
     
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+
   </head>
   
   
@@ -77,7 +78,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -95,11 +96,13 @@
     
       
 
-<header class="md-header" data-md-component="header">
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="Clientele" class="md-header__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -117,7 +120,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🎪 Examples
+              Examples
             
           </span>
         </div>
@@ -130,7 +133,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -140,7 +143,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -184,14 +187,8 @@
     </div>
   </nav>
   
-</header>
     
-    <div class="md-container" data-md-component="container">
       
-      
-        
-          
-            
 <nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
   <div class="md-grid">
     <ul class="md-tabs__list">
@@ -205,7 +202,7 @@
       <a href="./.." class="md-tabs__link">
         
   
-  ⚜️ Home
+  Home
 
       </a>
     </li>
@@ -226,7 +223,7 @@
         <a href="../install/" class="md-tabs__link">
           
   
-  🚀 Install
+  Install
 
         </a>
       </li>
@@ -250,7 +247,7 @@
         <a href="../api-overview/" class="md-tabs__link">
           
   
-  📕 Documentation
+  Documentation
 
         </a>
       </li>
@@ -272,7 +269,7 @@
         <a href="../openapi-cli/" class="md-tabs__link">
           
   
-  📟 Command line tools
+  Command line tools
 
         </a>
       </li>
@@ -294,7 +291,7 @@
         <a href="../server-fastapi/" class="md-tabs__link">
           
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
         </a>
       </li>
@@ -311,7 +308,7 @@
       <a href="../CHANGELOG/" class="md-tabs__link">
         
   
-  📝 Change Log
+  Change Log
 
       </a>
     </li>
@@ -321,7 +318,17 @@
     </ul>
   </div>
 </nav>
-          
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+
+<section class="cl-band"><div class="md-grid"><h1 id="clientele-by-example">Clientele by example</h1></div></section>
+
+
+      
         
       
       <main class="md-main" data-md-component="main">
@@ -342,7 +349,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="Clientele" class="md-nav__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     Clientele
@@ -376,7 +383,7 @@
   <span class="md-ellipsis">
     
   
-  ⚜️ Home
+  Home
 
     
   </span>
@@ -416,7 +423,7 @@
   <span class="md-ellipsis">
     
   
-  🚀 Install
+  Install
 
     
   </span>
@@ -432,7 +439,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  🚀 Install
+  Install
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -505,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-  📕 Documentation
+  Documentation
 
     
   </span>
@@ -521,7 +528,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📕 Documentation
+  Documentation
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -576,7 +583,7 @@
   <span class="md-ellipsis">
     
   
-  🎪 Examples
+  Examples
 
     
   </span>
@@ -593,7 +600,7 @@
   <span class="md-ellipsis">
     
   
-  🎪 Examples
+  Examples
 
     
   </span>
@@ -908,32 +915,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#caching-with-query-parameters" class="md-nav__link">
+  <a href="#set-the-cache-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Caching with Query Parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#namespace-isolation-with-custom-keys" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Namespace Isolation with Custom Keys
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#short-lived-cache-for-rate-limiting" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Short-Lived Cache for Rate Limiting
+        Set the cache key
       </span>
     </span>
   </a>
@@ -1007,7 +992,7 @@
   <span class="md-ellipsis">
     
   
-  ⚙️ Configuration
+  Configuration
 
     
   </span>
@@ -1034,7 +1019,7 @@
   <span class="md-ellipsis">
     
   
-  🔀 Async Support
+  Async Support
 
     
   </span>
@@ -1061,7 +1046,7 @@
   <span class="md-ellipsis">
     
   
-  🔐 Authentication
+  Authentication
 
     
   </span>
@@ -1088,7 +1073,7 @@
   <span class="md-ellipsis">
     
   
-  🔌 HTTP Backends
+  HTTP Backends
 
     
   </span>
@@ -1115,7 +1100,7 @@
   <span class="md-ellipsis">
     
   
-  💾 Caching
+  Caching
 
     
   </span>
@@ -1142,7 +1127,7 @@
   <span class="md-ellipsis">
     
   
-  🌊 Streaming
+  Streaming
 
     
   </span>
@@ -1169,7 +1154,7 @@
   <span class="md-ellipsis">
     
   
-  🔁 WebSockets
+  WebSockets
 
     
   </span>
@@ -1196,7 +1181,7 @@
   <span class="md-ellipsis">
     
   
-  🧬 GraphQL
+  GraphQL
 
     
   </span>
@@ -1223,7 +1208,7 @@
   <span class="md-ellipsis">
     
   
-  🚨 Exception Handling
+  Exception Handling
 
     
   </span>
@@ -1250,7 +1235,7 @@
   <span class="md-ellipsis">
     
   
-  🔄 Retries
+  Retries
 
     
   </span>
@@ -1277,7 +1262,7 @@
   <span class="md-ellipsis">
     
   
-  🪵 Logging
+  Logging
 
     
   </span>
@@ -1304,7 +1289,7 @@
   <span class="md-ellipsis">
     
   
-  🧪 Testing
+  Testing
 
     
   </span>
@@ -1331,7 +1316,7 @@
   <span class="md-ellipsis">
     
   
-  🎯 Direct requests
+  Direct requests
 
     
   </span>
@@ -1358,7 +1343,7 @@
   <span class="md-ellipsis">
     
   
-  🤖 LLM tools
+  LLM tools
 
     
   </span>
@@ -1385,7 +1370,7 @@
   <span class="md-ellipsis">
     
   
-  💉 Injected parameters & typing
+  Injected parameters & typing
 
     
   </span>
@@ -1434,7 +1419,7 @@
   <span class="md-ellipsis">
     
   
-  📟 Command line tools
+  Command line tools
 
     
   </span>
@@ -1450,7 +1435,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📟 Command line tools
+  Command line tools
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1469,7 +1454,7 @@
   <span class="md-ellipsis">
     
   
-  🏗️ Client creator
+  Client creator
 
     
   </span>
@@ -1518,7 +1503,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
     
   </span>
@@ -1534,7 +1519,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1553,7 +1538,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ FastAPI
+  FastAPI
 
     
   </span>
@@ -1580,7 +1565,7 @@
   <span class="md-ellipsis">
     
   
-  🦄 Django REST Framework
+  Django REST Framework
 
     
   </span>
@@ -1607,7 +1592,7 @@
   <span class="md-ellipsis">
     
   
-  🥷 Django Ninja
+  Django Ninja
 
     
   </span>
@@ -1642,7 +1627,7 @@
   <span class="md-ellipsis">
     
   
-  📝 Change Log
+  Change Log
 
     
   </span>
@@ -1984,32 +1969,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#caching-with-query-parameters" class="md-nav__link">
+  <a href="#set-the-cache-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Caching with Query Parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#namespace-isolation-with-custom-keys" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Namespace Isolation with Custom Keys
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#short-lived-cache-for-rate-limiting" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Short-Lived Cache for Rate Limiting
+        Set the cache key
       </span>
     </span>
   </a>
@@ -2074,22 +2037,30 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+
+
                   
 
   
   
 
 
-<h1 id="clientele-by-example">Clientele by example</h1>
-<p>Each example is complete. Copy it into a file and run it.</p>
+
+<p>Each example is complete. Copy it and run it: the server at <a href="https://api.clientele.dev">api.clientele.dev</a> is public, and has books to try Clientele with. A line that starts with <code>#&gt;</code> is what the example prints.</p>
+<div data-run-examples hidden></div>
+
 <h2 id="get-request">GET request</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; {'id': 1, 'title': 'Dune', 'author': 'Frank Herbert', 'year': 1965, 'genre': 'space', 'in_stock': True}</span>
 </code></pre></div>
 <ul>
 <li><code>result: dict</code> gives you the JSON without validation.</li>
@@ -2098,17 +2069,21 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">PokemonInfo</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">PokemonInfo</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PokemonInfo</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Book</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; id=1 title='Dune'</span>
 </code></pre></div>
 <ul>
 <li>Pydantic validates the response against the model.</li>
@@ -2117,11 +2092,15 @@
 <h2 id="return-specific-data-after-result">Return specific data after result</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book_title</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book_title</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; Dune</span>
 </code></pre></div>
 <ul>
 <li>The function can return a different type from <code>result</code>.</li>
@@ -2131,14 +2110,18 @@
 <h3 id="using-parameters">Using parameters</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_page</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_books</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">get_pokemon_page</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">list_books</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+<span class="c1">#&gt; Last and First Men</span>
+<span class="c1">#&gt; Brave New World</span>
+<span class="c1">#&gt; Nightfall</span>
 </code></pre></div>
 <ul>
 <li>Parameters that are not in the path become query parameters.</li>
@@ -2147,14 +2130,18 @@
 <h3 id="using-query-dict">Using query dict</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_page</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_books</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">get_pokemon_page</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="p">{</span><span class="s2">"limit"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">:</span> <span class="mi">30</span><span class="p">})</span>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">list_books</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="p">{</span><span class="s2">"limit"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">:</span> <span class="mi">10</span><span class="p">}):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+<span class="c1">#&gt; Last and First Men</span>
+<span class="c1">#&gt; Brave New World</span>
+<span class="c1">#&gt; Nightfall</span>
 </code></pre></div>
 <ul>
 <li><code>query</code> works on every function. You don't declare it in the signature.</li>
@@ -2165,38 +2152,49 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_page</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">order_by</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">api</span><span class="o">.</span><span class="n">Query</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"orderBy"</span><span class="p">)])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_books</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">order_by</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">api</span><span class="o">.</span><span class="n">Query</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"orderBy"</span><span class="p">)])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">get_pokemon_page</span><span class="p">(</span><span class="n">order_by</span><span class="o">=</span><span class="s2">"name"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">list_books</span><span class="p">(</span><span class="n">order_by</span><span class="o">=</span><span class="s2">"year"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">[</span><span class="s2">"year"</span><span class="p">],</span> <span class="n">book</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+<span class="c1">#&gt; 1818 Frankenstein</span>
+<span class="c1">#&gt; 1864 Journey to the Centre of the Earth</span>
+<span class="c1">#&gt; 1870 Twenty Thousand Leagues Under the Seas</span>
+<span class="c1">#&gt; 1895 The Time Machine</span>
+<span class="c1">#&gt; 1896 The Island of Doctor Moreau</span>
 </code></pre></div>
 <ul>
-<li>The request has <code>?orderBy=name</code>.</li>
+<li>The request has <code>?orderBy=year</code>.</li>
 <li>Clients generated from an OpenAPI schema have aliases for all names that are not snake_case.</li>
 </ul>
 <h2 id="post-request">POST request</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/post"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">post_input_data</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"json"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">post_input_data</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Dune"</span><span class="p">}))</span>
+<span class="c1">#&gt; {'title': 'Dune'}</span>
 </code></pre></div>
 <ul>
 <li><code>data</code> is sent as JSON.</li>
+<li><code>/post</code> returns what it received.</li>
 <li>PUT, PATCH and DELETE work in the same way.</li>
 </ul>
 <h2 id="data-validation">Data validation</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">InputData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -2206,7 +2204,11 @@
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/post"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">post_input_data</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">InputData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"json"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">post_input_data</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">InputData</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Ada"</span><span class="p">,</span> <span class="n">email</span><span class="o">=</span><span class="s2">"ada@example.com"</span><span class="p">)))</span>
+<span class="c1">#&gt; {'name': 'Ada', 'email': 'ada@example.com'}</span>
 </code></pre></div>
 <ul>
 <li>Pydantic validates <code>data</code> before the request is sent.</li>
@@ -2216,7 +2218,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Login</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -2231,17 +2233,25 @@
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/post"</span><span class="p">,</span> <span class="n">content_type</span><span class="o">=</span><span class="s2">"application/x-www-form-urlencoded"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Login</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"form"</span><span class="p">]</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/post"</span><span class="p">,</span> <span class="n">content_type</span><span class="o">=</span><span class="s2">"multipart/form-data"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">upload</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Upload</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"files"</span><span class="p">]</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">"/put"</span><span class="p">,</span> <span class="n">content_type</span><span class="o">=</span><span class="s2">"image/png"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">put_image</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_image</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"headers"</span><span class="p">][</span><span class="s2">"Content-Type"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">login</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">Login</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="s2">"ada"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">"secret"</span><span class="p">)))</span>
+<span class="c1">#&gt; {'username': 'ada', 'password': 'secret'}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">upload</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">Upload</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Dune"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="sa">b</span><span class="s2">"A beginning is a time"</span><span class="p">)))</span>
+<span class="c1">#&gt; {'file': '21 bytes'}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">put_image</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="sa">b</span><span class="s2">"PNG"</span><span class="p">))</span>
+<span class="c1">#&gt; image/png</span>
 </code></pre></div>
 <ul>
 <li>A form takes a model or a <code>dict</code>. A list is sent as a repeated field, and <code>None</code> is left out.</li>
@@ -2254,13 +2264,17 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">)</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"content-type"</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1">#&gt; 200 application/json</span>
 </code></pre></div>
 <ul>
 <li>Declare a <code>response</code> parameter after <code>result</code> to get the <code>clientele.http.Response</code>.</li>
@@ -2270,19 +2284,23 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_response_myself</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"my_custom_key"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+        <span class="s2">"my_custom_key"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
     <span class="p">}</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_response_myself</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_response_myself</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"my_custom_key"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; Dune</span>
 </code></pre></div>
 <ul>
 <li><code>response_parser</code> replaces the parsing and the validation of the response.</li>
@@ -2293,7 +2311,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MyResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -2303,32 +2321,43 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_response_myself</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MyResult</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">MyResult</span><span class="p">(</span>
-        <span class="n">custom_key</span><span class="o">=</span><span class="n">data</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+        <span class="n">custom_key</span><span class="o">=</span><span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
     <span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_response_myself</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">MyResult</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_response_myself</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">MyResult</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">custom_key</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; Dune</span>
 </code></pre></div>
 <h3 id="using-a-map">Using a map</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">OkResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-
-<span class="k">class</span><span class="w"> </span><span class="nc">NotFoundResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OkResult</span><span class="p">,</span> <span class="mi">404</span><span class="p">:</span> <span class="n">NotFoundResult</span><span class="p">})</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">OkResult</span> <span class="o">|</span> <span class="n">NotFoundResult</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">name</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NotFound</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">Book</span><span class="p">,</span> <span class="mi">404</span><span class="p">:</span> <span class="n">NotFound</span><span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Book</span> <span class="o">|</span> <span class="n">NotFound</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span> <span class="o">|</span> <span class="n">NotFound</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="c1">#&gt; title='Dune'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">999</span><span class="p">))</span>
+<span class="c1">#&gt; error='Book not found'</span>
 </code></pre></div>
 <ul>
 <li><code>response_map</code> gives each status code its own model.</li>
@@ -2339,23 +2368,23 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">OnlyErrorResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_name}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">500</span><span class="p">:</span> <span class="n">OnlyErrorResult</span><span class="p">})</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_info</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">OnlyErrorResult</span><span class="p">,</span> <span class="n">pokemon_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">name</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">Book</span><span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Book</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
 
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">get_pokemon_info</span><span class="p">(</span><span class="s2">"pikachu"</span><span class="p">)</span>
+    <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">api</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error occurred: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Response details: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+<span class="c1">#&gt; 404 {'error': 'Book not found', 'code': 404}</span>
 </code></pre></div>
 <ul>
 <li>With a <code>response_map</code>, a status code that is not in it raises <code>APIException</code>.</li>
@@ -2366,14 +2395,18 @@
 <h3 id="using-baseconfig">Using BaseConfig</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">my_config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">)</span>
+<span class="n">my_config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">my_config</span><span class="p">)</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/get"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">my_function</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_function</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"url"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">my_function</span><span class="p">())</span>
+<span class="c1">#&gt; https://api.clientele.dev/get</span>
 </code></pre></div>
 <ul>
 <li><code>BaseConfig</code> has the options for timeouts, headers, redirects and more.</li>
@@ -2382,7 +2415,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
 <span class="n">my_config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">,</span> 
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">,</span>
     <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Custom-Header"</span><span class="p">:</span> <span class="s2">"Hello, Clientele!"</span><span class="p">}</span>
 <span class="p">)</span>
 
@@ -2391,8 +2424,12 @@
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/get"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">return_headers</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""httpbin returns the headers it received."""</span>
+<span class="w">    </span><span class="sd">"""This path returns the headers it received."""</span>
     <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"headers"</span><span class="p">][</span><span class="s2">"Custom-Header"</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="n">return_headers</span><span class="p">())</span>
+<span class="c1">#&gt; Hello, Clientele!</span>
 </code></pre></div>
 <ul>
 <li>See all the options in <a href="../api-configuration/">Configuration</a>.</li>
@@ -2402,105 +2439,80 @@
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_name</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_title</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span>
 
 
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">gather</span><span class="p">():</span>
-    <span class="n">async_tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">get_pokemon_name</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">152</span><span class="p">)]</span>
-    <span class="k">return</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">async_tasks</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_all_pokemon_names</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">gather</span><span class="p">())</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_all_titles</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">get_title</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">46</span><span class="p">)])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">titles</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_all_titles</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">titles</span><span class="p">),</span> <span class="n">titles</span><span class="p">[</span><span class="mi">41</span><span class="p">])</span>
+<span class="c1">#&gt; 45 The Hitchhiker's Guide to the Galaxy</span>
 </code></pre></div>
 <ul>
-<li>This example sends 151 requests in parallel.</li>
+<li>This example sends 45 requests in parallel.</li>
+<li>In a file, use <code>asyncio.run(get_all_titles())</code> in place of <code>await</code>. The Python prompt that <code>python -m asyncio</code> starts, and Jupyter, accept <code>await</code> as it is.</li>
 </ul>
 <h2 id="caching">Caching</h2>
 <h3 id="cache-a-function">Cache a function</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
+
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>  <span class="c1"># Cache for 5 minutes</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"The server answered"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="c1"># First call - hits the API</span>
-<span class="n">pikachu</span> <span class="o">=</span> <span class="n">get_pokemon</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
-
-<span class="c1"># Second call - returns cached result (no HTTP request)</span>
-<span class="n">pikachu_cached</span> <span class="o">=</span> <span class="n">get_pokemon</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">dune</span> <span class="o">=</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1">#&gt; The server answered</span>
+<span class="n">dune_again</span> <span class="o">=</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># From the cache: no request</span>
 </code></pre></div>
 <h3 id="caching-paginated-results">Caching Paginated Results</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
+
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">list_pokemon</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_books</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The server answered for offset </span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="c1"># Each limit/offset combination is cached separately</span>
-<span class="n">page1</span> <span class="o">=</span> <span class="n">list_pokemon</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">page2</span> <span class="o">=</span> <span class="n">list_pokemon</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<span class="n">page1_again</span> <span class="o">=</span> <span class="n">list_pokemon</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Cached!</span>
+<span class="n">page1</span> <span class="o">=</span> <span class="n">list_books</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="c1">#&gt; The server answered for offset 0</span>
+<span class="n">page2</span> <span class="o">=</span> <span class="n">list_books</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="c1">#&gt; The server answered for offset 20</span>
+<span class="n">page1_again</span> <span class="o">=</span> <span class="n">list_books</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># From the cache</span>
 </code></pre></div>
-<h3 id="caching-with-query-parameters">Caching with Query Parameters</h3>
+<h3 id="set-the-cache-key">Set the cache key</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
-<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/ability"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">list_abilities</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="c1"># Different query params = different cache entries</span>
-<span class="n">abilities1</span> <span class="o">=</span> <span class="n">list_abilities</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">abilities2</span> <span class="o">=</span> <span class="n">list_abilities</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Different cache entry</span>
-<span class="n">abilities3</span> <span class="o">=</span> <span class="n">list_abilities</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Uses cached abilities1</span>
-</code></pre></div>
-<h3 id="namespace-isolation-with-custom-keys">Namespace Isolation with Custom Keys</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
-
-<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span>
-    <span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
-    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">pokemon_id</span><span class="p">,</span> <span class="n">version_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"pokemon:</span><span class="si">{</span><span class="n">pokemon_id</span><span class="si">}</span><span class="s2">:version:</span><span class="si">{</span><span class="n">version_id</span><span class="si">}</span><span class="s2">"</span>
-<span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_version</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">version_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="c1"># Custom key ensures different versions are cached separately</span>
-    <span class="k">return</span> <span class="n">result</span>
+<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">book_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"book:</span><span class="si">{</span><span class="n">book_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_title</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"The server answered"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="c1"># Each pokemon/version combination has its own cache entry</span>
-<span class="n">red_pikachu</span> <span class="o">=</span> <span class="n">get_pokemon_version</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">version_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">blue_pikachu</span> <span class="o">=</span> <span class="n">get_pokemon_version</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">version_id</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">get_title</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>  <span class="c1"># Sends one request</span>
+<span class="c1">#&gt; The server answered</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+<span class="c1">#&gt; The Hitchhiker's Guide to the Galaxy</span>
 </code></pre></div>
-<h3 id="short-lived-cache-for-rate-limiting">Short-Lived Cache for Rate Limiting</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
-
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
-
-<span class="c1"># 10 seconds</span>
-<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{pokemon_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon_burst</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pokemon_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="c1"># Multiple rapid calls within 10 seconds use cache</span>
-<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
-    <span class="n">get_pokemon_burst</span><span class="p">(</span><span class="n">pokemon_id</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>  <span class="c1"># Only makes 1 HTTP request</span>
-</code></pre></div>
+<p>See <a href="../api-cache/">Caching</a> for more.</p>
 <h2 id="streaming">Streaming</h2>
 <h3 id="stream-lines-of-json">Stream lines of JSON</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
@@ -2509,7 +2521,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Event</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -2523,26 +2535,26 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+<span class="c1">#&gt; id=0 url='https://api.clientele.dev/stream/4'</span>
+<span class="c1">#&gt; id=1 url='https://api.clientele.dev/stream/4'</span>
+<span class="c1">#&gt; id=2 url='https://api.clientele.dev/stream/4'</span>
+<span class="c1">#&gt; id=3 url='https://api.clientele.dev/stream/4'</span>
 </code></pre></div>
 <p>See <a href="../api-stream/">Streaming</a> for more.</p>
 <h2 id="direct-requests">Direct requests</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://pokeapi.co/api/v2"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Pokemon</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">height</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">author</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="c1"># Direct GET request</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
-    <span class="s2">"GET"</span><span class="p">,</span>
-    <span class="s2">"/pokemon/</span><span class="si">{pokemon_id}</span><span class="s2">"</span><span class="p">,</span>
-    <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">Pokemon</span><span class="p">},</span>
-    <span class="n">pokemon_id</span><span class="o">=</span><span class="mi">1</span>
-<span class="p">)</span>
+
+<span class="n">book</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_map</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">Book</span><span class="p">},</span> <span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">)</span>
+<span class="c1">#&gt; title='Dune' author='Frank Herbert'</span>
 </code></pre></div>
 <p>See <a href="../api-direct-requests/">direct requests</a> for more.</p>
 
@@ -2560,6 +2572,8 @@
 
 
                 
+
+
               </article>
             </div>
           
@@ -2593,13 +2607,13 @@
         
         
           
-          <a href="../api-configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: ⚙️ Configuration">
+          <a href="../api-configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                ⚙️ Configuration
+                Configuration
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2640,7 +2654,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>

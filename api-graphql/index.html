@@ -1,6 +1,7 @@
 
 
 
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -24,12 +25,12 @@
         
       
       
-      <link rel="icon" href="../favicon.png">
+      <link rel="icon" href="../favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
       
-        <title>🧬 GraphQL - Clientele</title>
+        <title>GraphQL - Clientele</title>
       
     
     
@@ -53,13 +54,9 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
+    
+      <link rel="stylesheet" href="../clientele.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -67,6 +64,10 @@
 
     
     
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+
   </head>
   
   
@@ -77,7 +78,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -95,11 +96,13 @@
     
       
 
-<header class="md-header" data-md-component="header">
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="Clientele" class="md-header__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -117,7 +120,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🧬 GraphQL
+              GraphQL
             
           </span>
         </div>
@@ -130,7 +133,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -140,7 +143,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -184,14 +187,8 @@
     </div>
   </nav>
   
-</header>
     
-    <div class="md-container" data-md-component="container">
       
-      
-        
-          
-            
 <nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
   <div class="md-grid">
     <ul class="md-tabs__list">
@@ -205,7 +202,7 @@
       <a href="./.." class="md-tabs__link">
         
   
-  ⚜️ Home
+  Home
 
       </a>
     </li>
@@ -226,7 +223,7 @@
         <a href="../install/" class="md-tabs__link">
           
   
-  🚀 Install
+  Install
 
         </a>
       </li>
@@ -250,7 +247,7 @@
         <a href="../api-overview/" class="md-tabs__link">
           
   
-  📕 Documentation
+  Documentation
 
         </a>
       </li>
@@ -272,7 +269,7 @@
         <a href="../openapi-cli/" class="md-tabs__link">
           
   
-  📟 Command line tools
+  Command line tools
 
         </a>
       </li>
@@ -294,7 +291,7 @@
         <a href="../server-fastapi/" class="md-tabs__link">
           
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
         </a>
       </li>
@@ -311,7 +308,7 @@
       <a href="../CHANGELOG/" class="md-tabs__link">
         
   
-  📝 Change Log
+  Change Log
 
       </a>
     </li>
@@ -321,7 +318,17 @@
     </ul>
   </div>
 </nav>
-          
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+
+<section class="cl-band"><div class="md-grid"><h1 id="graphql-client">GraphQL client</h1></div></section>
+
+
+      
         
       
       <main class="md-main" data-md-component="main">
@@ -342,7 +349,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="Clientele" class="md-nav__button md-logo" aria-label="Clientele" data-md-component="logo">
       
-  <img src="../favicon.png" alt="Clientele">
+  <img src="../logo.svg" alt="Clientele">
 
     </a>
     Clientele
@@ -376,7 +383,7 @@
   <span class="md-ellipsis">
     
   
-  ⚜️ Home
+  Home
 
     
   </span>
@@ -416,7 +423,7 @@
   <span class="md-ellipsis">
     
   
-  🚀 Install
+  Install
 
     
   </span>
@@ -432,7 +439,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  🚀 Install
+  Install
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -505,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-  📕 Documentation
+  Documentation
 
     
   </span>
@@ -521,7 +528,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📕 Documentation
+  Documentation
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -567,7 +574,7 @@
   <span class="md-ellipsis">
     
   
-  🎪 Examples
+  Examples
 
     
   </span>
@@ -594,7 +601,7 @@
   <span class="md-ellipsis">
     
   
-  ⚙️ Configuration
+  Configuration
 
     
   </span>
@@ -621,7 +628,7 @@
   <span class="md-ellipsis">
     
   
-  🔀 Async Support
+  Async Support
 
     
   </span>
@@ -648,7 +655,7 @@
   <span class="md-ellipsis">
     
   
-  🔐 Authentication
+  Authentication
 
     
   </span>
@@ -675,7 +682,7 @@
   <span class="md-ellipsis">
     
   
-  🔌 HTTP Backends
+  HTTP Backends
 
     
   </span>
@@ -702,7 +709,7 @@
   <span class="md-ellipsis">
     
   
-  💾 Caching
+  Caching
 
     
   </span>
@@ -729,7 +736,7 @@
   <span class="md-ellipsis">
     
   
-  🌊 Streaming
+  Streaming
 
     
   </span>
@@ -756,7 +763,7 @@
   <span class="md-ellipsis">
     
   
-  🔁 WebSockets
+  WebSockets
 
     
   </span>
@@ -792,7 +799,7 @@
   <span class="md-ellipsis">
     
   
-  🧬 GraphQL
+  GraphQL
 
     
   </span>
@@ -809,7 +816,7 @@
   <span class="md-ellipsis">
     
   
-  🧬 GraphQL
+  GraphQL
 
     
   </span>
@@ -951,7 +958,7 @@
   <span class="md-ellipsis">
     
   
-  🚨 Exception Handling
+  Exception Handling
 
     
   </span>
@@ -978,7 +985,7 @@
   <span class="md-ellipsis">
     
   
-  🔄 Retries
+  Retries
 
     
   </span>
@@ -1005,7 +1012,7 @@
   <span class="md-ellipsis">
     
   
-  🪵 Logging
+  Logging
 
     
   </span>
@@ -1032,7 +1039,7 @@
   <span class="md-ellipsis">
     
   
-  🧪 Testing
+  Testing
 
     
   </span>
@@ -1059,7 +1066,7 @@
   <span class="md-ellipsis">
     
   
-  🎯 Direct requests
+  Direct requests
 
     
   </span>
@@ -1086,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-  🤖 LLM tools
+  LLM tools
 
     
   </span>
@@ -1113,7 +1120,7 @@
   <span class="md-ellipsis">
     
   
-  💉 Injected parameters & typing
+  Injected parameters & typing
 
     
   </span>
@@ -1162,7 +1169,7 @@
   <span class="md-ellipsis">
     
   
-  📟 Command line tools
+  Command line tools
 
     
   </span>
@@ -1178,7 +1185,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  📟 Command line tools
+  Command line tools
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1197,7 +1204,7 @@
   <span class="md-ellipsis">
     
   
-  🏗️ Client creator
+  Client creator
 
     
   </span>
@@ -1246,7 +1253,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
     
   </span>
@@ -1262,7 +1269,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  ⚡️ API Server Integrations
+  API Server Integrations
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1281,7 +1288,7 @@
   <span class="md-ellipsis">
     
   
-  ⚡️ FastAPI
+  FastAPI
 
     
   </span>
@@ -1308,7 +1315,7 @@
   <span class="md-ellipsis">
     
   
-  🦄 Django REST Framework
+  Django REST Framework
 
     
   </span>
@@ -1335,7 +1342,7 @@
   <span class="md-ellipsis">
     
   
-  🥷 Django Ninja
+  Django Ninja
 
     
   </span>
@@ -1370,7 +1377,7 @@
   <span class="md-ellipsis">
     
   
-  📝 Change Log
+  Change Log
 
     
   </span>
@@ -1530,44 +1537,50 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+
+
                   
 
   
   
 
 
-<h1 id="graphql-client">GraphQL client</h1>
+
 <p><code>GraphQLClient</code> works like <code>APIClient</code>, with decorators for queries and mutations.</p>
+<div data-run-examples hidden></div>
+
 <h2 id="basic-query">Basic Query</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Repository</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">stargazerCount</span><span class="p">:</span> <span class="nb">int</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">author</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">repository</span><span class="p">:</span> <span class="n">Repository</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">book</span><span class="p">:</span> <span class="n">Book</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">RepositoryQueryData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">BookQueryData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    query($owner: String!, $name: String!) {</span>
-<span class="s2">        repository(owner: $owner, name: $name) {</span>
-<span class="s2">            name</span>
-<span class="s2">            stargazerCount</span>
+<span class="s2">    query($book_id: Int!) {</span>
+<span class="s2">        book(id: $book_id) {</span>
+<span class="s2">            title</span>
+<span class="s2">            author</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_repo</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">RepositoryQueryResponse</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Repository</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">repository</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">BookQueryResponse</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">book</span>
 
-<span class="n">repo</span> <span class="o">=</span> <span class="n">get_repo</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clientele"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">repo</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>  <span class="c1"># "clientele"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">repo</span><span class="o">.</span><span class="n">stargazerCount</span><span class="p">)</span>  <span class="c1"># 100</span>
+<span class="n">book</span> <span class="o">=</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+<span class="c1">#&gt; Dune</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">author</span><span class="p">)</span>
+<span class="c1">#&gt; Frank Herbert</span>
 </code></pre></div>
 <p>How it works:</p>
 <ul>
@@ -1579,137 +1592,146 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Issue</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Review</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">stars</span><span class="p">:</span> <span class="nb">int</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">issue</span><span class="p">:</span> <span class="n">Issue</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">review</span><span class="p">:</span> <span class="n">Review</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueMutationData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">createIssue</span><span class="p">:</span> <span class="n">CreateIssueData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewMutationData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">addReview</span><span class="p">:</span> <span class="n">AddReviewData</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueMutationResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">CreateIssueMutationData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewMutationResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">AddReviewMutationData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">mutation</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    mutation($title: String!, $body: String!) {</span>
-<span class="s2">        createIssue(input: {title: $title, body: $body}) {</span>
-<span class="s2">            issue {</span>
+<span class="s2">    mutation($book_id: Int!, $stars: Int!, $text: String!) {</span>
+<span class="s2">        addReview(input: {bookId: $book_id, stars: $stars, text: $text}) {</span>
+<span class="s2">            review {</span>
 <span class="s2">                id</span>
-<span class="s2">                title</span>
+<span class="s2">                stars</span>
 <span class="s2">            }</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_issue</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">CreateIssueMutationResponse</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Issue</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">createIssue</span><span class="o">.</span><span class="n">issue</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_review</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AddReviewMutationResponse</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Review</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">addReview</span><span class="o">.</span><span class="n">review</span>
 
-<span class="n">issue</span> <span class="o">=</span> <span class="n">create_issue</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Bug report"</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="s2">"Something is broken"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>  <span class="c1"># "123"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>  <span class="c1"># "Bug report"</span>
+<span class="n">review</span> <span class="o">=</span> <span class="n">add_review</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"Needs more water"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="p">)</span>
+<span class="c1">#&gt; id='123' stars=5</span>
 </code></pre></div>
 <h2 id="optional-parameters">Optional Parameters</h2>
 <p>For an optional variable, use <code>| None = None</code>. A variable with the value <code>None</code> is left out of the request. It is not sent as <code>null</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Repository</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">genre</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoriesQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">repositories</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Repository</span><span class="p">]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BooksQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">books</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Book</span><span class="p">]</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoriesQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">RepositoriesQueryData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BooksQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">BooksQueryData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    query($owner: String!, $language: String) {</span>
-<span class="s2">        repositories(owner: $owner, language: $language) {</span>
-<span class="s2">            name</span>
-<span class="s2">            language</span>
+<span class="s2">    query($author: String!, $genre: String) {</span>
+<span class="s2">        books(author: $author, genre: $genre) {</span>
+<span class="s2">            title</span>
+<span class="s2">            genre</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">search_repos</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">RepositoriesQueryResponse</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Repository</span><span class="p">]:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">repositories</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_books</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">BooksQueryResponse</span><span class="p">,</span> <span class="n">author</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">genre</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Book</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">books</span>
 
-<span class="c1"># Call without optional parameter - language is omitted from variables</span>
-<span class="n">repos</span> <span class="o">=</span> <span class="n">search_repos</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">)</span>
+<span class="c1"># Without the optional parameter, genre is not in the variables</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">search_books</span><span class="p">(</span><span class="n">author</span><span class="o">=</span><span class="s2">"Isaac Asimov"</span><span class="p">)))</span>
+<span class="c1">#&gt; 5</span>
 
-<span class="c1"># Call with optional parameter - language is included</span>
-<span class="n">python_repos</span> <span class="o">=</span> <span class="n">search_repos</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s2">"Python"</span><span class="p">)</span>
+<span class="c1"># With it, genre is in the variables</span>
+<span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">search_books</span><span class="p">(</span><span class="n">author</span><span class="o">=</span><span class="s2">"Isaac Asimov"</span><span class="p">,</span> <span class="n">genre</span><span class="o">=</span><span class="s2">"robots"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+<span class="c1">#&gt; I, Robot</span>
+<span class="c1">#&gt; The Caves of Steel</span>
+<span class="c1">#&gt; The Last Question</span>
 </code></pre></div>
 <h2 id="async-support">Async Support</h2>
 <p>Use <code>async def</code> for queries and mutations:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Repository</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">stargazerCount</span><span class="p">:</span> <span class="nb">int</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">author</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">repository</span><span class="p">:</span> <span class="n">Repository</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">book</span><span class="p">:</span> <span class="n">Book</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">RepositoryQueryData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">BookQueryData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    query($owner: String!, $name: String!) {</span>
-<span class="s2">        repository(owner: $owner, name: $name) {</span>
-<span class="s2">            name</span>
-<span class="s2">            stargazerCount</span>
+<span class="s2">    query($book_id: Int!) {</span>
+<span class="s2">        book(id: $book_id) {</span>
+<span class="s2">            title</span>
+<span class="s2">            author</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_repo</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">RepositoryQueryResponse</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Repository</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">repository</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">BookQueryResponse</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">book</span>
 
 <span class="c1"># Use with await</span>
-<span class="n">repo</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_repo</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clientele"</span><span class="p">)</span>
+<span class="n">book</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">)</span>
+<span class="c1">#&gt; title='Dune' author='Frank Herbert'</span>
 </code></pre></div>
 <h3 id="async-mutations">Async Mutations</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Issue</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Review</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">stars</span><span class="p">:</span> <span class="nb">int</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">issue</span><span class="p">:</span> <span class="n">Issue</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">review</span><span class="p">:</span> <span class="n">Review</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueMutationData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">createIssue</span><span class="p">:</span> <span class="n">CreateIssueData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewMutationData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">addReview</span><span class="p">:</span> <span class="n">AddReviewData</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CreateIssueMutationResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">CreateIssueMutationData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AddReviewMutationResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">AddReviewMutationData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">mutation</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    mutation($title: String!, $body: String) {</span>
-<span class="s2">        createIssue(input: {title: $title, body: $body}) {</span>
-<span class="s2">            issue {</span>
+<span class="s2">    mutation($book_id: Int!, $stars: Int!, $text: String) {</span>
+<span class="s2">        addReview(input: {bookId: $book_id, stars: $stars, text: $text}) {</span>
+<span class="s2">            review {</span>
 <span class="s2">                id</span>
-<span class="s2">                title</span>
+<span class="s2">                stars</span>
 <span class="s2">            }</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_issue</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">CreateIssueMutationResponse</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Issue</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">createIssue</span><span class="o">.</span><span class="n">issue</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">add_review</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AddReviewMutationResponse</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Review</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">addReview</span><span class="o">.</span><span class="n">review</span>
 
 <span class="c1"># Use with await</span>
-<span class="n">issue</span> <span class="o">=</span> <span class="k">await</span> <span class="n">create_issue</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Bug report"</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">review</span> <span class="o">=</span> <span class="k">await</span> <span class="n">add_review</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="p">)</span>
+<span class="c1">#&gt; id='123' stars=5</span>
 </code></pre></div>
 <h2 id="inspecting-the-response">Inspecting the Response</h2>
 <p>Declare a <code>response</code> parameter after <code>result</code> to get the HTTP response:</p>
@@ -1717,51 +1739,55 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Repository</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">repository</span><span class="p">:</span> <span class="n">Repository</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryData</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">book</span><span class="p">:</span> <span class="n">Book</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">RepositoryQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">RepositoryQueryData</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BookQueryResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">BookQueryData</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    query($owner: String!, $name: String!) {</span>
-<span class="s2">        repository(owner: $owner, name: $name) {</span>
-<span class="s2">            name</span>
+<span class="s2">    query($book_id: Int!) {</span>
+<span class="s2">        book(id: $book_id) {</span>
+<span class="s2">            title</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_repo</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">RepositoryQueryResponse</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Repository</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">BookQueryResponse</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Book</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Status: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Headers: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">repository</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Type: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s1">'content-type'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">book</span>
 
-<span class="n">repo</span> <span class="o">=</span> <span class="n">get_repo</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clientele"</span><span class="p">)</span>
+<span class="n">book</span> <span class="o">=</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1">#&gt; Status: 200</span>
+<span class="c1">#&gt; Type: application/json</span>
 </code></pre></div>
 <h2 id="working-with-raw-dicts">Working with Raw Dicts</h2>
 <p>Use <code>result: dict</code> to get the JSON without validation:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">    query($owner: String!, $name: String!) {</span>
-<span class="s2">        repository(owner: $owner, name: $name) {</span>
-<span class="s2">            name</span>
-<span class="s2">            stargazerCount</span>
+<span class="s2">    query($book_id: Int!) {</span>
+<span class="s2">        book(id: $book_id) {</span>
+<span class="s2">            title</span>
+<span class="s2">            author</span>
 <span class="s2">        }</span>
 <span class="s2">    }</span>
 <span class="s2">"""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_repo</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"repository"</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_book</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"book"</span><span class="p">]</span>
 
-<span class="n">repo</span> <span class="o">=</span> <span class="n">get_repo</span><span class="p">(</span><span class="n">owner</span><span class="o">=</span><span class="s2">"phalt"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clientele"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">repo</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>  <span class="c1"># "clientele"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">repo</span><span class="p">[</span><span class="s2">"stargazerCount"</span><span class="p">])</span>  <span class="c1"># 100</span>
+<span class="n">book</span> <span class="o">=</span> <span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+<span class="c1">#&gt; Dune</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">[</span><span class="s2">"author"</span><span class="p">])</span>
+<span class="c1">#&gt; Frank Herbert</span>
 </code></pre></div>
 <h2 id="configuration">Configuration</h2>
 <p><code>GraphQLClient</code> has the same <a href="../api-configuration/">options</a> as <code>APIClient</code>:</p>
@@ -1769,7 +1795,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseConfig</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.github.com/graphql"</span><span class="p">,</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">,</span>
     <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer YOUR_TOKEN"</span><span class="p">},</span>
 <span class="p">)</span>
 
@@ -1797,6 +1823,8 @@
 
 
                 
+
+
               </article>
             </div>
           
@@ -1813,7 +1841,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../api-websocket/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 🔁 WebSockets">
+          <a href="../api-websocket/" class="md-footer__link md-footer__link--prev" aria-label="Previous: WebSockets">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1823,20 +1851,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                🔁 WebSockets
+                WebSockets
               </div>
             </div>
           </a>
         
         
           
-          <a href="../api-exceptions/" class="md-footer__link md-footer__link--next" aria-label="Next: 🚨 Exception Handling">
+          <a href="../api-exceptions/" class="md-footer__link md-footer__link--next" aria-label="Next: Exception Handling">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🚨 Exception Handling
+                Exception Handling
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1877,7 +1905,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
