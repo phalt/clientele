@@ -34,6 +34,11 @@ FORM_CONTENT_TYPES = ("application/x-www-form-urlencoded", "multipart/form-data"
 SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
 
 
+def _is_sequence(media_type: typing.Any) -> bool:
+    """True if the document has the type of each item of this content, and not the type of all of it."""
+    return isinstance(media_type, dict) and "itemSchema" in media_type and "schema" not in media_type
+
+
 class ParametersResponse(pydantic.BaseModel):
     # Parameters that need to be passed in the URL query
     query_args: dict[str, str]
@@ -311,19 +316,26 @@ class ClientsGenerator:
         A function sends one content type, so JSON is used if the operation accepts it, and the
         first one in the document if not.
         """
-        media_types = list(request_body.get("content", {}))
-        if not media_types or any("json" in media_type or "*" in media_type for media_type in media_types):
+        content = request_body.get("content", {})
+        if not content or any(
+            ("json" in media_type or "*" in media_type) and not _is_sequence(details)
+            for media_type, details in content.items()
+        ):
             return None
-        return media_types[0]
+        return next(iter(content))
 
     def generate_input_types(
         self, request_body: dict, func_name: str, content_type: typing.Optional[str] = None
     ) -> str:
+        content = request_body.get("content", {})
         if content_type is not None:
-            if not content_type.startswith(FORM_CONTENT_TYPES):
+            if not content_type.startswith(FORM_CONTENT_TYPES) or _is_sequence(content[content_type]):
                 # The runtime sends any other content as it is, so the caller must encode it
                 return utils.union_for_py_ver(["str", "bytes"])
-            request_body = {"content": {content_type: request_body["content"][content_type]}}
+            content = {content_type: content[content_type]}
+        request_body = {
+            "content": {media_type: details for media_type, details in content.items() if not _is_sequence(details)}
+        }
         input_class_names = self.get_input_class_names(inputs={"": request_body}, func_name=func_name)
         for input_class in input_class_names:
             if input_class not in self.schemas_generator.schemas.keys():

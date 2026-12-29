@@ -2,6 +2,8 @@
 
 from unittest.mock import Mock
 
+from cicerone import parse as cicerone_parse
+
 from clientele.generators import cicerone_compat
 from clientele.generators.cicerone_compat import normalize_openapi_31_schema, normalize_openapi_31_spec
 
@@ -403,3 +405,93 @@ def test_normalize_openapi_31_schema_several_types():
     """Several types are a union, not just the first one."""
     result = normalize_openapi_31_schema({"type": ["string", "integer", "null"], "title": "Id"})
     assert result == {"anyOf": [{"type": "string"}, {"type": "integer"}], "nullable": True, "title": "Id"}
+
+
+STREAM_DOCUMENT = {
+    "openapi": "3.2.0",
+    "info": {"title": "Streams", "version": "1"},
+    "paths": {},
+    "components": {
+        "schemas": {
+            "Event": {"type": "object", "properties": {"data": {"type": "string"}}},
+            "TokenEvent": {
+                "$ref": "#/components/schemas/Event",
+                "required": ["data"],
+                "properties": {
+                    "data": {
+                        "contentMediaType": "application/json",
+                        "contentSchema": {"type": "object", "properties": {"text": {"type": ["string", "null"]}}},
+                    }
+                },
+            },
+        },
+        "responses": {
+            "Events": {
+                "description": "Events",
+                "content": {
+                    "text/event-stream": {
+                        "itemSchema": {"$ref": "#/components/schemas/TokenEvent"},
+                        "x-speakeasy-sse-sentinel": "[DONE]",
+                    },
+                    "application/jsonl": {"itemSchema": True},
+                },
+            }
+        },
+        "requestBodies": {"Lines": {"content": {"application/jsonl": {"itemSchema": {}}}}},
+    },
+}
+
+
+def test_normalize_openapi_31_spec_item_schemas():
+    """The type arrays in an itemSchema, and in the contentSchema of a string, are normalized."""
+    media_type = {
+        "itemSchema": {
+            "properties": {"data": {"type": "string", "contentSchema": {"type": ["integer", "null"]}}},
+            "type": ["object", "null"],
+        }
+    }
+    spec = {"paths": {"/a": {"get": {"responses": {"200": {"content": {"application/jsonl": media_type}}}}}}}
+
+    result = normalize_openapi_31_spec(spec)
+
+    content = result["paths"]["/a"]["get"]["responses"]["200"]["content"]
+    assert content["application/jsonl"]["itemSchema"] == {
+        "properties": {"data": {"type": "string", "contentSchema": {"type": "integer", "nullable": True}}},
+        "type": "object",
+        "nullable": True,
+    }
+
+
+def test_shared_responses_and_request_bodies_keep_the_stream_keywords():
+    spec = cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(STREAM_DOCUMENT))
+
+    response = cicerone_compat.response_to_dict(spec.components.responses["Events"])
+    request_body = cicerone_compat.request_body_to_dict(spec.components.request_bodies["Lines"])
+
+    assert response["content"] == {
+        "text/event-stream": {
+            "itemSchema": {"$ref": "#/components/schemas/TokenEvent"},
+            "x-speakeasy-sse-sentinel": "[DONE]",
+        },
+        "application/jsonl": {"itemSchema": True},
+    }
+    assert request_body == {"content": {"application/jsonl": {"itemSchema": {}}}}
+
+
+def test_component_schemas_keep_every_keyword():
+    """schema_to_dict drops the keywords next to `$ref`, and those that say what is in a string."""
+    spec = cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(STREAM_DOCUMENT))
+
+    token_event = cicerone_compat.component_schemas(spec)["TokenEvent"]
+
+    assert token_event["$ref"] == "#/components/schemas/Event"
+    assert token_event["properties"]["data"] == {
+        "contentMediaType": "application/json",
+        "contentSchema": {"type": "object", "properties": {"text": {"type": "string", "nullable": True}}},
+    }
+
+
+def test_component_schemas_of_a_document_without_components():
+    spec = cicerone_parse.parse_spec_from_dict({"openapi": "3.1.0", "info": {"title": "", "version": ""}, "paths": {}})
+
+    assert cicerone_compat.component_schemas(spec) == {}
