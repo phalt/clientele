@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1384,7 +1386,7 @@
 <div data-run-examples hidden></div>
 
 <h2 id="example">Example</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
@@ -1414,7 +1416,7 @@
 <li><strong>Response bodies are printed in full</strong>, and a secret with another name is not found. Don't use the logger in production if these can hold private data.</li>
 </ul>
 <p>The example logs:</p>
-<div class="highlight"><pre><span></span><code>DEBUG:my_bookshop:HTTP Request: POST /anything
+<div class="language-text highlight"><pre><span></span><code>DEBUG:my_bookshop:HTTP Request: POST /anything
 DEBUG:my_bookshop:Request Query Params: {}
 DEBUG:my_bookshop:Request Payload: {'name': 'hello!'}
 DEBUG:my_bookshop:Request Headers: {}
@@ -1529,6 +1531,8 @@ DEBUG:my_bookshop:Response Headers: {...}
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

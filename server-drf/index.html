@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1992,11 +1994,11 @@
 <h2 id="step-1-install-and-configure-drf-spectacular">Step 1: Install and Configure drf-spectacular</h2>
 <p>If you haven't already set up drf-spectacular, follow these steps:</p>
 <h3 id="install-drf-spectacular">Install drf-spectacular</h3>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>drf-spectacular
+<div class="language-sh highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>drf-spectacular
 </code></pre></div>
 <h3 id="configure-django-settings">Configure Django Settings</h3>
 <p>Add to your <code>settings.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">INSTALLED_APPS</span> <span class="o">=</span> <span class="p">[</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">INSTALLED_APPS</span> <span class="o">=</span> <span class="p">[</span>
     <span class="c1"># ...</span>
     <span class="s1">'rest_framework'</span><span class="p">,</span>
     <span class="s1">'drf_spectacular'</span><span class="p">,</span>
@@ -2017,7 +2019,7 @@
 </code></pre></div>
 <h3 id="add-url-patterns">Add URL Patterns</h3>
 <p>In your <code>urls.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpectacularAPIView</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpectacularAPIView</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.urls</span><span class="w"> </span><span class="kn">import</span> <span class="n">path</span>
 
 <span class="n">urlpatterns</span> <span class="o">=</span> <span class="p">[</span>
@@ -2027,33 +2029,33 @@
 </code></pre></div>
 <h2 id="step-2-get-your-openapi-schema">Step 2: Get Your OpenAPI Schema</h2>
 <p>After configuring drf-spectacular, your OpenAPI schema is available at:</p>
-<div class="highlight"><pre><span></span><code>http://your-api-domain/api/schema/
+<div class="language-sh highlight"><pre><span></span><code>http://your-api-domain/api/schema/
 </code></pre></div>
 <p>For local development:</p>
-<div class="highlight"><pre><span></span><code>http://localhost:8000/api/schema/
+<div class="language-sh highlight"><pre><span></span><code>http://localhost:8000/api/schema/
 </code></pre></div>
 <h3 id="downloading-the-schema">Downloading the Schema</h3>
 <p>Use the URL if you can open it from your computer:</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <p>Or download the schema first:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>&gt;<span class="w"> </span>openapi.json
+<div class="language-sh highlight"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>&gt;<span class="w"> </span>openapi.json
 clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <p>Or write the schema with the Django management command:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>manage.py<span class="w"> </span>spectacular<span class="w"> </span>--file<span class="w"> </span>openapi.json
+<div class="language-sh highlight"><pre><span></span><code>python<span class="w"> </span>manage.py<span class="w"> </span>spectacular<span class="w"> </span>--file<span class="w"> </span>openapi.json
 clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h2 id="step-3-generate-the-client">Step 3: Generate the client</h2>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h3 id="async-client">Async Client</h3>
 <p>If you want an async client (note: DRF itself is synchronous, but the client can be async):</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
 </code></pre></div>
 <h2 id="step-4-use-the-client">Step 4: Use the client</h2>
 <h3 id="example">Example</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="c1"># List resources</span>
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">list_users_api_users_get</span><span class="p">()</span>
@@ -2073,7 +2075,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Validation failed: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="async-example">Async example</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_async_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_async_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">():</span>
     <span class="n">user_data</span> <span class="o">=</span> <span class="n">schemas</span><span class="o">.</span><span class="n">UserRequest</span><span class="p">(</span>
@@ -2086,7 +2088,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <h2 id="improving-operationid-in-drf">Improving operationId in DRF</h2>
 <p>By default, drf-spectacular generates operation IDs from view names and paths. You can customize them for cleaner function names.</p>
 <h3 id="using-extend_schema-decorator">Using extend_schema Decorator</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extend_schema</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extend_schema</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">viewsets</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">UserViewSet</span><span class="p">(</span><span class="n">viewsets</span><span class="o">.</span><span class="n">ModelViewSet</span><span class="p">):</span>
@@ -2107,7 +2109,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 </code></pre></div>
 <p>The client then has <code>client.list_users()</code>, <code>client.create_user()</code> and <code>client.get_user()</code>.</p>
 <h3 id="for-function-based-views">For Function-Based Views</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extend_schema</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extend_schema</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">api_view</span>
 
 <span class="nd">@extend_schema</span><span class="p">(</span>
@@ -2124,7 +2126,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <h2 id="serializers-and-schemas">Serializers and Schemas</h2>
 <p>DRF serializers become Pydantic models in the generated client:</p>
 <h3 id="drf-serializer">DRF Serializer</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">UserSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
     <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
@@ -2132,7 +2134,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
         <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'id'</span><span class="p">,</span> <span class="s1">'username'</span><span class="p">,</span> <span class="s1">'email'</span><span class="p">,</span> <span class="s1">'is_active'</span><span class="p">]</span>
 </code></pre></div>
 <h3 id="generated-pydantic-schema">Generated Pydantic Schema</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># In my_client/schemas.py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># In my_client/schemas.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pydantic</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -2142,7 +2144,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="n">is_active</span><span class="p">:</span> <span class="nb">bool</span>
 </code></pre></div>
 <h3 id="usage">Usage</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># The client returns properly typed responses</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># The client returns properly typed responses</span>
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_api_users_id_get</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
 <span class="c1"># response is typed as schemas.User</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">username</span><span class="p">)</span>
@@ -2150,13 +2152,13 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <h2 id="path-and-query-parameters">Path and Query Parameters</h2>
 <p>Query parameters become function arguments:</p>
 <p>DRF view with filters:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UserViewSet</span><span class="p">(</span><span class="n">viewsets</span><span class="o">.</span><span class="n">ModelViewSet</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UserViewSet</span><span class="p">(</span><span class="n">viewsets</span><span class="o">.</span><span class="n">ModelViewSet</span><span class="p">):</span>
     <span class="n">queryset</span> <span class="o">=</span> <span class="n">User</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
     <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">UserSerializer</span>
     <span class="n">filterset_fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'is_active'</span><span class="p">,</span> <span class="s1">'username'</span><span class="p">]</span>
 </code></pre></div>
 <p>Client:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Query parameters become function arguments</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># Query parameters become function arguments</span>
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">list_users_api_users_get</span><span class="p">(</span>
     <span class="n">is_active</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">username</span><span class="o">=</span><span class="s2">"alice"</span>
@@ -2165,7 +2167,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <h2 id="response-models">Response Models</h2>
 <p>DRF's serializers become response models in the client:</p>
 <p>DRF viewset:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span><span class="p">,</span> <span class="n">viewsets</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span><span class="p">,</span> <span class="n">viewsets</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
     <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
@@ -2177,7 +2179,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">User</span>
 </code></pre></div>
 <p>Client:</p>
-<div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_api_users_id_get</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_api_users_id_get</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
 <span class="c1"># response is typed as schemas.User</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">username</span><span class="p">)</span>
 </code></pre></div>
@@ -2290,6 +2292,8 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

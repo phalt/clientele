@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1616,7 +1618,7 @@
 <div data-run-examples hidden></div>
 
 <h2 id="example">Example</h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># books.py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># books.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
@@ -1658,7 +1660,7 @@
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <p>Call the functions yourself first:</p>
-<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">search_books</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="s2">"robot"</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">search_books</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="s2">"robot"</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">book</span><span class="p">)</span>
 <span class="c1">#&gt; id=15 title='I, Robot' in_stock=True</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">create_order</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">NewOrder</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">quantity</span><span class="o">=</span><span class="mi">2</span><span class="p">)))</span>
@@ -1669,7 +1671,7 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Pydantic AI</label><label for="__tabbed_1_2">OpenAI Agents SDK</label><label for="__tabbed_1_3">MCP server</label><label for="__tabbed_1_4">Anthropic SDK</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_order</span><span class="p">,</span> <span class="n">search_books</span>
 
@@ -1678,7 +1680,7 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span><span class="p">,</span> <span class="n">Runner</span><span class="p">,</span> <span class="n">function_tool</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span><span class="p">,</span> <span class="n">Runner</span><span class="p">,</span> <span class="n">function_tool</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_order</span><span class="p">,</span> <span class="n">search_books</span>
 
@@ -1687,7 +1689,7 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCPServer</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCPServer</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_order</span><span class="p">,</span> <span class="n">search_books</span>
 
@@ -1701,7 +1703,7 @@
 <p>This example needs version 2 of the <code>mcp</code> package.</p>
 </div>
 <div class="tabbed-block">
-<div class="no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anthropic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Anthropic</span><span class="p">,</span> <span class="n">beta_tool</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anthropic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Anthropic</span><span class="p">,</span> <span class="n">beta_tool</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">search_books</span>
 
@@ -1731,7 +1733,7 @@
 <p>Use <code>Literal</code>, <code>ge</code> and <code>le</code> to limit the values. The framework checks them before it calls your function, so a wrong value does not reach the API. Clientele does not check them when you call the function yourself.</p>
 <h3 id="return-only-what-the-model-needs">Return only what the model needs</h3>
 <p>Every field that you return uses tokens. Pydantic drops the fields that are not in your model. You can also return one part of <code>result</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/books/</span><span class="si">{book_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">is_in_stock</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Book</span><span class="p">,</span> <span class="n">book_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check if a book is in stock."""</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">in_stock</span>
@@ -1743,7 +1745,7 @@
 <h3 id="return-the-errors-that-the-model-can-act-on">Return the errors that the model can act on</h3>
 <p>A 4xx or 5xx response raises an exception. Pydantic AI then stops the run. The other three frameworks tell the model that the tool failed, but not the status code.</p>
 <p>Use <code>response_map</code> to return the error as a value. The model can read it and try something else:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NotFound</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NotFound</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">error</span><span class="p">:</span> <span class="nb">str</span>
 
 
@@ -1759,7 +1761,7 @@
 <h3 id="keep-secrets-and-user-ids-out-of-the-parameters">Keep secrets and user IDs out of the parameters</h3>
 <p>The model can see and choose every parameter. Put credentials in the <a href="../api-authentication/">configuration of the client</a>.</p>
 <p>Some values must come from your application, such as the ID of the user who is logged in. Write a function without that parameter, so that the model can't choose it:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">/orders"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">/orders"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">list_orders</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Order</span><span class="p">],</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Order</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 
@@ -1785,7 +1787,7 @@
 </ul>
 <h3 id="cache-and-retry-reads">Cache and retry reads</h3>
 <p>A model can repeat a call, and <code>memoize</code> answers the second one without a request. <a href="../api-cache/"><code>@cache.memoize</code></a> and <a href="../api-retries/"><code>@retries.retry</code></a> keep the signature, so the function still works as a tool:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span><span class="p">,</span> <span class="n">retries</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span><span class="p">,</span> <span class="n">retries</span>
 
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
@@ -1802,7 +1804,7 @@
 <p>Don't retry a <code>POST</code>, unless the API can ignore a duplicate.</p>
 <h3 id="read-a-stream-to-the-end">Read a stream to the end</h3>
 <p>A tool returns one finished value. If the function is <a href="../api-stream/">streamed</a>, join the items before you return:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
 
 
@@ -1817,7 +1819,7 @@
 </code></pre></div>
 <h3 id="test-without-a-model">Test without a model</h3>
 <p>Call the functions in your tests with the <a href="../api-testing/">fake backend</a>. You don't need a model or a network:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">NewOrder</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">create_order</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">books</span><span class="w"> </span><span class="kn">import</span> <span class="n">NewOrder</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">create_order</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 
 
@@ -1932,6 +1934,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

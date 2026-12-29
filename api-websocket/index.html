@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1536,12 +1538,12 @@
 
 <p>A WebSocket is a decorated function, like any other endpoint. The signature says what you receive and what you send. Clientele connects, converts and validates the messages, answers pings, and closes the socket.</p>
 <p>The default HTTP backend needs one more package:</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clientele[ws]"</span>
+<div class="language-sh highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clientele[ws]"</span>
 </code></pre></div>
 <div data-run-examples hidden></div>
 
 <h2 id="example">Example</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncWebSocket</span>
@@ -1590,7 +1592,7 @@
 <p>The first type in <code>AsyncWebSocket[...]</code> is what you receive, and the second is what you send. Type checkers report a message of the wrong type.</p>
 <p>The path, the query and <code>headers=</code> work as they do for <code>@client.get</code>. The connection is made when you call the function. If the server refuses it, the call raises <code>HTTPStatusError</code>.</p>
 <p>In a function without <code>async</code>, use <code>WebSocket</code> and <code>with</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">WebSocket</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
@@ -1655,14 +1657,14 @@
 <li><code>aclose()</code> (or <code>close()</code> without <code>async</code>) closes the socket from any task or thread, and takes a code and a reason. <code>with</code> and <code>async with</code> do it for you.</li>
 </ul>
 <p><strong>Clientele answers the server's pings only while you receive.</strong> Many servers disconnect a client that does not answer. If your program only sends, or works for a long time between messages, receive in another task:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
     <span class="n">receiving</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">handle_messages</span><span class="p">(</span><span class="n">socket</span><span class="p">))</span>
     <span class="k">await</span> <span class="n">send_measurements</span><span class="p">(</span><span class="n">socket</span><span class="p">)</span>
     <span class="n">receiving</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
 </code></pre></div>
 <p>If you cancel a <code>send()</code>, the message may be on the network in part, so the socket can't send again.</p>
 <h2 id="options">Options</h2>
-<div class="no-run highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">websocket</span><span class="p">(</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">websocket</span><span class="p">(</span>
     <span class="s2">"/rooms/</span><span class="si">{room}</span><span class="s2">"</span><span class="p">,</span>
     <span class="n">subprotocols</span><span class="o">=</span><span class="p">[</span><span class="s2">"chat.v2"</span><span class="p">,</span> <span class="s2">"chat.v1"</span><span class="p">],</span>
     <span class="n">ignore_unknown</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -1738,7 +1740,7 @@
 <p>A loop ends without an exception if the server closes the socket with code 1000 or 1001, or with no code. Another code raises <code>WebSocketClosed</code>. A message that is larger than <code>max_message_size</code> closes the socket with code 1009.</p>
 <h2 id="connect-again">Connect again</h2>
 <p>Clientele does not connect again by itself, because it can't know which messages you missed. Call the function again:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">exceptions</span>
 
@@ -1794,7 +1796,7 @@
 <p>With <code>http2=True</code>, the default backend uses HTTP/1.1 for WebSockets. The aiohttp backend can't give you the body of a refused connection.</p>
 <h2 id="testing">Testing</h2>
 <p><code>queue_websocket</code> queues what the server sends. It returns a record of what your code sent:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">WebSocket</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_client_for_testing</span>
 
@@ -1922,6 +1924,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

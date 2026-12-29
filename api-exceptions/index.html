@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1468,7 +1470,7 @@
 <p><code>HTTPStatusError</code> is a subclass of <code>APIException</code>, so you can catch both with one <code>except</code>:</p>
 <div data-run-examples hidden></div>
 
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIException</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
@@ -1500,7 +1502,7 @@
 <p>If you know the body of an error, give it a type in <a href="../api-overview/#handling-multiple-response-bodies-and-status-codes"><code>response_map</code></a>. The function then returns it, and type checkers know about it.</p>
 <p>If a generated client raises <code>APIException</code> for a status code that the API often returns, the OpenAPI schema does not have that status code. Add it to the schema and generate the client again.</p>
 <h2 id="handle-some-status-codes">Handle some status codes</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIException</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIException</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
@@ -1580,7 +1582,7 @@
 </tbody>
 </table>
 <p>A failure to connect, before the response starts, raises the exception of the HTTP library from the call. A line that does not match the item type of a stream without <code>SSE()</code> raises <code>pydantic.ValidationError</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSE</span><span class="p">,</span> <span class="n">Stream</span><span class="p">,</span> <span class="n">exceptions</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSE</span><span class="p">,</span> <span class="n">Stream</span><span class="p">,</span> <span class="n">exceptions</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/prices"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="nb">sentinel</span><span class="o">=</span><span class="s2">"[DONE]"</span><span class="p">))</span>
@@ -1706,6 +1708,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

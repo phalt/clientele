@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1552,7 +1554,7 @@
 <h2 id="fakehttpbackend">FakeHTTPBackend</h2>
 <h3 id="example">Example</h3>
 <p>This is a client from your own code:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># my_api_client.py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># my_api_client.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
@@ -1578,7 +1580,7 @@
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <p>This is a test of it:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 
@@ -1612,7 +1614,7 @@
 </code></pre></div>
 <h3 id="more-than-one-response">More than one response</h3>
 <p>Queue a response for each path. If you queue more than one for a path, they are returned in order:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">create_user</span><span class="p">,</span> <span class="n">get_user</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">create_user</span><span class="p">,</span> <span class="n">get_user</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 
@@ -1639,7 +1641,7 @@
 </code></pre></div>
 <h3 id="error-responses">Error responses</h3>
 <p>Queue an error in the same way. <code>get_user</code> has a model for 404 in its <code>response_map</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">get_user</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 
@@ -1660,7 +1662,7 @@
 <p>Without a <code>response_map</code>, the call raises <code>clientele.http.HTTPStatusError</code>.</p>
 <h3 id="streaming-responses">Streaming responses</h3>
 <p>Use <code>queue_stream</code> for functions with <code>streaming_response=True</code>. Each chunk is delivered separately, so a test can control where the body is split:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1675,7 +1677,7 @@
 </code></pre></div>
 <p><code>queue_error</code> also works for streams: the error is raised when the function is called.</p>
 <p>For functions with <code>streaming_response=SSE()</code>, make the chunks with <code>ResponseFactory.sse</code>, and set the content type:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSE</span><span class="p">,</span> <span class="n">SSEEvent</span><span class="p">,</span> <span class="n">Stream</span>
@@ -1718,14 +1720,14 @@
 <p>Use <code>queue_websocket</code> for functions with <code>@client.websocket</code>. See <a href="../api-websocket/#testing">the example</a>.</p>
 <h2 id="responsefactory">ResponseFactory</h2>
 <p><code>ResponseFactory</code> makes the common responses:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span>
 
 <span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">ok</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}]))</span>
 <span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users/99"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">not_found</span><span class="p">())</span>
 </code></pre></div>
 <h2 id="networkerrorfactory">NetworkErrorFactory</h2>
 <p><code>NetworkErrorFactory</code> makes network errors. The call raises the error that you queue:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NetworkErrorFactory</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NetworkErrorFactory</span>
 
 <span class="n">fake_backend</span><span class="o">.</span><span class="n">queue_error</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">NetworkErrorFactory</span><span class="o">.</span><span class="n">timeout</span><span class="p">())</span>
 </code></pre></div>
@@ -1831,6 +1833,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

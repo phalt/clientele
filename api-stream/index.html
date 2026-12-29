@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1616,7 +1618,7 @@
 <div data-run-examples hidden></div>
 
 <h2 id="example">Example</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
@@ -1634,7 +1636,7 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_events</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Event</span><span class="p">],</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Event</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
 <span class="c1">#&gt; id=0 url='https://api.clientele.dev/stream/4'</span>
 <span class="c1">#&gt; id=1 url='https://api.clientele.dev/stream/4'</span>
@@ -1644,11 +1646,11 @@
 <h2 id="type-based-hydration">Type-Based Hydration</h2>
 <p>The type inside <code>AsyncIterator[T]</code> determines how responses are parsed:</p>
 <p><strong>String (no parsing)</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_text</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_text</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_text</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>  <span class="c1"># Raw string</span>
 <span class="c1">#&gt; {"id": 0, "url": "https://api.clientele.dev/events#0", "text": "event 0"}</span>
 <span class="c1">#&gt; {"id": 1, "url": "https://api.clientele.dev/events#1", "text": "event 1"}</span>
@@ -1656,11 +1658,11 @@
 <span class="c1">#&gt; {"id": 3, "url": "https://api.clientele.dev/events#3", "text": "event 3"}</span>
 </code></pre></div>
 <p><strong>Dictionary (JSON parsing)</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_json</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_json</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_json</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span>  <span class="c1"># Parsed JSON as dict</span>
 <span class="c1">#&gt; event 0</span>
 <span class="c1">#&gt; event 1</span>
@@ -1668,7 +1670,7 @@
 <span class="c1">#&gt; event 3</span>
 </code></pre></div>
 <p><strong>Pydantic Model (JSON + validation)</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
 
@@ -1676,7 +1678,7 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_tokens</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_tokens</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_tokens</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">token</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>  <span class="c1"># Validated Pydantic model</span>
 <span class="c1">#&gt; Streams  0</span>
 <span class="c1">#&gt; arrive  1</span>
@@ -1685,7 +1687,7 @@
 </code></pre></div>
 <h2 id="errors-and-timeouts">Errors and timeouts</h2>
 <p>The request is sent when you call the function, before you read the first item. A 4xx or 5xx response raises <code>clientele.http.HTTPStatusError</code> from the call, and so does a failure to connect, as an exception from the HTTP library:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">http</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">http</span>
 
 <span class="k">try</span><span class="p">:</span>
     <span class="n">events</span> <span class="o">=</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
@@ -1698,7 +1700,7 @@
 <p>The <a href="../api-exceptions/#exceptions-from-streams">exceptions page</a> lists every exception that a stream can raise.</p>
 <h2 id="close-a-stream">Close a stream</h2>
 <p>A streamed function returns a <code>Stream</code> (or an <code>AsyncStream</code>), which is an iterator. It closes the connection at the end. If you may stop before that, use it as a context manager:</p>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">events</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"content-type"</span><span class="p">])</span>
     <span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
@@ -1719,7 +1721,7 @@
 </ul>
 <h2 id="long-lines">Long lines</h2>
 <p>A line can have at most 10 MiB, so that a server that never ends a line can't use all your memory. A longer line raises <code>clientele.api.exceptions.LineTooLarge</code>. Use <code>Lines</code> to change the limit. <code>None</code> means no limit:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lines</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lines</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/export"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">Lines</span><span class="p">(</span><span class="n">max_line_size</span><span class="o">=</span><span class="mi">50</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">))</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
@@ -1732,13 +1734,13 @@
 <p><code>streaming_response=True</code> is the same as <code>streaming_response=Lines()</code>.</p>
 <h2 id="synchronous-streaming">Synchronous Streaming</h2>
 <p>You can also use synchronous iterators for blocking streams:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">stream_events_sync</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">stream_events_sync</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">stream_events_sync</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
 <span class="c1">#&gt; https://api.clientele.dev/events#0</span>
 <span class="c1">#&gt; https://api.clientele.dev/events#1</span>
@@ -1747,7 +1749,7 @@
 </code></pre></div>
 <h2 id="server-sent-events-sse">Server-Sent Events (SSE)</h2>
 <p>Use <code>streaming_response=SSE()</code> for a <code>text/event-stream</code> response. The data of each event is parsed as JSON and validated:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSE</span><span class="p">,</span> <span class="n">AsyncStream</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
@@ -1770,7 +1772,7 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">ChatChunk</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">ChatChunk</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">chat</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="s2">"Hi"</span><span class="p">})</span> <span class="k">as</span> <span class="n">chunks</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">chat</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="s2">"Hi"</span><span class="p">})</span> <span class="k">as</span> <span class="n">chunks</span><span class="p">:</span>
     <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">Delta</span><span class="p">):</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
@@ -1804,7 +1806,7 @@
 </tbody>
 </table>
 <p>Use <code>SSEEvent</code> if the name of the event sets the type of its data:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSEEvent</span><span class="p">,</span> <span class="n">Stream</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSEEvent</span><span class="p">,</span> <span class="n">Stream</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Json</span>
 
 
@@ -1828,7 +1830,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">build_events</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Stream</span><span class="p">[</span><span class="n">BuildEvent</span><span class="p">],</span> <span class="n">build_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stream</span><span class="p">[</span><span class="n">BuildEvent</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">build_events</span><span class="p">(</span><span class="n">build_id</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">with</span> <span class="n">build_events</span><span class="p">(</span><span class="n">build_id</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">TokenEvent</span><span class="p">):</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
@@ -1851,7 +1853,7 @@
 <p>The ID of the last event is in <code>.last_event_id</code> of the stream.</p>
 <h3 id="json-or-events">JSON or events</h3>
 <p>Some endpoints answer the same request with <code>application/json</code> or with <code>text/event-stream</code>. The server chooses. <a href="https://modelcontextprotocol.io/">MCP</a> servers do this. Use <code>allow_json=True</code> to accept both:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">RPCMessage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">RPCMessage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">jsonrpc</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"2.0"</span><span class="p">]</span>
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1864,7 +1866,7 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">call_mcp</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">RPCMessage</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">RPCMessage</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">call_mcp</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"jsonrpc"</span><span class="p">:</span> <span class="s2">"2.0"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"tools/list"</span><span class="p">})</span> <span class="k">as</span> <span class="n">messages</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">call_mcp</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"jsonrpc"</span><span class="p">:</span> <span class="s2">"2.0"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"tools/list"</span><span class="p">})</span> <span class="k">as</span> <span class="n">messages</span><span class="p">:</span>
     <span class="k">async</span> <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
 <span class="c1">#&gt; {'tools': [{'name': 'search_books', 'inputSchema': {'type': 'object'}}]}</span>
@@ -1877,11 +1879,11 @@
 </ul>
 <h3 id="reconnection">Reconnection</h3>
 <p>A connection can end before the stream does. Use <code>max_reconnects</code> to connect again and continue after the last event that arrived:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/prices"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="n">max_reconnects</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/prices"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="n">max_reconnects</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">prices</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Stream</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Stream</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">prices</span><span class="p">()</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">with</span> <span class="n">prices</span><span class="p">()</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
 <span class="c1">#&gt; {'id': 1, 'price': 101}</span>
@@ -1913,7 +1915,7 @@
 <p>To test these functions, see <a href="../api-testing/#streaming-responses">Testing</a>.</p>
 <h2 id="custom-parsing-with-response_parser">Custom Parsing with response_parser</h2>
 <p>You can provide a custom <code>response_parser</code> callback to control how each streamed line is parsed:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_csv_log</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Custom parser for CSV-formatted log lines."""</span>
@@ -1928,7 +1930,7 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_logs</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">log_entry</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_logs</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">log_entry</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_logs</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">log_entry</span><span class="p">[</span><span class="s1">'timestamp'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">log_entry</span><span class="p">[</span><span class="s1">'message'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="c1">#&gt; 2026-01-01T09:00:00Z: Started</span>
 <span class="c1">#&gt; 2026-01-01T09:00:01Z: Disk is almost full</span>
@@ -2037,6 +2039,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

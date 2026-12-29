@@ -56,6 +56,8 @@
     
       <link rel="stylesheet" href="./clientele.css">
     
+      <link rel="stylesheet" href="./run/run.css">
+    
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -333,7 +335,7 @@
 </div>
 <div class="cl-hero__code">
 <div data-run-examples="data-run-examples" hidden="hidden"></div>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
@@ -349,7 +351,7 @@
 <span class="w">    </span><span class="sd">"""Fetch one book by its ID."""</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">get_book</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="language-pycon highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">get_book</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">Book(id=1, title='Dune')</span>
 </code></pre></div>
 </div>
@@ -1549,7 +1551,7 @@
 <h2 id="typed-arguments-responses-and-errors">Typed arguments, responses and errors</h2>
 <p>ty, mypy and pyright reject a call with a wrong argument. Pydantic validates the response, and names the field that is wrong.</p>
 <p>Give each status code its own type, then match on it:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
@@ -1583,7 +1585,7 @@
 <p>A status code that is not in the map raises an <a href="api-exceptions/"><code>APIException</code></a>.</p>
 <h2 id="change-the-http-keep-the-signature">Change the HTTP, keep the signature</h2>
 <p>Caching and retries are decorators:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span><span class="p">,</span> <span class="n">retries</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span><span class="p">,</span> <span class="n">retries</span>
 
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
@@ -1600,7 +1602,7 @@
 </ul>
 <h2 id="generate-it-from-openapi">Generate it from OpenAPI</h2>
 <p>You get a function for each operation and a Pydantic model for each schema:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"clientele[cli]"</span>
+<div class="language-sh highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"clientele[cli]"</span>
 uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <p><img alt="clientele start-api generating a typed API client from an OpenAPI schema" src="clientele_start_api.svg" /></p>
@@ -1608,7 +1610,7 @@ uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> <
 <p>Clientele is tested with the schemas of <a href="server-fastapi/">FastAPI</a>, <a href="server-drf/">Django REST Framework</a> (with drf-spectacular) and <a href="server-django-ninja/">Django Ninja</a>. <a href="https://github.com/phalt/clientele/tree/main/server_examples"><code>server_examples/</code></a> has a working demo of each.</p>
 <h2 id="test-it-without-a-network">Test it without a network</h2>
 <p>The fake backend returns the responses you queue and records each request:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span><span class="p">,</span> <span class="n">configure_client_for_testing</span>
 
 <span class="n">fake</span> <span class="o">=</span> <span class="n">configure_client_for_testing</span><span class="p">(</span><span class="n">client</span><span class="p">)</span>
 <span class="n">fake</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/books/1"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">ok</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Dune"</span><span class="p">}))</span>
@@ -1620,7 +1622,7 @@ uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> <
 <h2 id="use-it-with-an-llm">Use it with an LLM</h2>
 <p>Each function is also an agent tool. Register it in Pydantic AI, the OpenAI Agents SDK or an MCP server: they build the tool schema from the signature and the docstring.</p>
 <p>To have a coding agent write the client, give it this prompt:</p>
-<div class="highlight"><pre><span></span><code>Read https://clientele.dev/llms.txt. Write a Clientele client for &lt;API docs URL&gt; that covers &lt;operations&gt;. Test each function with `configure_client_for_testing`. Run the type checker and the tests.
+<div class="language-text highlight"><pre><span></span><code>Read https://clientele.dev/llms.txt. Write a Clientele client for &lt;API docs URL&gt; that covers &lt;operations&gt;. Test each function with `configure_client_for_testing`. Run the type checker and the tests.
 </code></pre></div>
 <p><a href="https://clientele.dev">clientele.dev</a> has more prompts, and rules for your <code>AGENTS.md</code>.</p>
 
@@ -1718,6 +1720,8 @@ uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> <
     
       <script src="./assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="./run/run.js" type="module"></script>
       
     
   </body>

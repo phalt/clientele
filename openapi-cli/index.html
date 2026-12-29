@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1550,11 +1552,11 @@
 <p>The schema must be OpenAPI 3.0 or later. For Swagger 2.0, convert the schema to OpenAPI 3 first, or <code>start-api</code> stops with exit code 1.</p>
 <h2 id="basic-project-template">Basic project template</h2>
 <p>Without a schema, <code>start-api</code> creates an empty project:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-o<span class="w"> </span>path/to/my_client
+<div class="language-sh highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-o<span class="w"> </span>path/to/my_client
 </code></pre></div>
 <p><img alt="clientele start-api creating a basic API client project" src="../clientele_start_api_basic.svg" /></p>
 <p>The new directory has these files:</p>
-<div class="highlight"><pre><span></span><code>my_client/
+<div class="language-sh highlight"><pre><span></span><code>my_client/
 <span class="w">    </span>config.py<span class="w">   </span><span class="c1"># Client configuration</span>
 <span class="w">    </span>client.py<span class="w">   </span><span class="c1"># API client functions</span>
 <span class="w">    </span>schemas.py<span class="w">  </span><span class="c1"># API models</span>
@@ -1567,49 +1569,49 @@
 <li>a typed, decorated function for each operation</li>
 <li>a Pydantic model for each schema</li>
 </ul>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://api.clientele.dev/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://api.clientele.dev/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <p><img alt="clientele start-api generating a typed API client from an OpenAPI schema" src="../clientele_start_api.svg" /></p>
 <h3 id="from-a-url">From a URL</h3>
 <p>Use the <code>-u</code> or <code>--url</code> argument.</p>
 <p><code>-o</code> or <code>--output</code> is the target directory for the generated client.</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://api.clientele.dev/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://api.clientele.dev/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <p>You can now call the bookshop at <code>api.clientele.dev</code>:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
 <h3 id="from-a-file">From a file</h3>
 <p>Use the <code>-f</code> or <code>--file</code> argument.</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h3 id="async">Async</h3>
 <p>Add <code>--asyncio</code> to generate <code>async def</code> functions.</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
 </code></pre></div>
 <h3 id="environment-variable-prefix">Environment variable prefix</h3>
 <p>The generated <code>Config</code> in <code>config.py</code> reads its settings from environment variables and <code>.env</code>, prefixed with the output directory's name in upper case. For <code>-o billing_client/</code> that's <code>BILLING_CLIENT_BASE_URL</code>, <code>BILLING_CLIENT_TIMEOUT</code>, <code>BILLING_CLIENT_HEADERS</code> and so on, so two clients in one app don't share settings, and generic names like <code>TIMEOUT</code> don't collide with your app's own.</p>
 <p>Use <code>--env-prefix</code> to pick a different prefix, or pass <code>""</code> to read the unprefixed names (<code>BASE_URL</code>, <code>TIMEOUT</code>, ...):</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>billing_client/<span class="w"> </span>--env-prefix<span class="w"> </span>BILLING_
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>billing_client/<span class="w"> </span>--env-prefix<span class="w"> </span>BILLING_
 </code></pre></div>
 <p>The prefix is only used when <code>config.py</code> is created. <code>config.py</code> is never overwritten, so <code>--regen</code> keeps the prefix (or no prefix) your existing <code>config.py</code> has. To change it, edit <code>model_config = SettingsConfigDict(env_prefix=...)</code> in <code>config.py</code>.</p>
 <h3 id="model-base-class">Model base class</h3>
 <p>Generated models subclass <code>pydantic.BaseModel</code>. To give them a shared base, for an app-wide <code>model_config</code> such as <code>extra="forbid"</code>, <code>frozen=True</code> or an <code>alias_generator</code>, pass a dotted path to your own <code>pydantic.BaseModel</code> subclass with <code>--base-class</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># my_app/models.py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># my_app/models.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pydantic</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Base</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--base-class<span class="w"> </span>my_app.models.Base
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--base-class<span class="w"> </span>my_app.models.Base
 </code></pre></div>
 <p><code>schemas.py</code> then imports it as <code>from my_app.models import Base as _ClienteleBase</code> and every generated model, including request, response and header models, subclasses it. Enums and list models (<code>ListResponse</code>) are unchanged. A model's own <code>model_config</code> (e.g. <code>populate_by_name=True, serialize_by_alias=True</code> on models with aliased fields) is merged over the base's.</p>
 <p>The path is checked for its format but not imported when generating, so the class only has to be importable where the client runs. The option is recorded in <code>MANIFEST.md</code>, so the regen command there keeps it. Response models are validated with the base's config too, so <code>extra="forbid"</code> makes a response with a field the spec doesn't list fail validation.</p>
 <h3 id="regenerating">Regenerating</h3>
 <p>When your API changes, run the same command again with <code>-r</code> or <code>--regen</code> to update the client in place. Without it, clientele won't overwrite an existing client and will warn you instead. The exact command is also written into your client's <code>MANIFEST.md</code>.</p>
-<div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--regen
+<div class="language-sh highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--regen
 </code></pre></div>
 <p>Then review the git diff before you ship it. Here a new <code>/widgets/{widget_id}</code> endpoint was added to the schema:</p>
 <p><img alt="clientele regenerating a client and git diff showing the new function and model" src="../clientele_regen.svg" /></p>
@@ -1715,6 +1717,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1428,7 +1430,7 @@
 
 <h2 id="bearer-token">Bearer token</h2>
 <p>Send an <code>Authorization</code> header with every request:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
     <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">,</span>
@@ -1447,12 +1449,12 @@
 </code></pre></div>
 <p>An API key in a header, such as <code>X-API-Key</code>, works in the same way.</p>
 <p>To keep the token out of your code, read it from the environment. <code>BaseConfig</code> reads the <code>HEADERS</code> variable as JSON:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">HEADERS</span><span class="o">=</span><span class="s1">'{"Authorization": "Bearer my-token"}'</span>
+<div class="language-sh highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">HEADERS</span><span class="o">=</span><span class="s1">'{"Authorization": "Bearer my-token"}'</span>
 </code></pre></div>
 <p>See <a href="../api-configuration/">Configuration</a> for how to add a prefix to the variable names.</p>
 <h2 id="http-basic-authentication">HTTP Basic authentication</h2>
 <p><code>BaseConfig</code> has no option for this. Give <code>auth</code> to the HTTP backend:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpxHTTPBackend</span>
 
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">HttpxHTTPBackend</span><span class="p">(</span>
@@ -1476,7 +1478,7 @@
 </div>
 <h2 id="different-credentials-for-one-call">Different credentials for one call</h2>
 <p>Pass <code>headers</code> when you call the function. They replace headers of the client that have the same name. Type checkers report this argument, because it is not in the signature:</p>
-<div class="highlight"><pre><span></span><code><span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>  <span class="c1"># The config with the bearer token</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>  <span class="c1"># The config with the bearer token</span>
 
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/anything"</span><span class="p">)</span>
@@ -1591,6 +1593,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1527,7 +1529,7 @@
 <p>Put <code>@cache.memoize</code> above <code>@client.get</code> to cache the result of a function:</p>
 <div data-run-examples hidden></div>
 
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">)</span>
 
@@ -1583,7 +1585,7 @@
 <p>A result of <code>None</code> is not cached. A <a href="../api-stream/">streamed</a> function can't be cached.</p>
 <h2 id="set-the-cache-key">Set the cache key</h2>
 <p>The default key has the function, the headers, the URL and the arguments, so you usually don't need your own. If you do, pass a function. It gets the arguments of the call, without <code>result</code> and <code>response</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"user:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"user:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
@@ -1597,7 +1599,7 @@
 <p>It has no headers and no base URL. If the response depends on who is signed in, put the user in the key, or one user can get the response of another.</p>
 </div>
 <h2 id="turn-the-cache-off">Turn the cache off</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="n">ENABLE_CACHE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ENABLE_CACHE"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"true"</span>
 
@@ -1614,7 +1616,7 @@
 <h2 id="change-the-cache-backend">Change the cache backend</h2>
 <p>The default <code>MemoryBackend</code> keeps 128 results in the memory of one process. When it is full, it removes the result that was used least recently.</p>
 <p>Set a backend for all the functions of a client in the config:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span>
     <span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
@@ -1625,7 +1627,7 @@
 </code></pre></div>
 <p>Set the config before you decorate the functions. <code>memoize</code> reads <code>cache_backend</code> when it decorates a function, so a later <code>client.configure()</code> does not change it.</p>
 <p>Or set a backend for one function:</p>
-<div class="highlight"><pre><span></span><code><span class="n">small_cache</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">MemoryBackend</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">small_cache</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">MemoryBackend</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">small_cache</span><span class="p">)</span>
@@ -1639,7 +1641,7 @@
 </code></pre></div>
 <h2 id="write-a-cache-backend">Write a cache backend</h2>
 <p>To share a cache between processes, subclass <code>cache.CacheBackend</code>. This one uses Redis:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">redis</span>
@@ -1681,7 +1683,7 @@
 </code></pre></div>
 <p>Unpickling runs code. Use <code>pickle</code> only with a Redis server that nobody else can write to. If others can, store JSON instead.</p>
 <p>Pass an instance as <code>backend</code> or <code>cache_backend</code>:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="n">redis_cache</span> <span class="o">=</span> <span class="n">RedisBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://localhost:6379/0"</span><span class="p">)</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="n">redis_cache</span> <span class="o">=</span> <span class="n">RedisBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://localhost:6379/0"</span><span class="p">)</span>
 
 
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">redis_cache</span><span class="p">)</span>
@@ -1699,7 +1701,7 @@
 <li>The arguments, sorted by name. <code>%</code>, <code>:</code> and <code>=</code> in text are escaped (<code>%25</code>, <code>%3A</code> and <code>%3D</code>).</li>
 </ol>
 <p>Example cache keys:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># GET /books/{id} with id=25</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># GET /books/{id} with id=25</span>
 <span class="c1"># Key: "GET:my_app.clients.get_book:https://api.clientele.dev/books/{id}:id=25"</span>
 
 <span class="c1"># GET /search with query="python", limit=10</span>
@@ -1813,6 +1815,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1566,25 +1568,25 @@
 <h2 id="core-install-default">Core install (default)</h2>
 <p>Install the core library to write and run API clients:</p>
 <h3 id="uv">uv</h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span>clientele
+<div class="language-sh highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span>clientele
 <span class="c1"># or explicitly:</span>
 uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"clientele[core]"</span>
 </code></pre></div>
 <h3 id="pip">pip</h3>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>clientele
+<div class="language-sh highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>clientele
 <span class="c1"># or explicitly:</span>
 pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clientele[core]"</span>
 </code></pre></div>
 <h2 id="cli-install">CLI install</h2>
 <p>Install with the <code>cli</code> extra to use the <code>clientele</code> command-line tool and generate clients from OpenAPI schemas:</p>
 <h3 id="uv_1">uv</h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"clientele[cli]"</span>
+<div class="language-sh highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"clientele[cli]"</span>
 </code></pre></div>
 <h3 id="pip_1">pip</h3>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clientele[cli]"</span>
+<div class="language-sh highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clientele[cli]"</span>
 </code></pre></div>
 <p>Once installed, you can run <code>clientele version</code> to confirm:</p>
-<div class="highlight"><pre><span></span><code>&gt;<span class="w"> </span>clientele<span class="w"> </span>version
+<div class="language-sh highlight"><pre><span></span><code>&gt;<span class="w"> </span>clientele<span class="w"> </span>version
 clientele<span class="w"> </span><span class="m">4</span>.0.0
 </code></pre></div>
 <h2 id="next-steps">Next steps</h2>
@@ -1695,6 +1697,8 @@ clientele<span class="w"> </span><span class="m">4</span>.0.0
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1710,7 +1712,7 @@
 
 <h2 id="change-the-backend">Change the backend</h2>
 <p>Make the backend from your config, then set it as the <code>http_backend</code>:</p>
-<div class="no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.niquests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">NiquestsHTTPBackend</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
@@ -1785,7 +1787,7 @@
 <p><code>HttpxHTTPBackend</code> takes <code>client_options</code>, a dict of options for the httpx2 client, and <code>persist_cookies</code>.</p>
 <h2 id="httpx2">httpx2</h2>
 <p>This is the default, so you only need to make it yourself to set an option that <code>BaseConfig</code> does not have, such as <code>auth</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
 
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">(</span>
@@ -1810,7 +1812,7 @@
 <p>For HTTP/2, install <code>httpx2[http2]</code> and set <code>http2=True</code> in <code>BaseConfig</code>, or <code>"http2": True</code> in the <code>client_options</code>.</p>
 <h2 id="niquests">niquests</h2>
 <p>niquests has the API of requests, with async support. Choose it if your project already uses it.</p>
-<div class="no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.niquests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">NiquestsHTTPBackend</span>
 
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">NiquestsHTTPBackend</span><span class="p">(</span>
@@ -1840,7 +1842,7 @@
 <p>Compressed streams can arrive late: niquests holds back small gzip or deflate chunks until more data arrives. If the server compresses streams, send <code>headers={"Accept-Encoding": "identity"}</code> with the request, or set it in <code>BaseConfig(headers=...)</code>.</p>
 <h2 id="requests">requests</h2>
 <p>This backend is sync only. An async function raises <code>NotImplementedError</code>. It has no HTTP/2.</p>
-<div class="no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.requests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestsHTTPBackend</span>
 
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">RequestsHTTPBackend</span><span class="p">(</span>
@@ -1863,7 +1865,7 @@
 <p>If <code>niquests</code> is also installed, compressed streams can arrive late, because it replaces <code>urllib3</code> with <code>urllib3-future</code>. The fix is the same as for <a href="#niquests">niquests</a>.</p>
 <h2 id="aiohttp">aiohttp</h2>
 <p>This backend is async only. A sync function raises <code>NotImplementedError</code>. It has no HTTP/2.</p>
-<div class="no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python no-browser highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.aiohttp_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">AiohttpHTTPBackend</span>
 
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">AiohttpHTTPBackend</span><span class="p">(</span>
@@ -1885,7 +1887,7 @@
 </code></pre></div>
 <h2 id="fake-backend">Fake backend</h2>
 <p><code>FakeHTTPBackend</code> returns the responses that you queue, and records each request. In tests, <a href="../api-testing/"><code>configure_client_for_testing</code></a> sets it up for you.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span>
 
@@ -1914,12 +1916,12 @@
 <h2 id="cookies">Cookies</h2>
 <p>A client does not store the cookies of a response, so one user's session cookie is never sent with another user's request. This is the same for all built-in backends, and for streams.</p>
 <p>If the API needs cookies between calls, for example after a login, set <code>persist_cookies</code> in the config, and use one client for each user:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev"</span><span class="p">,</span> <span class="n">persist_cookies</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </code></pre></div>
 <p>If you make the backend yourself, give <code>persist_cookies=True</code> to the backend, because it does not read the config:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
 
 <span class="n">client_options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"base_url"</span><span class="p">:</span> <span class="s2">"https://api.clientele.dev"</span><span class="p">}</span>
 <span class="n">http_backend</span> <span class="o">=</span> <span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">(</span><span class="n">client_options</span><span class="p">,</span> <span class="n">persist_cookies</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1928,7 +1930,7 @@
 <p>With <code>follow_redirects</code>, the httpx2 and aiohttp backends also don't send a cookie that a redirect sets to the page it redirects to. Set <code>persist_cookies</code> if the API needs it.</p>
 <h2 id="write-a-backend">Write a backend</h2>
 <p>Subclass <code>clientele.http.HTTPBackend</code> and implement its 9 abstract methods. <code>is_timeout</code> is optional.</p>
-<div class="no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">HTTPBackend</span><span class="p">(</span><span class="n">abc</span><span class="o">.</span><span class="n">ABC</span><span class="p">):</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">HTTPBackend</span><span class="p">(</span><span class="n">abc</span><span class="o">.</span><span class="n">ABC</span><span class="p">):</span>
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_client</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build synchronous HTTP client"""</span>
@@ -1986,7 +1988,7 @@
 <p>If your backend is only sync or only async, raise <code>NotImplementedError</code> in the methods that it does not support. <code>RequestsHTTPBackend</code> and <code>AiohttpHTTPBackend</code> do this.</p>
 <h3 id="responses">Responses</h3>
 <p><code>send_sync_request</code>, <code>send_async_request</code> and <code>convert_to_response</code> return a <code>clientele.http.Response</code>:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Response</span><span class="p">:</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Response</span><span class="p">:</span>
     <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
     <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span>
@@ -2010,7 +2012,7 @@
 <li>Close the response when the context manager exits.</li>
 </ol>
 <p>For a library with the API of httpx2, a sync stream is:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">httpx2</span>
@@ -2059,7 +2061,7 @@
 <h2 id="websockets">WebSockets</h2>
 <p><a href="../api-websocket/">WebSockets</a> work with <code>HttpxHTTPBackend</code>, and in async functions with <code>AiohttpHTTPBackend</code>. With other backends, the call raises <code>NotImplementedError</code>.</p>
 <p>A custom backend can support them. <code>open_sync_websocket</code> and <code>open_async_websocket</code> are optional: the default raises <code>NotImplementedError</code>. Each returns a context manager that does the handshake and yields a <code>WebSocketResponse</code> (or an <code>AsyncWebSocketResponse</code>). If the server accepts, its <code>connection</code> is an object with three methods:</p>
-<div class="no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">AsyncWebSocketConnection</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<div class="language-python no-run highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">AsyncWebSocketConnection</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="n">CloseFrame</span><span class="p">:</span> <span class="o">...</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
@@ -2167,6 +2169,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

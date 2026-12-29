@@ -56,6 +56,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -3474,7 +3476,7 @@
 <li>It follows the "Clientele" pattern of the standard <code>APIClient</code>.</li>
 </ul>
 <p><strong>Query example</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'''</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'''</span>
 <span class="s1">    query($owner: String!, $name: String!) {</span>
 <span class="s1">        repository(owner: $owner, name: $name) {</span>
 <span class="s1">            name</span>
@@ -3486,7 +3488,7 @@
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">repository</span>
 </code></pre></div>
 <p><strong>Mutation example</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">mutation</span><span class="p">(</span><span class="s1">'''</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">mutation</span><span class="p">(</span><span class="s1">'''</span>
 <span class="s1">    mutation($title: String!) {</span>
 <span class="s1">        createIssue(input: {title: $title}) {</span>
 <span class="s1">            issue { id title }</span>
@@ -3528,7 +3530,7 @@
 <li>This is built on top of <code>stamina</code> - a popular and reliable retry package.</li>
 <li>The retry logic is customised to suit Clientele's exception handling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">retries</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">retries</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://httpbin.org/"</span><span class="p">))</span>
 
@@ -3544,7 +3546,7 @@
 <li>The <code>queue_response</code> method now takes a <code>http.Response</code> object as well as the path.</li>
 <li>The new <code>configure_client_for_testing</code> function accepts an existing client and then returns it with a new testing backend.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_client_for_testing</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_client_for_testing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">http</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">my_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">my_function</span>
 
@@ -3588,7 +3590,7 @@
 <li>If not url or file is provided, will call <code>generate-basic</code>, otherwise it calls <code>scaffold-api</code>.</li>
 </ul>
 <p>Start a basic client with one command:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-o<span class="w"> </span>/path/to/my_client
+<div class="language-sh highlight"><pre><span></span><code>uvx<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-o<span class="w"> </span>/path/to/my_client
 </code></pre></div>
 <ul>
 <li>Dropped the <code>generate</code> and <code>generate-class</code> commands from the CLI.</li>
@@ -3627,7 +3629,7 @@
 <li><code>response_parser</code> callbacks are supported and will be applied to each streamed item.</li>
 <li><code>response_map</code> is not currently supported for streaming endpoints.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
@@ -3641,7 +3643,7 @@
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <p>Usage:</p>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">():</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="mypy-support">Mypy support</h3>
@@ -4006,6 +4008,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>

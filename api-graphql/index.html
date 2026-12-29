@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="../clientele.css">
     
+      <link rel="stylesheet" href="../run/run.css">
+    
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -1550,7 +1552,7 @@
 <div data-run-examples hidden></div>
 
 <h2 id="basic-query">Basic Query</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
@@ -1589,7 +1591,7 @@
 <li>GraphQL puts all results in <code>{"data": {...}}</code>, so your models need the same structure.</li>
 </ul>
 <h2 id="basic-mutation">Basic Mutation</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
@@ -1626,7 +1628,7 @@
 </code></pre></div>
 <h2 id="optional-parameters">Optional Parameters</h2>
 <p>For an optional variable, use <code>| None = None</code>. A variable with the value <code>None</code> is left out of the request. It is not sent as <code>null</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
@@ -1665,7 +1667,7 @@
 </code></pre></div>
 <h2 id="async-support">Async Support</h2>
 <p>Use <code>async def</code> for queries and mutations:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
@@ -1697,7 +1699,7 @@
 <span class="c1">#&gt; title='Dune' author='Frank Herbert'</span>
 </code></pre></div>
 <h3 id="async-mutations">Async Mutations</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
@@ -1735,7 +1737,7 @@
 </code></pre></div>
 <h2 id="inspecting-the-response">Inspecting the Response</h2>
 <p>Declare a <code>response</code> parameter after <code>result</code> to get the HTTP response:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 
@@ -1768,7 +1770,7 @@
 </code></pre></div>
 <h2 id="working-with-raw-dicts">Working with Raw Dicts</h2>
 <p>Use <code>result: dict</code> to get the JSON without validation:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.clientele.dev/graphql"</span><span class="p">)</span>
 
@@ -1791,7 +1793,7 @@
 </code></pre></div>
 <h2 id="configuration">Configuration</h2>
 <p><code>GraphQLClient</code> has the same <a href="../api-configuration/">options</a> as <code>APIClient</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.graphql</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphQLClient</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseConfig</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">BaseConfig</span><span class="p">(</span>
@@ -1802,7 +1804,7 @@
 <span class="n">client</span> <span class="o">=</span> <span class="n">GraphQLClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 </code></pre></div>
 <p>Close the client when you are done:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Sync</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># Sync</span>
 <span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
 <span class="c1"># Async</span>
@@ -1910,6 +1912,8 @@
     
       <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
+      
+        <script src="../run/run.js" type="module"></script>
       
     
   </body>
