@@ -20,7 +20,7 @@ from websockets.utils import accept_key
 from clientele import api
 from clientele.api import AsyncWebSocket, WebSocket
 from clientele.http import aiohttp_backend, httpx_backend
-from tests import websocket_server
+from tests import tls, websocket_server
 
 ASYNC_BACKENDS = [httpx_backend.HttpxHTTPBackend, aiohttp_backend.AiohttpHTTPBackend]
 
@@ -111,7 +111,7 @@ def test_sync_tls_in_both_directions_at_the_same_time(tls_server, ca_bundle):
 
 @pytest.mark.parametrize("backend", ASYNC_BACKENDS)
 def test_tls_certificates_are_checked(backend, tls_server):
-    with pytest.raises(Exception, match="(?i)certificate verify failed"):
+    with pytest.raises(Exception, check=tls.is_certificate_refusal):
         asyncio.run(echo_async(make_client(backend, tls_server.url), "a"))
 
 

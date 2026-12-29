@@ -11,6 +11,7 @@ import trustme
 
 from clientele import api
 from clientele.http import aiohttp_backend, httpx_backend, niquests_backend, requests_backend
+from tests import tls
 
 SYNC_BACKENDS = [
     httpx_backend.HttpxHTTPBackend,
@@ -86,14 +87,14 @@ CALLS = [pytest.param(_get, backend, id=f"sync-{backend.__name__}") for backend 
 class TestVerify:
     @pytest.mark.parametrize("verify", [True, ""])
     def test_refuses_an_unknown_authority(self, get, backend, base_url: str, verify: bool | str):
-        with pytest.raises(Exception, match="(?i)certificate.verify.failed"):
+        with pytest.raises(Exception, check=tls.is_certificate_refusal):
             get(backend, base_url, verify=verify)
 
     def test_refuses_with_an_empty_environment_variable(
         self, get, backend, base_url: str, monkeypatch: pytest.MonkeyPatch
     ):
         monkeypatch.setenv("VERIFY", "")
-        with pytest.raises(Exception, match="(?i)certificate.verify.failed"):
+        with pytest.raises(Exception, check=tls.is_certificate_refusal):
             get(backend, base_url)
 
     def test_accepts_the_authority_in_the_ca_bundle(self, get, backend, base_url: str, ca_bundle: str):
