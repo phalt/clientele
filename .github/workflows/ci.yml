@@ -104,3 +104,29 @@ jobs:
         run: uv sync --frozen
       - name: Generate clients, call them, and install the wheel
         run: make test-e2e
+
+  run-buttons:
+    name: Run buttons (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install UV
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - name: Build docs
+        run: uv run --frozen zensical build --strict
+      - name: Install the browser
+        run: uvx playwright@1.63.0 install --with-deps ${{ matrix.browser }}
+      - name: Press each Run button
+        run: >-
+          uv run --no-project --with playwright==1.63.0
+          python .claude/skills/verify-docs/scripts/check_run_buttons.py --browser ${{ matrix.browser }}
