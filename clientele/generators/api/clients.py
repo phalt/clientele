@@ -35,11 +35,6 @@ FORM_CONTENT_TYPES = ("application/x-www-form-urlencoded", "multipart/form-data"
 SUCCESS_CODES = ("200", "201", "202", "203", "204", "205", "206")
 
 
-def _is_sequence(media_type: typing.Any) -> bool:
-    """True if the document has the type of each item of this content, and not the type of all of it."""
-    return isinstance(media_type, dict) and "itemSchema" in media_type and "schema" not in media_type
-
-
 @dataclasses.dataclass(frozen=True)
 class Operation:
     """An operation of the document that gets at least one function."""
@@ -52,6 +47,10 @@ class Operation:
     parameters: list[dict]
     summary: typing.Optional[str]
     responses: streams.Responses
+
+
+# The stream that a function reads, or None, and the other arguments of its template
+Function = tuple[typing.Optional[streams.StreamResponse], dict[str, typing.Any]]
 
 
 class ParametersResponse(pydantic.BaseModel):
@@ -376,7 +375,7 @@ class ClientsGenerator:
         """
         content = request_body.get("content", {})
         if not content or any(
-            ("json" in media_type or "*" in media_type) and not _is_sequence(details)
+            ("json" in media_type or "*" in media_type) and not streams.has_only_item_schema(details)
             for media_type, details in content.items()
         ):
             return None
@@ -387,12 +386,16 @@ class ClientsGenerator:
     ) -> str:
         content = request_body.get("content", {})
         if content_type is not None:
-            if not content_type.startswith(FORM_CONTENT_TYPES) or _is_sequence(content[content_type]):
+            if not content_type.startswith(FORM_CONTENT_TYPES) or streams.has_only_item_schema(content[content_type]):
                 # The runtime sends any other content as it is, so the caller must encode it
                 return utils.union_for_py_ver(["str", "bytes"])
             content = {content_type: content[content_type]}
         request_body = {
-            "content": {media_type: details for media_type, details in content.items() if not _is_sequence(details)}
+            "content": {
+                media_type: details
+                for media_type, details in content.items()
+                if not streams.has_only_item_schema(details)
+            }
         }
         input_class_names = self.get_input_class_names(inputs={"": request_body}, func_name=func_name)
         for input_class in input_class_names:
@@ -447,20 +450,14 @@ class ClientsGenerator:
 
         return "{" + ", ".join(response_map_parts) + "}"
 
-    def _read_functions(
-        self, operation: Operation
-    ) -> list[tuple[typing.Optional[streams.StreamResponse], dict[str, typing.Any]]]:
+    def _read_functions(self, operation: Operation) -> list[Function]:
         """
-        The stream that each function of an operation reads, if any, and its other arguments for the template.
+        The functions of an operation: one, or two if it answers with a stream and with other content.
 
         This writes all of the schemas that the functions need, apart from the items of the streams.
         """
-        func_name, method, details, responses = (
-            operation.func_name,
-            operation.method,
-            operation.details,
-            operation.responses,
-        )
+        func_name, method, details = operation.func_name, operation.method, operation.details
+        responses = operation.responses
         for unread in responses.unread:
             console.log(f"[yellow]Warning: {func_name} does not read the stream {utils.terminal_text(unread)}")
 
@@ -510,11 +507,16 @@ class ClientsGenerator:
             "deprecated": details.get("deprecated", False),
             "content_type": utils.string_literal(content_type) if content_type else None,
         }
+        functions: list[Function] = []
+        if response_types is not None:
+            response_map = self.get_response_map(func_name)
+            functions.append((None, {**arguments, "response_types": response_types, "response_map": response_map}))
         if responses.stream is not None:
-            return [(responses.stream, arguments)]
-        return [
-            (None, {**arguments, "response_types": response_types, "response_map": self.get_response_map(func_name)})
-        ]
+            if functions:
+                func_name = utils.unique_name(f"{func_name}_stream", self.function_names)
+                self.function_names.add(func_name)
+            functions.append((responses.stream, {**arguments, "func_name": func_name}))
+        return functions
 
     def _write_function(
         self, stream: typing.Optional[streams.StreamResponse], arguments: dict[str, typing.Any]

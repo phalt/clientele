@@ -130,8 +130,7 @@ def read_responses(spec: cicerone_openapi_spec.OpenAPISpec, responses: dict) -> 
         if isinstance(details, dict) and "itemSchema" in details
     ]
     readable = [(code, name) for code, name in streams if code in success and _essence(name) in STREAM_MEDIA_TYPES]
-    has_other_content = any(_essence(name) not in STREAM_MEDIA_TYPES for code in success for name in contents[code])
-    if not readable or has_other_content:
+    if not readable:
         return Responses(None, responses, [_describe(*each) for each in streams])
 
     preference = list(STREAM_MEDIA_TYPES)
@@ -139,13 +138,15 @@ def read_responses(spec: cicerone_openapi_spec.OpenAPISpec, responses: dict) -> 
     media_type = min((name for c, name in readable if c == code), key=lambda name: preference.index(_essence(name)))
     details = contents[code][media_type]
     sentinel = details.get(SENTINEL) if _essence(media_type) == EVENT_STREAM else None
+
+    others = _without_sequences(contents)
     return Responses(
         stream=StreamResponse(
             media_type=_essence(media_type),
             item_schema=read_schema(details["itemSchema"]),
             sentinel=sentinel if isinstance(sentinel, str) else None,
         ),
-        others=None,
+        others=others if any(others[code]["content"] for code in success if code in others) else None,
         unread=[_describe(*each) for each in streams if each != (code, media_type)],
     )
 
@@ -163,6 +164,28 @@ def _content(spec: cicerone_openapi_spec.OpenAPISpec, response: dict) -> dict:
 def _essence(media_type: str) -> str:
     """A media type without its parameters, such as `; charset=utf-8`."""
     return media_type.partition(";")[0].strip().lower()
+
+
+def has_only_item_schema(details: typing.Any) -> bool:
+    """True if a media type object has the schema of each item of the content, and not of all of it."""
+    return isinstance(details, dict) and "itemSchema" in details and "schema" not in details
+
+
+def _without_sequences(contents: dict[str, dict]) -> dict[str, dict]:
+    """The responses without each content that is a series of items, and without those that have no other content."""
+    responses = {}
+    for code, content in contents.items():
+        rest = {
+            media_type: details
+            for media_type, details in content.items()
+            if _essence(media_type) not in STREAM_MEDIA_TYPES
+            and _essence(media_type) != "multipart/mixed"
+            and not _essence(media_type).endswith("json-seq")
+            and not has_only_item_schema(details)
+        }
+        if rest or not content:
+            responses[code] = {"content": rest}
+    return responses
 
 
 def read_schema(node: typing.Any) -> dict:
