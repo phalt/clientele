@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../server-fastapi/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -740,6 +744,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -883,6 +914,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1261,15 +1319,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-scaffold-the-client" class="md-nav__link">
+  <a href="#step-3-generate-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 3: Scaffold the Client
+        Step 3: Generate the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 3: Scaffold the Client">
+    <nav class="md-nav" aria-label="Step 3: Generate the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1289,22 +1347,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-use-the-scaffolded-client" class="md-nav__link">
+  <a href="#step-4-use-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 4: Use the scaffolded Client
+        Step 4: Use the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 4: Use the scaffolded Client">
+    <nav class="md-nav" aria-label="Step 4: Use the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage Example
+        Example
       </span>
     </span>
   </a>
@@ -1312,10 +1370,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#async-usage-example" class="md-nav__link">
+  <a href="#async-example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async usage Example
+        Async example
       </span>
     </span>
   </a>
@@ -1450,10 +1508,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
+  <a href="#keep-the-client-up-to-date" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Best Practices
+        Keep the client up to date
       </span>
     </span>
   </a>
@@ -1682,15 +1740,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-scaffold-the-client" class="md-nav__link">
+  <a href="#step-3-generate-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 3: Scaffold the Client
+        Step 3: Generate the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 3: Scaffold the Client">
+    <nav class="md-nav" aria-label="Step 3: Generate the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1710,22 +1768,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-use-the-scaffolded-client" class="md-nav__link">
+  <a href="#step-4-use-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 4: Use the scaffolded Client
+        Step 4: Use the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 4: Use the scaffolded Client">
+    <nav class="md-nav" aria-label="Step 4: Use the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage Example
+        Example
       </span>
     </span>
   </a>
@@ -1733,10 +1791,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#async-usage-example" class="md-nav__link">
+  <a href="#async-example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async usage Example
+        Async example
       </span>
     </span>
   </a>
@@ -1871,10 +1929,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
+  <a href="#keep-the-client-up-to-date" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Best Practices
+        Keep the client up to date
       </span>
     </span>
   </a>
@@ -1912,18 +1970,16 @@
   
 
 
-<h1 id="using-clientele-with-django-rest-framework">🦄 Using Clientele with Django REST Framework</h1>
-<p>This guide shows you how to scaffold a Python client for a Django REST Framework (DRF) API using Clientele and <strong>drf-spectacular</strong>.</p>
-<blockquote>
-<p><strong>💡 Working Example</strong>: See a real Django REST Framework application with code examples from this guide in <a href="https://github.com/phalt/clientele/tree/main/server_examples/django_rest_framework"><code>server_examples/django_rest_framework/</code></a></p>
-</blockquote>
+<h1 id="using-clientele-with-django-rest-framework">Using Clientele with Django REST Framework</h1>
+<p>Generate a Python client for a Django REST Framework (DRF) API with Clientele and drf-spectacular.</p>
+<p>A working Django REST Framework application with the code from this guide is in <a href="https://github.com/phalt/clientele/tree/main/server_examples/django_rest_framework"><code>server_examples/django_rest_framework/</code></a>.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li>A Django REST Framework application</li>
 <li><a href="https://github.com/tfranzel/drf-spectacular">drf-spectacular</a> installed and configured</li>
 </ul>
 <h2 id="why-drf-spectacular">Why drf-spectacular?</h2>
-<p>Django REST Framework doesn't include built-in OpenAPI schema generation. <strong>drf-spectacular</strong> is the recommended solution for generating OpenAPI 3.0 schemas from DRF applications. It's actively maintained and provides excellent OpenAPI support.</p>
+<p>Clientele needs an OpenAPI 3 schema, and Django REST Framework does not generate one. drf-spectacular does.</p>
 <h2 id="step-1-install-and-configure-drf-spectacular">Step 1: Install and Configure drf-spectacular</h2>
 <p>If you haven't already set up drf-spectacular, follow these steps:</p>
 <h3 id="install-drf-spectacular">Install drf-spectacular</h3>
@@ -1968,27 +2024,26 @@
 <div class="highlight"><pre><span></span><code>http://localhost:8000/api/schema/
 </code></pre></div>
 <h3 id="downloading-the-schema">Downloading the Schema</h3>
-<p>You can either:</p>
-<p><strong>Option A: Use the URL directly</strong> (if the API is accessible):</p>
+<p>Use the URL if you can open it from your computer:</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<p><strong>Option B: Download the schema file first</strong>:</p>
+<p>Or download the schema first:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>&gt;<span class="w"> </span>openapi.json
 clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<p><strong>Option C: Generate schema file with Django management command</strong>:</p>
+<p>Or write the schema with the Django management command:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>manage.py<span class="w"> </span>spectacular<span class="w"> </span>--file<span class="w"> </span>openapi.json
 clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<h2 id="step-3-scaffold-the-client">Step 3: Scaffold the Client</h2>
+<h2 id="step-3-generate-the-client">Step 3: Generate the client</h2>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h3 id="async-client">Async Client</h3>
 <p>If you want an async client (note: DRF itself is synchronous, but the client can be async):</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/api/schema/<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
 </code></pre></div>
-<h2 id="step-4-use-the-scaffolded-client">Step 4: Use the scaffolded Client</h2>
-<h3 id="usage-example">Usage Example</h3>
+<h2 id="step-4-use-the-client">Step 4: Use the client</h2>
+<h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="c1"># List resources</span>
@@ -2008,7 +2063,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="k">case</span> <span class="n">schemas</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Validation failed: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<h3 id="async-usage-example">Async usage Example</h3>
+<h3 id="async-example">Async example</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_async_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">():</span>
@@ -2041,12 +2096,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">pk</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">retrieve</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">pk</span><span class="p">)</span>
 </code></pre></div>
-<p>This generates:</p>
-<ul>
-<li><code>client.list_users()</code> instead of a generic operation ID</li>
-<li><code>client.create_user()</code> instead of verbose auto-generated names</li>
-<li><code>client.get_user()</code> for clean, readable function names</li>
-</ul>
+<p>The client then has <code>client.list_users()</code>, <code>client.create_user()</code> and <code>client.get_user()</code>.</p>
 <h3 id="for-function-based-views">For Function-Based Views</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extend_schema</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">api_view</span>
@@ -2089,14 +2139,14 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">username</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="path-and-query-parameters">Path and Query Parameters</h2>
-<p>Query parameters are automatically converted to function arguments:</p>
-<p><strong>DRF View with Filtering</strong></p>
+<p>Query parameters become function arguments:</p>
+<p>DRF view with filters:</p>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UserViewSet</span><span class="p">(</span><span class="n">viewsets</span><span class="o">.</span><span class="n">ModelViewSet</span><span class="p">):</span>
     <span class="n">queryset</span> <span class="o">=</span> <span class="n">User</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
     <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">UserSerializer</span>
     <span class="n">filterset_fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'is_active'</span><span class="p">,</span> <span class="s1">'username'</span><span class="p">]</span>
 </code></pre></div>
-<p><strong>Client Usage</strong></p>
+<p>Client:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Query parameters become function arguments</span>
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">list_users_api_users_get</span><span class="p">(</span>
     <span class="n">is_active</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -2105,7 +2155,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 </code></pre></div>
 <h2 id="response-models">Response Models</h2>
 <p>DRF's serializers become response models in the client:</p>
-<p><strong>DRF ViewSet</strong></p>
+<p>DRF viewset:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span><span class="p">,</span> <span class="n">viewsets</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
@@ -2117,19 +2167,13 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="n">queryset</span> <span class="o">=</span> <span class="n">UserModel</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
     <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">User</span>
 </code></pre></div>
-<p><strong>Generated Client Usage</strong></p>
+<p>Client:</p>
 <div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_api_users_id_get</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
 <span class="c1"># response is typed as schemas.User</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">username</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="best-practices">Best Practices</h2>
-<ol>
-<li><strong>Use <code>@extend_schema</code></strong> to provide clear operation IDs and response types</li>
-<li><strong>Keep schemas in sync</strong> by regenerating after API changes</li>
-<li><strong>Version your generated client</strong> in git to track changes</li>
-<li><strong>Test thoroughly</strong> after regenerating</li>
-<li><strong>Document your serializers</strong> - drf-spectacular uses docstrings in schema generation</li>
-</ol>
+<h2 id="keep-the-client-up-to-date">Keep the client up to date</h2>
+<p>Commit the generated client to git. When the API changes, run <code>start-api</code> again with <code>--regen</code> and review the diff.</p>
 <h2 id="next-steps">Next Steps</h2>
 <ul>
 <li><a href="../api-authentication/">Configure authentication</a></li>
@@ -2233,7 +2277,8 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

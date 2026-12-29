@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,17 +14,18 @@
       
       
       
+      
         <link rel="prev" href="../api-cache/">
       
       
-        <link rel="next" href="../api-graphql/">
+        <link rel="next" href="../api-websocket/">
       
       
         
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -777,10 +781,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#basic-stream-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Basic stream Example
+        Example
       </span>
     </span>
   </a>
@@ -799,10 +803,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors and timeouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#close-a-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Close a stream
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#support-methods" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Support methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long lines
       </span>
     </span>
   </a>
@@ -821,13 +858,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#parsing-server-sent-events-sse" class="md-nav__link">
+  <a href="#server-sent-events-sse" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Parsing Server-Sent Events (SSE)
+        Server-Sent Events (SSE)
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Server-Sent Events (SSE)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#json-or-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JSON or events
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reconnection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconnection
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -846,6 +911,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1001,6 +1093,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1337,10 +1456,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#basic-stream-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Basic stream Example
+        Example
       </span>
     </span>
   </a>
@@ -1359,10 +1478,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors and timeouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#close-a-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Close a stream
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#support-methods" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Support methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long lines
       </span>
     </span>
   </a>
@@ -1381,13 +1533,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#parsing-server-sent-events-sse" class="md-nav__link">
+  <a href="#server-sent-events-sse" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Parsing Server-Sent Events (SSE)
+        Server-Sent Events (SSE)
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Server-Sent Events (SSE)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#json-or-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JSON or events
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reconnection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconnection
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1422,9 +1602,9 @@
   
 
 
-<h1 id="streaming">🌊 Streaming</h1>
-<p>Clientele supports HTTP streaming responses through the <code>streaming_response=True</code> parameter.</p>
-<h2 id="basic-stream-example">Basic stream Example</h2>
+<h1 id="streaming">Streaming</h1>
+<p>Set <code>streaming_response</code> to read a response while it arrives: <code>True</code> for a stream of lines such as JSONL, and <code>SSE()</code> for <a href="#server-sent-events-sse">server-sent events</a>.</p>
+<h2 id="example">Example</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
@@ -1450,7 +1630,7 @@
 <p>The type inside <code>AsyncIterator[T]</code> determines how responses are parsed:</p>
 <p><strong>String (no parsing)</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_text</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_text</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_text</span><span class="p">():</span>
@@ -1458,7 +1638,7 @@
 </code></pre></div>
 <p><strong>Dictionary (JSON parsing)</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_json</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_json</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_json</span><span class="p">():</span>
@@ -1470,12 +1650,36 @@
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/stream"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_tokens</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_tokens</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Token</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_tokens</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">token</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>  <span class="c1"># Validated Pydantic model</span>
 </code></pre></div>
+<h2 id="errors-and-timeouts">Errors and timeouts</h2>
+<p>The request is sent when you call the function, before you read the first item. A 4xx or 5xx response raises <code>clientele.http.HTTPStatusError</code> from the call, and so does a failure to connect, as an exception from the HTTP library:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">http</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">HTTPStatusError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div>
+<p>A 3xx response that was not followed raises <code>HTTPStatusError</code> too. A 204 response is an empty stream.</p>
+<p>If the connection fails later, the loop raises <code>clientele.api.exceptions.StreamConnectionError</code>, or <code>StreamTimeout</code> if nothing arrived in time. The exception from the HTTP library is its <code>__cause__</code>.</p>
+<p><code>BaseConfig(timeout=...)</code> (5 seconds by default) limits the wait for each read, not the length of the whole stream. Set a higher value if the server can be quiet for longer than that.</p>
+<p>The <a href="../api-exceptions/#exceptions-from-streams">exceptions page</a> lists every exception that a stream can raise.</p>
+<h2 id="close-a-stream">Close a stream</h2>
+<p>A streamed function returns a <code>Stream</code> (or an <code>AsyncStream</code>), which is an iterator. It closes the connection at the end. If you may stop before that, use it as a context manager:</p>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">stream_events</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">events</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"content-type"</span><span class="p">])</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">break</span>
+</code></pre></div>
+<p>You can also call <code>close()</code>, or <code>await aclose()</code>. A stream that is neither read to the end nor closed gives a <code>ResourceWarning</code>.</p>
+<p>You can write <code>Stream[T]</code> and <code>AsyncStream[T]</code> in the annotations in place of <code>Iterator[T]</code> and <code>AsyncIterator[T]</code>. Import them from <code>clientele.api</code>.</p>
+<p><code>@cache.memoize</code> can't be used on a streamed function, because a stream can be read only once.</p>
 <h2 id="support-methods">Support methods</h2>
 <p>Clientele streams support:</p>
 <ul>
@@ -1485,49 +1689,168 @@
 <li><code>HTTP PATCH</code></li>
 <li><code>HTTP DELETE</code></li>
 </ul>
+<h2 id="long-lines">Long lines</h2>
+<p>A line can have at most 10 MiB, so that a server that never ends a line can't use all your memory. A longer line raises <code>clientele.api.exceptions.LineTooLarge</code>. Use <code>Lines</code> to change the limit. <code>None</code> means no limit:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lines</span>
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/export"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">Lines</span><span class="p">(</span><span class="n">max_line_size</span><span class="o">=</span><span class="mi">50</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<p><code>streaming_response=True</code> is the same as <code>streaming_response=Lines()</code>.</p>
 <h2 id="synchronous-streaming">Synchronous Streaming</h2>
 <p>You can also use synchronous iterators for blocking streams:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">stream_events_sync</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">stream_events_sync</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Event</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">stream_events_sync</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="parsing-server-sent-events-sse">Parsing Server-Sent Events (SSE)</h2>
-<p>For Server-Sent Events format (with <code>data:</code>, <code>event:</code>, <code>id:</code> fields), use a custom <code>response_parser</code> to extract the data:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<h2 id="server-sent-events-sse">Server-Sent Events (SSE)</h2>
+<p>Use <code>streaming_response=SSE()</code> for a <code>text/event-stream</code> response. The data of each event is parsed as JSON and validated:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">parse_sse</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Parse SSE format: extracts data from 'data: {json}' lines."""</span>
-    <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'data: '</span><span class="p">):</span>
-        <span class="n">json_str</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span>  <span class="c1"># Remove 'data: ' prefix</span>
-        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json_str</span><span class="p">)</span>
-    <span class="c1"># Skip other SSE fields (event:, id:, retry:, comments)</span>
-    <span class="k">return</span> <span class="kc">None</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSE</span><span class="p">,</span> <span class="n">AsyncStream</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">ChatMessage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">role</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">content</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/chat/stream"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_sse</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_chat</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">ChatMessage</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">ChatMessage</span><span class="p">]:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Delta</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">]</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Usage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"usage"</span><span class="p">]</span>
+    <span class="n">output_tokens</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="n">ChatChunk</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Delta</span> <span class="o">|</span> <span class="n">Usage</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">discriminator</span><span class="o">=</span><span class="s2">"type"</span><span class="p">)]</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/chat"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="nb">sentinel</span><span class="o">=</span><span class="s2">"[DONE]"</span><span class="p">,</span> <span class="n">ignore_unknown</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">ChatChunk</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">ChatChunk</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="c1"># Server sends SSE format:</span>
-<span class="c1"># data: {"role": "assistant", "content": "Hello"}</span>
-<span class="c1">#</span>
-<span class="c1"># data: {"role": "assistant", "content": "How can I help?"}</span>
-<span class="c1">#</span>
-
-<span class="k">async</span> <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_chat</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="s2">"Hi"</span><span class="p">}):</span>
-    <span class="k">if</span> <span class="n">message</span><span class="p">:</span>  <span class="c1"># Skip None values from non-data lines</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">message</span><span class="o">.</span><span class="n">role</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">chat</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="s2">"Hi"</span><span class="p">})</span> <span class="k">as</span> <span class="n">chunks</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">Delta</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>Note</strong>: The <code>response_parser</code> receives each line as a string and should return the parsed value. Return <code>None</code> to skip lines (e.g., SSE comments or event type declarations).</p>
+<p>The item type sets what you get:</p>
+<table>
+<thead>
+<tr>
+<th>Item type</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A model, a union of models, or another type such as <code>dict</code></td>
+<td>The data of the event, parsed as JSON</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td>The data of the event, not parsed</td>
+</tr>
+<tr>
+<td><code>ServerSentEvent</code></td>
+<td>The whole event: <code>event</code>, <code>data</code>, <code>id</code> and <code>retry</code></td>
+</tr>
+<tr>
+<td>A subclass of <code>SSEEvent</code>, or a union of them</td>
+<td>The whole event, validated</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>SSEEvent</code> if the name of the event sets the type of its data:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">SSEEvent</span><span class="p">,</span> <span class="n">Stream</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Json</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Token</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenEvent</span><span class="p">(</span><span class="n">SSEEvent</span><span class="p">):</span>
+    <span class="n">event</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"token"</span><span class="p">]</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">Json</span><span class="p">[</span><span class="n">Token</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DoneEvent</span><span class="p">(</span><span class="n">SSEEvent</span><span class="p">):</span>
+    <span class="n">event</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span>
+
+
+<span class="n">BuildEvent</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">TokenEvent</span> <span class="o">|</span> <span class="n">DoneEvent</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">discriminator</span><span class="o">=</span><span class="s2">"event"</span><span class="p">)]</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/builds/</span><span class="si">{build_id}</span><span class="s2">/events"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">())</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_events</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Stream</span><span class="p">[</span><span class="n">BuildEvent</span><span class="p">],</span> <span class="n">build_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stream</span><span class="p">[</span><span class="n">BuildEvent</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<p>Without <code>SSEEvent</code>, the items do not have the name of the event. Use it if you need the name.</p>
+<p>FastAPI sends a <code>str</code> that you <code>yield</code> as JSON, so an item of <code>Stream[str]</code> has quotes around it. Yield <code>ServerSentEvent(raw_data=...)</code> in FastAPI to send text without them.</p>
+<p><code>SSE</code> has these options:</p>
+<ul>
+<li><code>sentinel</code>: the data of the event that ends the stream. If the body ends without it, the loop raises <code>StreamIncomplete</code>.</li>
+<li><code>ignore_unknown</code>: skip the events that no member of a discriminated union accepts. Events named <code>error</code> still raise.</li>
+<li><code>allow_json</code>: accept a JSON response too. See <a href="#json-or-events">JSON or events</a>.</li>
+<li><code>max_event_size</code>: the most bytes in one event, 1 MiB by default. A larger event raises <code>EventTooLarge</code>.</li>
+<li><code>read_timeout</code>: the longest time to wait for data, in seconds. The default is the timeout of the client, 5 seconds. Many servers are quiet for longer than that (FastAPI sends a comment every 15 seconds), so set it to suit your server. <code>None</code> means no limit.</li>
+</ul>
+<p>The request has the header <code>Accept: text/event-stream</code>. It replaces an <code>Accept</code> in <code>BaseConfig.headers</code> that does not contain <code>text/event-stream</code>. To send another one, use <code>headers=</code> in the call.</p>
+<p>A response that is not <code>text/event-stream</code> raises <code>UnexpectedContentType</code> when you call the function. An event that does not match the item type raises <code>StreamValidationError</code>, which has the event in <code>.event</code>. All of these exceptions are in <code>clientele.api.exceptions</code>, and are subclasses of <code>StreamError</code>.</p>
+<p>The ID of the last event is in <code>.last_event_id</code> of the stream.</p>
+<h3 id="json-or-events">JSON or events</h3>
+<p>Some endpoints answer the same request with <code>application/json</code> or with <code>text/event-stream</code>. The server chooses. <a href="https://modelcontextprotocol.io/">MCP</a> servers do this. Use <code>allow_json=True</code> to accept both:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">RPCMessage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">jsonrpc</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"2.0"</span><span class="p">]</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/mcp"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="n">allow_json</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">call_mcp</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">RPCMessage</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncStream</span><span class="p">[</span><span class="n">RPCMessage</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">call_mcp</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"jsonrpc"</span><span class="p">:</span> <span class="s2">"2.0"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"tools/list"</span><span class="p">})</span> <span class="k">as</span> <span class="n">messages</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
+</code></pre></div>
+<ul>
+<li>A JSON response gives one item, as if its body was the data of one event. So the code that reads the stream is the same.</li>
+<li>A <code>202 Accepted</code> response without a body gives no items.</li>
+<li>The request has the header <code>Accept: application/json, text/event-stream</code>.</li>
+<li>A JSON response needs no <code>sentinel</code>. <code>max_event_size</code> limits its size.</li>
+</ul>
+<h3 id="reconnection">Reconnection</h3>
+<p>A connection can end before the stream does. Use <code>max_reconnects</code> to connect again and continue after the last event that arrived:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/prices"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="n">SSE</span><span class="p">(</span><span class="n">max_reconnects</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">prices</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Stream</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Stream</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<ul>
+<li><code>max_reconnects</code>: the most tries in a row. The count starts again when the server sends something. <code>None</code> means no limit. The default is <code>0</code>: no reconnection.</li>
+<li><code>reconnect_delay</code>: the seconds to wait before a try, 3 by default. A <code>retry</code> field from the server replaces it. The time doubles for each try in a row, up to 60 seconds.</li>
+</ul>
+<p>The new request is the same, plus the header <code>Last-Event-ID</code> if the server sent an ID. A server that does not use this header can send the same events again.</p>
+<p>Clientele connects again if the connection fails, if nothing arrives within the read timeout, <strong>and if the server closes the connection normally</strong>. This is what browsers do too. So the stream ends only if:</p>
+<ul>
+<li>the <code>sentinel</code> arrives</li>
+<li>the server answers with <code>204 No Content</code></li>
+<li>you close the stream</li>
+<li>the last try fails. The loop then raises the last error, such as <code>StreamConnectionError</code></li>
+</ul>
+<p>Do not use <code>max_reconnects</code> for a stream that ends without a <code>sentinel</code> or a <code>204</code>: it would start again from the beginning.</p>
+<p>While Clientele reconnects, a status of 408, 429 or 5xx counts as a failed try. Another error status, or a wrong content type, raises immediately. The first connection is not tried again: its errors are raised by the call.</p>
+<p>The function must be a <code>GET</code>. Another method could do its work twice, so it raises a <code>TypeError</code> when you define the function. <code>.response</code> of the stream has the status and headers of the newest response.</p>
+<p>To test these functions, see <a href="../api-testing/#streaming-responses">Testing</a>.</p>
 <h2 id="custom-parsing-with-response_parser">Custom Parsing with response_parser</h2>
 <p>You can provide a custom <code>response_parser</code> callback to control how each streamed line is parsed:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
@@ -1542,13 +1865,14 @@
     <span class="p">}</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/logs"</span><span class="p">,</span> <span class="n">streaming_response</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">parse_csv_log</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_logs</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_logs</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">log_entry</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">stream_logs</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">log_entry</span><span class="p">[</span><span class="s1">'timestamp'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">log_entry</span><span class="p">[</span><span class="s1">'message'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<p>The <code>response_parser</code> is called for each non-empty line received from the stream, giving you full control over how the data is transformed before being yielded to your code.</p>
+<p>The <code>response_parser</code> is called for each non-empty line received from the stream. With <code>SSE()</code>, it is called with a <code>ServerSentEvent</code> for each event.</p>
+<p>Return <code>None</code> to skip an item. You can annotate the parser as <code>-&gt; LogEntry | None</code> for a <code>result</code> of <code>AsyncIterator[LogEntry]</code>.</p>
 
 
 
@@ -1597,13 +1921,13 @@
         
         
           
-          <a href="../api-graphql/" class="md-footer__link md-footer__link--next" aria-label="Next: 🧬 GraphQL">
+          <a href="../api-websocket/" class="md-footer__link md-footer__link--next" aria-label="Next: 🔁 WebSockets">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🧬 GraphQL
+                🔁 WebSockets
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1647,7 +1971,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

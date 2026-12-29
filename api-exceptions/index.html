@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../api-graphql/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -745,6 +749,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -831,10 +862,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#when-apiexception-is-raised" class="md-nav__link">
+  <a href="#expected-errors" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When APIException is Raised
+        Expected errors
       </span>
     </span>
   </a>
@@ -842,10 +873,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#catching-apiexception" class="md-nav__link">
+  <a href="#handle-some-status-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Catching APIException
+        Handle some status codes
       </span>
     </span>
   </a>
@@ -853,10 +884,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exception-attributes" class="md-nav__link">
+  <a href="#exceptions-from-streams" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Exception Attributes
+        Exceptions from streams
       </span>
     </span>
   </a>
@@ -864,49 +895,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-scenarios" class="md-nav__link">
+  <a href="#exceptions-from-websockets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Common Scenarios
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Common Scenarios">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#server-error-500" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Server Error (500)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#unexpected-client-error" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Unexpected Client Error
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Best Practices
+        Exceptions from WebSockets
       </span>
     </span>
   </a>
@@ -1018,6 +1010,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1354,10 +1373,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#when-apiexception-is-raised" class="md-nav__link">
+  <a href="#expected-errors" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When APIException is Raised
+        Expected errors
       </span>
     </span>
   </a>
@@ -1365,10 +1384,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#catching-apiexception" class="md-nav__link">
+  <a href="#handle-some-status-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Catching APIException
+        Handle some status codes
       </span>
     </span>
   </a>
@@ -1376,10 +1395,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exception-attributes" class="md-nav__link">
+  <a href="#exceptions-from-streams" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Exception Attributes
+        Exceptions from streams
       </span>
     </span>
   </a>
@@ -1387,49 +1406,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-scenarios" class="md-nav__link">
+  <a href="#exceptions-from-websockets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Common Scenarios
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Common Scenarios">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#server-error-500" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Server Error (500)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#unexpected-client-error" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Unexpected Client Error
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Best Practices
+        Exceptions from WebSockets
       </span>
     </span>
   </a>
@@ -1456,75 +1436,135 @@
   
 
 
-<h1 id="exception-handling">🚨 Exception Handling</h1>
-<p>Clientele will handle unexpected API responses by raising an <code>APIException</code>.</p>
-<h2 id="when-apiexception-is-raised">When APIException is Raised</h2>
-<p>The <code>APIException</code> is raised when the API returns a response code that doesn't match any of the expected response codes defined in the OpenAPI schema for that endpoint.</p>
-<p>Each API function has a mapping of expected response codes to response types. If the actual response code isn't in this mapping, Clientele raises an <code>APIException</code> instead of trying to parse the response.</p>
-<h2 id="catching-apiexception">Catching APIException</h2>
-<p>Import <code>APIException</code> from your client's <code>http</code> module:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">http</span>
+<h1 id="exception-handling">Exception handling</h1>
+<p>A function raises an exception when the API returns a status code that you did not give a type:</p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APIException</code></td>
+<td>The function has a <code>response_map</code>, and the status code is not in it</td>
+</tr>
+<tr>
+<td><code>HTTPStatusError</code></td>
+<td>The function has no <code>response_map</code>, and the status code is 4xx or 5xx</td>
+</tr>
+</tbody>
+</table>
+<p><code>HTTPStatusError</code> is a subclass of <code>APIException</code>, so you can catch both with one <code>except</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIException</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span>
 
 <span class="k">try</span><span class="p">:</span>
     <span class="n">user</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
-<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="c1"># Handle unexpected response</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unexpected status: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Response body: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="exception-attributes">Exception Attributes</h2>
-<p>The <code>APIException</code> provides access to:</p>
 <ul>
-<li><code>response</code>: The raw <code>httpx.Response</code> object for debugging</li>
-<li><code>reason</code>: A string explaining why the exception was raised</li>
+<li><code>reason</code> is a text that says why the exception was raised.</li>
+<li><code>response</code> is the <code>clientele.http.Response</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="n">user</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
-<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reason: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Status: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Headers: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Body: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="common-scenarios">Common Scenarios</h2>
-<h3 id="server-error-500">Server Error (500)</h3>
-<p>If the API returns a 500 error and it's not defined in the schema:</p>
-<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">create_user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">user_data</span><span class="p">)</span>
-<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
-        <span class="c1"># Server error - retry logic</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Server error: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<h3 id="unexpected-client-error">Unexpected Client Error</h3>
-<p>If the API returns an error code you didn't expect:</p>
-<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+<p>A body that does not match the type of <code>result</code> raises <code>pydantic.ValidationError</code>. A failure to connect, or a timeout, raises the exception of the HTTP library.</p>
+<h2 id="expected-errors">Expected errors</h2>
+<p>If you know the body of an error, give it a type in <a href="../api-overview/#handling-multiple-response-bodies-and-status-codes"><code>response_map</code></a>. The function then returns it, and type checkers know about it.</p>
+<p>If a generated client raises <code>APIException</code> for a status code that the API often returns, the OpenAPI schema does not have that status code. Add it to the schema and generate the client again.</p>
+<h2 id="handle-some-status-codes">Handle some status codes</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIException</span>
+
+<span class="k">try</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">delete_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
-<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">403</span><span class="p">:</span>
-        <span class="c1"># Not defined in schema, but API returned it</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Permission denied"</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"User not found"</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="best-practices">Best Practices</h2>
-<ol>
-<li><strong>Always catch APIException</strong> when calling API functions that might return unexpected responses</li>
-<li><strong>Log the full response</strong> for debugging - it contains valuable information</li>
-<li><strong>Check the OpenAPI schema</strong> if you consistently get <code>APIException</code> for a specific endpoint - the schema might be incomplete</li>
-<li><strong>Use pattern matching</strong> (Python 3.10+) for clean error handling:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
-<span class="k">except</span> <span class="n">http</span><span class="o">.</span><span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="k">except</span> <span class="n">APIException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="k">match</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">:</span>
         <span class="k">case</span> <span class="mi">404</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">"User not found"</span><span class="p">)</span>
-        <span class="k">case</span> <span class="mi">500</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Server error"</span><span class="p">)</span>
+        <span class="k">case</span> <span class="mi">403</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Permission denied"</span><span class="p">)</span>
         <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unexpected error: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">raise</span>
 </code></pre></div>
+<p>To send a request again after a 5xx response, use <a href="../api-retries/">retries</a>.</p>
+<h2 id="exceptions-from-streams">Exceptions from streams</h2>
+<p>These exceptions are in <code>clientele.api.exceptions</code>. All of them are subclasses of <code>APIException</code>, and <code>response</code> has the status and headers of the stream.</p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Raised</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HTTPStatusError</code></td>
+<td>by the call</td>
+<td>The status is 3xx, 4xx or 5xx</td>
+</tr>
+<tr>
+<td><code>StreamError</code></td>
+<td></td>
+<td>The base class of the exceptions below</td>
+</tr>
+<tr>
+<td><code>UnexpectedContentType</code></td>
+<td>by the call</td>
+<td>The response of an <code>SSE()</code> function is not <code>text/event-stream</code>. <code>response</code> has the first 4 KiB of the body</td>
+</tr>
+<tr>
+<td><code>StreamValidationError</code></td>
+<td>while you read</td>
+<td>An event does not match the item type. The event is in <code>.event</code>, and the <code>pydantic.ValidationError</code> in <code>.__cause__</code></td>
+</tr>
+<tr>
+<td><code>EventTooLarge</code></td>
+<td>while you read</td>
+<td>An event is larger than <code>SSE(max_event_size=...)</code></td>
+</tr>
+<tr>
+<td><code>LineTooLarge</code></td>
+<td>while you read</td>
+<td>A line of a stream without <code>SSE()</code> is larger than <code>Lines(max_line_size=...)</code></td>
+</tr>
+<tr>
+<td><code>StreamIncomplete</code></td>
+<td>while you read</td>
+<td>The body ended before the sentinel of <code>SSE(sentinel=...)</code></td>
+</tr>
+<tr>
+<td><code>StreamConnectionError</code></td>
+<td>while you read</td>
+<td>The connection failed. The exception from the HTTP library is in <code>.__cause__</code></td>
+</tr>
+<tr>
+<td><code>StreamTimeout</code></td>
+<td>while you read</td>
+<td>Nothing arrived within the read timeout. A subclass of <code>StreamConnectionError</code></td>
+</tr>
+</tbody>
+</table>
+<p>A failure to connect, before the response starts, raises the exception of the HTTP library from the call. A line that does not match the item type of a stream without <code>SSE()</code> raises <code>pydantic.ValidationError</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">exceptions</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">build_events</span><span class="p">(</span><span class="n">build_id</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="k">as</span> <span class="n">events</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">exceptions</span><span class="o">.</span><span class="n">StreamConnectionError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"The connection was lost"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">exceptions</span><span class="o">.</span><span class="n">StreamError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span>
+</code></pre></div>
+<p>The stream is closed after each of these exceptions. The items before it are valid.</p>
+<h2 id="exceptions-from-websockets">Exceptions from WebSockets</h2>
+<p><code>WebSocketClosed</code>, <code>WebSocketConnectionError</code> and <code>WebSocketValidationError</code> are subclasses of <code>WebSocketError</code>, which is an <code>APIException</code>. See <a href="../api-websocket/#errors">WebSockets</a>.</p>
 
 
 
@@ -1623,7 +1663,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

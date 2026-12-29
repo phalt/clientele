@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../openapi-cli/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -740,6 +744,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -883,6 +914,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1173,15 +1231,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-scaffold-the-client" class="md-nav__link">
+  <a href="#step-2-generate-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 2: Scaffold the Client
+        Step 2: Generate the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 2: Scaffold the Client">
+    <nav class="md-nav" aria-label="Step 2: Generate the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1201,22 +1259,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-use-the-scaffolded-client" class="md-nav__link">
+  <a href="#step-3-use-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 3: Use the scaffolded Client
+        Step 3: Use the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 3: Use the scaffolded Client">
+    <nav class="md-nav" aria-label="Step 3: Use the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage Example
+        Example
       </span>
     </span>
   </a>
@@ -1224,10 +1282,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#async-usage-example" class="md-nav__link">
+  <a href="#async-example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async usage Example
+        Async example
       </span>
     </span>
   </a>
@@ -1312,10 +1370,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
+  <a href="#keep-the-client-up-to-date" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Best Practices
+        Keep the client up to date
       </span>
     </span>
   </a>
@@ -1510,15 +1568,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-scaffold-the-client" class="md-nav__link">
+  <a href="#step-2-generate-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 2: Scaffold the Client
+        Step 2: Generate the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 2: Scaffold the Client">
+    <nav class="md-nav" aria-label="Step 2: Generate the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1538,22 +1596,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-use-the-scaffolded-client" class="md-nav__link">
+  <a href="#step-3-use-the-client" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Step 3: Use the scaffolded Client
+        Step 3: Use the client
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 3: Use the scaffolded Client">
+    <nav class="md-nav" aria-label="Step 3: Use the client">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage-example" class="md-nav__link">
+  <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage Example
+        Example
       </span>
     </span>
   </a>
@@ -1561,10 +1619,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#async-usage-example" class="md-nav__link">
+  <a href="#async-example" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async usage Example
+        Async example
       </span>
     </span>
   </a>
@@ -1649,10 +1707,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
+  <a href="#keep-the-client-up-to-date" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Best Practices
+        Keep the client up to date
       </span>
     </span>
   </a>
@@ -1690,11 +1748,9 @@
   
 
 
-<h1 id="using-clientele-with-fastapi">⚡️ Using Clientele with FastAPI</h1>
-<p>This guide shows you how to scaffold a Python client for a FastAPI application using Clientele.</p>
-<blockquote>
-<p><strong>💡 Working Example</strong>: See a real FastAPI application with code examples from this guide in <a href="https://github.com/phalt/clientele/tree/main/server_examples/fastapi"><code>server_examples/fastapi/</code></a></p>
-</blockquote>
+<h1 id="using-clientele-with-fastapi">Using Clientele with FastAPI</h1>
+<p>Generate a Python client for a FastAPI application with Clientele.</p>
+<p>A working FastAPI application with the code from this guide is in <a href="https://github.com/phalt/clientele/tree/main/server_examples/fastapi"><code>server_examples/fastapi/</code></a>.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li>A FastAPI application with API endpoints</li>
@@ -1708,23 +1764,22 @@
 <div class="highlight"><pre><span></span><code>http://localhost:8000/openapi.json
 </code></pre></div>
 <h3 id="downloading-the-schema">Downloading the Schema</h3>
-<p>You can either:</p>
-<p><strong>Option A: Use the URL directly</strong> (if the API is accessible):</p>
+<p>Use the URL if you can open it from your computer:</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<p><strong>Option B: Download the schema file first</strong>:</p>
+<p>Or download the schema first:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8000/openapi.json<span class="w"> </span>&gt;<span class="w"> </span>openapi.json
 clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<h2 id="step-2-scaffold-the-client">Step 2: Scaffold the Client</h2>
+<h2 id="step-2-generate-the-client">Step 2: Generate the client</h2>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h3 id="async-client">Async Client</h3>
 <p>If your FastAPI app uses async endpoints and you want an async client:</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>http://localhost:8000/openapi.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
 </code></pre></div>
-<h2 id="step-3-use-the-scaffolded-client">Step 3: Use the scaffolded Client</h2>
-<h3 id="usage-example">Usage Example</h3>
+<h2 id="step-3-use-the-client">Step 3: Use the client</h2>
+<h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="c1"># Call a simple GET endpoint</span>
@@ -1744,7 +1799,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
     <span class="k">case</span> <span class="n">schemas</span><span class="o">.</span><span class="n">HTTPValidationError</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Validation error: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<h3 id="async-usage-example">Async usage Example</h3>
+<h3 id="async-example">Async example</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_async_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">client</span><span class="p">,</span> <span class="n">schemas</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">():</span>
@@ -1786,13 +1841,13 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <h2 id="authentication">Authentication</h2>
 <p>See <a href="../api-authentication/">api authentication</a>.</p>
 <h2 id="path-and-query-parameters">Path and Query Parameters</h2>
-<p>FastAPI's path and query parameters are automatically converted to function arguments:</p>
-<p><strong>FastAPI Endpoint</strong></p>
+<p>FastAPI's path and query parameters become function arguments:</p>
+<p>FastAPI endpoint:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">include_posts</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"user_id"</span><span class="p">:</span> <span class="n">user_id</span><span class="p">,</span> <span class="s2">"include_posts"</span><span class="p">:</span> <span class="n">include_posts</span><span class="p">}</span>
 </code></pre></div>
-<p><strong>Client Usage</strong></p>
+<p>Client:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Required path parameter, optional query parameter</span>
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_users_user_id_get</span><span class="p">(</span>
     <span class="n">user_id</span><span class="o">=</span><span class="mi">123</span><span class="p">,</span>
@@ -1801,7 +1856,7 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 </code></pre></div>
 <h2 id="response-models">Response Models</h2>
 <p>FastAPI's response models become Pydantic schemas in the client:</p>
-<p><strong>FastAPI Endpoint</strong></p>
+<p>FastAPI endpoint:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -1813,19 +1868,13 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">User</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">user_id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Alice"</span><span class="p">,</span> <span class="n">email</span><span class="o">=</span><span class="s2">"alice@example.com"</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>Generated Client Usage</strong></p>
+<p>Client:</p>
 <div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_user_users_user_id_get</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
 <span class="c1"># response is typed as schemas.User</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="best-practices">Best Practices</h2>
-<ol>
-<li><strong>Use custom operationId</strong> values for cleaner function names</li>
-<li><strong>Keep schemas in sync</strong> by regenerating after API changes</li>
-<li><strong>Version your generated client</strong> in git to track changes</li>
-<li><strong>Test thoroughly</strong> after regenerating</li>
-<li><strong>Use the same Python version</strong> for both API and client when possible</li>
-</ol>
+<h2 id="keep-the-client-up-to-date">Keep the client up to date</h2>
+<p>Commit the generated client to git. When the API changes, run <code>start-api</code> again with <code>--regen</code> and review the diff.</p>
 <h2 id="next-steps">Next Steps</h2>
 <ul>
 <li><a href="../api-authentication/">Configure authentication</a></li>
@@ -1929,7 +1978,8 @@ clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class=
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../api-async/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -699,27 +703,32 @@
   <a href="#bearer-token" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Bearer Token
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Bearer Token">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#http-basic-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HTTP Basic Authentication
+        Bearer token
       </span>
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#http-basic-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTP Basic authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#different-credentials-for-one-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Different credentials for one call
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -801,6 +810,33 @@
     
   
   🌊 Streaming
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
 
     
   </span>
@@ -963,6 +999,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1302,27 +1365,32 @@
   <a href="#bearer-token" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Bearer Token
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Bearer Token">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#http-basic-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HTTP Basic Authentication
+        Bearer token
       </span>
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#http-basic-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTP Basic authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#different-credentials-for-one-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Different credentials for one call
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -1346,31 +1414,40 @@
   
 
 
-<h1 id="authentication">🔐 Authentication</h1>
-<p>Clientele API supports multiple authentication methods through the client configuration.</p>
-<h2 id="bearer-token">Bearer Token</h2>
-<p>Bearer token authentication can be configured by adding an <code>Authorization</code> header.</p>
-<p><strong>Configuration:</strong></p>
-<div class="highlight"><pre><span></span><code><span class="c1"># config.py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
+<h1 id="authentication">Authentication</h1>
+<h2 id="bearer-token">Bearer token</h2>
+<p>Send an <code>Authorization</code> header with every request:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">):</span>
-    <span class="o">...</span>
-    <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"MY_SECRET_TOKEN"</span><span class="p">}</span>
-    <span class="o">...</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 </code></pre></div>
-<h3 id="http-basic-authentication">HTTP Basic Authentication</h3>
-<p>Basic authentication can be configured using <a href="https://www.python-httpx.org/advanced/authentication/#basic-authentication">httpx.Auth</a>:</p>
-<p><strong>Configuration:</strong></p>
-<div class="highlight"><pre><span></span><code><span class="c1"># config.py</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">my_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">AUTH_TOKEN</span>
+<p>An API key in a header, such as <code>X-API-Key</code>, works in the same way.</p>
+<p>To keep the token out of your code, read it from the environment. <code>BaseConfig</code> reads the <code>HEADERS</code> variable as JSON:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">HEADERS</span><span class="o">=</span><span class="s1">'{"Authorization": "Bearer my-token"}'</span>
+</code></pre></div>
+<p>See <a href="../api-configuration/">Configuration</a> for how to add a prefix to the variable names.</p>
+<h2 id="http-basic-authentication">HTTP Basic authentication</h2>
+<p><code>BaseConfig</code> has no option for this. Give <code>auth</code> to the HTTP backend:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpxHTTPBackend</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">):</span>
-    <span class="o">...</span>
-    <span class="n">auth</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">BasicAuth</span><span class="p">(</span><span class="s2">"username"</span><span class="p">,</span> <span class="s2">"password"</span><span class="p">)</span>
-    <span class="o">...</span>
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">HttpxHTTPBackend</span><span class="p">(</span>
+    <span class="n">client_options</span><span class="o">=</span><span class="p">{</span><span class="s2">"base_url"</span><span class="p">:</span> <span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="s2">"auth"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"username"</span><span class="p">,</span> <span class="s2">"password"</span><span class="p">)},</span>
+<span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">))</span>
+</code></pre></div>
+<p><code>auth</code> also accepts an <a href="https://www.python-httpx.org/advanced/authentication/"><code>httpx2.Auth</code></a> object, for other types of authentication. A backend that you make yourself does not read <code>BaseConfig</code>, so put the timeout and other options in <code>client_options</code> too.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clients generated before 2.0.0</p>
+<p>Their <code>config.py</code> still declares <code>auth</code>, <code>limits</code>, <code>proxies</code>, <code>transport</code> and <code>cookies</code>. Clientele has ignored these since 2.0.0. Set them in <code>client_options</code>, as above. httpx2 calls the proxy option <code>proxy</code>.</p>
+</div>
+<h2 id="different-credentials-for-one-call">Different credentials for one call</h2>
+<p>Pass <code>headers</code> when you call the function. They replace headers of the client that have the same name. Type checkers report this argument, because it is not in the signature:</p>
+<div class="highlight"><pre><span></span><code><span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer another-token"</span><span class="p">})</span>
 </code></pre></div>
 
 
@@ -1470,7 +1547,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

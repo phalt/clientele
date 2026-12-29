@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../install/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -621,10 +625,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#return-value-independence" class="md-nav__link">
+  <a href="#return-value" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Return value independence
+        Return value
       </span>
     </span>
   </a>
@@ -689,10 +693,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#multi-status-example-with-post" class="md-nav__link">
+  <a href="#one-type-for-many-status-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Multi-status example with POST
+        One type for many status codes
       </span>
     </span>
   </a>
@@ -925,6 +929,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -1068,6 +1099,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1437,10 +1495,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#return-value-independence" class="md-nav__link">
+  <a href="#return-value" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Return value independence
+        Return value
       </span>
     </span>
   </a>
@@ -1505,10 +1563,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#multi-status-example-with-post" class="md-nav__link">
+  <a href="#one-type-for-many-status-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Multi-status example with POST
+        One type for many status codes
       </span>
     </span>
   </a>
@@ -1556,11 +1614,10 @@
   
 
 
-<h1 id="documentation">📕 Documentation</h1>
+<h1 id="documentation">Documentation</h1>
 <h2 id="http-get-example">HTTP GET example</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">)</span>
 
@@ -1575,13 +1632,12 @@
 
 <span class="n">user</span> <span class="o">=</span> <span class="n">get_user</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 </code></pre></div>
-<p>How Clientele works:</p>
+<p>How it works:</p>
 <ul>
 <li>Path parameters inside <code>{}</code> are filled from the function arguments (e.g. <code>user_id</code>).</li>
 <li>Any remaining keyword arguments (like <code>include_details</code> above) become query parameters, but you can also provide a dict function parameter <code>query={...}</code> instead.</li>
-<li>The <strong><code>result</code> parameter is mandatory</strong> and its type annotation (<code>User</code>) drives response parsing.</li>
-<li>Your function is injected with the <code>result</code> parameter - this is the response payload hydrated into your <code>result</code> parameter's type. Callers never supply it; Clientele injects it after the HTTP response arrives.</li>
-<li>The function's return value is independent - you can return the result directly, transform it, or return something completely different.</li>
+<li><code>result</code> is required. Its annotation (<code>User</code>) is the type of the response body. Callers never pass it: Clientele fills it when the response arrives.</li>
+<li>The function can return the result, or anything else. See <a href="#return-value">Return value</a>.</li>
 </ul>
 <h2 id="http-post-example">HTTP POST example</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
@@ -1599,7 +1655,7 @@
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">CreateUserRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">CreateUserRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="n">user</span> <span class="o">=</span> <span class="n">create_user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">CreateUserRequest</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Ada"</span><span class="p">))</span>
@@ -1613,19 +1669,19 @@
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_user_with_dict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">UserDict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">CreateUserRequestDict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UserDict</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_user_with_dict</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">UserDict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">CreateUserRequestDict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UserDict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="c1"># Pass dict directly - no instantiation needed</span>
 <span class="n">user</span> <span class="o">=</span> <span class="n">create_user_with_dict</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ada"</span><span class="p">})</span>
 </code></pre></div>
-<p>How body-based methods (POST, PUT, PATCH, DELETE) work with Clientele:</p>
+<p>How request bodies work (POST, PUT, PATCH and DELETE):</p>
 <ul>
-<li>The request body must be supplied via the <code>data</code> keyword argument.</li>
+<li>Pass the request body as the <code>data</code> keyword argument.</li>
 <li>The <code>data</code> parameter can be a Pydantic model or a TypedDict.</li>
-<li>For Pydantic models, the data is validated and serialized to JSON automatically.</li>
-<li>For TypedDict, the data is sent as-is (because TypedDict provides type hints without runtime validation).</li>
-<li>The <strong><code>result</code> parameter is mandatory</strong> and determines how the response is parsed.</li>
+<li>For Pydantic models, the data is validated and sent as JSON.</li>
+<li>For TypedDict, the data is sent as it is, without validation.</li>
+<li>On Python 3.11, import <code>TypedDict</code> from <code>typing_extensions</code> if you nest it in another type, such as <code>result: list[UserDict]</code>. Pydantic does not support <code>typing.TypedDict</code> there before Python 3.12.</li>
 </ul>
 <h2 id="put-patch-and-delete-examples">PUT, PATCH, and DELETE examples</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
@@ -1656,7 +1712,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">patch_user_name</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">PatchNameUser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 
-<span class="n">patched</span> <span class="o">=</span> <span class="n">patch_user_name</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">PatchUserName</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"New Name"</span><span class="p">))</span>
+<span class="n">patched</span> <span class="o">=</span> <span class="n">patch_user_name</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">PatchNameUser</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"New Name"</span><span class="p">))</span>
 
 <span class="c1"># DELETE that returns an empty response body</span>
 <span class="nd">@client</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
@@ -1665,8 +1721,8 @@
 
 <span class="n">delete_user</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="return-value-independence">Return value independence</h2>
-<p>The <code>result</code> parameter defines <strong>what response you get from the API</strong>, but your function's return value is independent. This gives you flexibility:</p>
+<h2 id="return-value">Return value</h2>
+<p><code>result</code> is what the API returns. Your function can return something else:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Return the result directly (most common)</span>
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
@@ -1684,30 +1740,29 @@
     <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="s2">"success"</span>
 </code></pre></div>
 <h2 id="injected-parameters">Injected parameters</h2>
-<p>Clientele will inject the following parameters into your function once an http response is returned:</p>
+<p>Clientele passes these parameters to your function when the response arrives:</p>
 <ul>
-<li><code>result</code>: an instance of the type specified in the <code>result</code> parameter annotation. This parameter is <strong>mandatory</strong> and its type annotation determines how the response is parsed. Can be a Pydantic model or a TypedDict.</li>
-<li><code>response</code>: the <code>httpx.Response</code> - useful for logging, debugging etc. (optional)</li>
+<li><code>result</code> (required): the response body, as the type in its annotation.</li>
+<li><code>response</code> (optional): the <code>clientele.http.Response</code>, for its status, headers and raw body.</li>
 </ul>
-<p><strong>Both <code>result</code> and <code>response</code> must be declared first in your function signature</strong>, before any caller-supplied parameters (path params, query params, <code>data</code>).</p>
-<p>For a full explanation of why this constraint exists, how Clientele hides these parameters from callers and type checkers, and how to configure mypy support, see <a href="../injected-parameters/">Injected parameters &amp; typing</a>.</p>
+<p>Put <code>result</code> first in the signature, then <code>response</code>, then the parameters that callers pass. For the reason, and for the mypy plugin, see <a href="../injected-parameters/">Injected parameters &amp; typing</a>.</p>
 <h2 id="response-parsing-rules">Response parsing rules</h2>
 <ul>
 <li>If the response has a JSON content type, the payload is decoded from JSON.</li>
 <li>If the response type is not JSON then a <code>str</code> is returned.</li>
 <li>Empty body responses return <code>None</code>.</li>
-<li>The <code>result</code> parameter's type annotation drives response data validation. Pydantic models use <code>model_validate</code> for runtime validation, while TypedDict provides type hints without runtime validation.</li>
+<li>A Pydantic model in the annotation of <code>result</code> validates the data. A TypedDict gives type hints only.</li>
 </ul>
 <h2 id="custom-response-parsing">Custom response parsing</h2>
 <ul>
-<li>You can provide a callable <code>response_parser</code> to the decorator to handle your own response parsing.</li>
-<li><code>response_parser</code> will receive the <code>httpx.Response</code> object.</li>
-<li>The return type of the <code>response_parser</code> <strong>must</strong> match the type of the <code>result</code> parameter.</li>
-<li>You cannot provide <code>response_parser</code> and <code>response_mapping</code> (see below) at the same time.</li>
+<li>Pass a function as <code>response_parser</code> to parse the response yourself.</li>
+<li>It gets the <code>clientele.http.Response</code>.</li>
+<li>Its return type must match the type of <code>result</code>.</li>
+<li>You can't use <code>response_parser</code> and <code>response_map</code> (see below) together.</li>
 </ul>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:8000"</span><span class="p">)</span>
@@ -1717,18 +1772,17 @@
     <span class="n">other_value</span><span class="p">:</span> <span class="nb">str</span>
 
 <span class="c1"># A custom handler for parsing the response</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">custom_parser</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CustomResponseParserResponse</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">custom_parser</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CustomResponseParserResponse</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">CustomResponseParserResponse</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">data</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">other_value</span><span class="o">=</span><span class="s2">"other value"</span><span class="p">)</span>
 
-<span class="c1"># Annotate the decorate to use, `result` type must match</span>
+<span class="c1"># The type of `result` must match</span>
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">,</span> <span class="n">response_parser</span><span class="o">=</span><span class="n">custom_parser</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user_custom_response</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">CustomResponseParserResponse</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">other_value</span>
 </code></pre></div>
 <h2 id="handling-multiple-response-bodies-and-status-codes">Handling multiple response bodies and status codes</h2>
-<p>Real APIs often return different response models based on the HTTP status code. This is also a common feature of OpenAPI schemas.</p>
-<p>The <code>response_map</code> parameter allows you to map status codes to specific Pydantic models or TypedDict classes, enabling proper type handling for success and error responses.</p>
+<p>An API often returns a different body for each status code. Use <code>response_map</code> to give each status code its own type:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
 
@@ -1757,7 +1811,7 @@
 <span class="k">match</span> <span class="n">user</span><span class="p">:</span>
     <span class="k">case</span> <span class="n">User</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found user: </span><span class="si">{</span><span class="n">user</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">case</span> <span class="n">NotFoundError</span><span class="p">()</span> <span class="p">:</span>
+    <span class="k">case</span> <span class="n">NotFoundError</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">user</span><span class="o">.</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># For unexpected status codes, clientele.api.APIException is raised</span>
@@ -1768,15 +1822,14 @@
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reason: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="response_map-requirements"><code>response_map</code> requirements</h3>
-<ol>
-<li><strong>Keys must be valid HTTP status codes</strong>: Use the <code>codes</code> enum from <code>clientele.api</code> for reference, or any standard HTTP status code integers (100-599).</li>
-<li><strong>Values must be Pydantic models or TypedDict</strong>: Each value must be a <code>BaseModel</code> subclass or a <code>TypedDict</code> class, or <code>None</code> for a status code with no response body (e.g. <code>{204: None, 403: ErrorResponse}</code>). A <code>None</code> status code returns <code>None</code> without validating the body.</li>
-<li><strong>Result parameter type must include all models</strong>: The <code>result</code> parameter's type annotation must be a Union containing all the Pydantic models or TypedDict classes used in <code>response_map</code>, plus <code>None</code> if any value is <code>None</code> (e.g. <code>result: ErrorResponse | None</code>).</li>
-<li><strong>Unexpected status codes raise <code>APIException</code></strong>: If the server returns a status code not in the <code>response_map</code>, an <code>APIException</code> is raised with details about the unexpected status.</li>
-<li><strong>Precedence</strong>: If <code>response_map</code> provides a model for the actual HTTP status code, that model is used. Otherwise, the <code>result</code> parameter annotation is used as the default for 2xx responses.</li>
-</ol>
-<h4 id="multi-status-example-with-post">Multi-status example with POST</h4>
-<p>If multiple statuses return the same response it is easy enough to extend the map:</p>
+<ul>
+<li>Each key is an HTTP status code: a number, or a member of <code>clientele.api.codes</code>.</li>
+<li>Each value is a Pydantic model, a TypedDict or a union of models. Use <code>None</code> for a status code without a body, e.g. <code>{204: None, 403: ErrorResponse}</code>.</li>
+<li>The annotation of <code>result</code> is a union of all the types in the map, with <code>None</code> if the map has it.</li>
+<li>A status code that is not in the map raises <code>APIException</code>. This includes 2xx status codes, so put the success response in the map too.</li>
+</ul>
+<h4 id="one-type-for-many-status-codes">One type for many status codes</h4>
+<p>More than one status code can have the same type:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
     <span class="s2">"/users"</span><span class="p">,</span>
     <span class="n">response_map</span><span class="o">=</span><span class="p">{</span>
@@ -1786,12 +1839,12 @@
     <span class="p">}</span>
 <span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span>
-    <span class="n">result</span><span class="p">:</span> <span class="n">User</span> <span class="o">|</span> <span class="n">ValidationError</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">User</span>
+    <span class="n">result</span><span class="p">:</span> <span class="n">User</span> <span class="o">|</span> <span class="n">ValidationError</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">CreateUserRequest</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span> <span class="o">|</span> <span class="n">ValidationError</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="c1"># Handle different responses</span>
-<span class="n">response</span> <span class="o">=</span> <span class="n">create_user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">User</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Alice"</span><span class="p">))</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">create_user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">CreateUserRequest</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Alice"</span><span class="p">))</span>
 <span class="k">match</span> <span class="n">response</span><span class="p">:</span>
     <span class="k">case</span> <span class="n">User</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Created user </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -1799,7 +1852,7 @@
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Validation failed: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">errors</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="connection-persistence">Connection persistence</h2>
-<p>Clientele API will generate a singleton instance for the async and sync http clients. When you import the module and issue multiple function calls it will use the same http connection.</p>
+<p>Each <code>APIClient</code> keeps one sync and one async HTTP client open, so calls to the same server can use the same connection. Close them with <code>client.close()</code> or <code>await client.aclose()</code>.</p>
 
 
 
@@ -1898,7 +1951,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../injected-parameters/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -740,6 +744,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -883,6 +914,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1095,10 +1153,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#asyncio" class="md-nav__link">
+  <a href="#async" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async.io
+        Async
       </span>
     </span>
   </a>
@@ -1410,10 +1468,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#asyncio" class="md-nav__link">
+  <a href="#async" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Async.io
+        Async
       </span>
     </span>
   </a>
@@ -1479,27 +1537,26 @@
 
 
 <h1 id="client-creator">🏗️ Client creator</h1>
-<p>Clientele can build a project template for an API Client.</p>
-<p>It can also generate functions and models from an OpenAPI schema.</p>
+<p><code>clientele start-api</code> generates an API client from an OpenAPI schema, or an empty project to fill in yourself. It needs the <code>cli</code> extra: <code>uv add "clientele[cli]"</code>.</p>
+<p>The schema must be OpenAPI 3.0 or later. For Swagger 2.0, convert the schema to OpenAPI 3 first, or <code>start-api</code> stops with exit code 1.</p>
 <h2 id="basic-project-template">Basic project template</h2>
-<p>To create a new clientele API client project just use the <code>start-api</code> command:</p>
+<p>Without a schema, <code>start-api</code> creates an empty project:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>clientele<span class="w"> </span>start-api<span class="w"> </span>-o<span class="w"> </span>path/to/my_client
 </code></pre></div>
 <p><img alt="clientele start-api creating a basic API client project" src="../clientele_start_api_basic.svg" /></p>
-<p>This will create a new directory with the following file stucture:</p>
+<p>The new directory has these files:</p>
 <div class="highlight"><pre><span></span><code>my_client/
-<span class="w">    </span>config.py.<span class="w">  </span><span class="c1"># Client configuration</span>
+<span class="w">    </span>config.py<span class="w">   </span><span class="c1"># Client configuration</span>
 <span class="w">    </span>client.py<span class="w">   </span><span class="c1"># API client functions</span>
 <span class="w">    </span>schemas.py<span class="w">  </span><span class="c1"># API models</span>
 <span class="w">    </span>MANIFEST.md<span class="w"> </span><span class="c1"># Information about the project</span>
 </code></pre></div>
-<p>The only code within these files will be a simple configuration set up and some basic imports.</p>
+<p>The files have only the configuration and some imports.</p>
 <h2 id="openapi-project-template">OpenAPI project template</h2>
-<p>The <code>start-api</code> command can also be used to scaffold an entire API client integration using an OpenAPI schema.</p>
-<p>If you provide a schema then the <code>start-api</code> command will generate the same project structure and it will also include:</p>
+<p>With a schema, the project also has:</p>
 <ul>
-<li>All available operations in the <code>operations</code> of the OpenAPI spec as fully typed, decorated functions.</li>
-<li>All available models in the <code>schemas</code> of the OpenAPI spec as Pyantic models.</li>
+<li>a typed, decorated function for each operation</li>
+<li>a Pydantic model for each schema</li>
 </ul>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://raw.githubusercontent.com/phalt/clientele/main/example_openapi_specs/best.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
@@ -1510,11 +1567,11 @@
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-u<span class="w"> </span>https://raw.githubusercontent.com/phalt/clientele/main/example_openapi_specs/best.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
 <h3 id="from-a-file">From a file</h3>
-<p>Alternatively you can provide a local file using the <code>-f</code> or <code>--file</code> argument.</p>
+<p>Use the <code>-f</code> or <code>--file</code> argument.</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/
 </code></pre></div>
-<h3 id="asyncio">Async.io</h3>
-<p>If you prefer an <a href="https://docs.python.org/3/library/asyncio.html">asyncio</a> client, just pass <code>--asyncio</code> to your command.</p>
+<h3 id="async">Async</h3>
+<p>Add <code>--asyncio</code> to generate <code>async def</code> functions.</p>
 <div class="highlight"><pre><span></span><code>clientele<span class="w"> </span>start-api<span class="w"> </span>-f<span class="w"> </span>path/to/file.json<span class="w"> </span>-o<span class="w"> </span>my_client/<span class="w"> </span>--asyncio
 </code></pre></div>
 <h3 id="environment-variable-prefix">Environment variable prefix</h3>
@@ -1640,7 +1697,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

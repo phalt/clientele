@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,17 +14,18 @@
       
       
       
+      
         <link rel="prev" href="../api-testing/">
       
       
-        <link rel="next" href="../injected-parameters/">
+        <link rel="next" href="../api-llm-tools/">
       
       
         
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -745,6 +749,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -986,6 +1017,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1378,9 +1436,8 @@
   
 
 
-<h1 id="direct-requests">🎯 Direct requests</h1>
-<p>Clientele allows you to make direct requests without decorating functions.</p>
-<p>This approach is useful if you want to make ad-hoc requests but still want the data validation and response hydration.</p>
+<h1 id="direct-requests">Direct requests</h1>
+<p>Use <code>client.request</code> to send a request without a decorated function. The response is still validated.</p>
 <h2 id="get-requests">GET requests</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
@@ -1400,8 +1457,9 @@
 <span class="p">)</span>
 </code></pre></div>
 <ul>
-<li>The <code>response_map</code> parameter is required</li>
-<li>Additional kwargs are mapped to the path parameter</li>
+<li><code>response_map</code> is required.</li>
+<li>Other keyword arguments, such as <code>pokemon_id</code>, fill the path.</li>
+<li>Use <code>query={...}</code> for query parameters.</li>
 </ul>
 <h2 id="post-requests">POST requests</h2>
 <div class="highlight"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
@@ -1412,20 +1470,12 @@
 <span class="p">)</span>
 </code></pre></div>
 <h2 id="async">Async</h2>
-<p>The <code>arequest</code> method provides an identical interface but in an async context.</p>
+<p><code>await client.arequest(...)</code> takes the same arguments.</p>
 <h2 id="trade-offs">Trade-offs</h2>
-<p>This approach is intended for smaller ad-hoc requests.</p>
-<p>This approach misses all of the benefits of binding to a decorated function:</p>
+<p>Use this for one-off requests. For the operations that your code calls often, write a decorated function:</p>
 <ul>
-<li>Strongly typed inputs for input parameters</li>
-<li>An abstract functional interface to the API</li>
-<li>Streaming responses are not supported</li>
-</ul>
-<p>This approach still retains:</p>
-<ul>
-<li>Strongly typed responses</li>
-<li>Data validation on the responses</li>
-<li>Hydration of the responses</li>
+<li>Type checkers can't check the path and query arguments of a direct request, or the type that it returns.</li>
+<li>Direct requests can't stream a response.</li>
 </ul>
 
 
@@ -1475,13 +1525,13 @@
         
         
           
-          <a href="../injected-parameters/" class="md-footer__link md-footer__link--next" aria-label="Next: 💉 Injected parameters &amp; typing">
+          <a href="../api-llm-tools/" class="md-footer__link md-footer__link--next" aria-label="Next: 🤖 LLM tools">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                💉 Injected parameters & typing
+                🤖 LLM tools
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1525,7 +1575,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

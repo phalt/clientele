@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../api-http-backends/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -750,10 +754,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Quick Start
+        Options
       </span>
     </span>
   </a>
@@ -761,10 +765,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#set-the-cache-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        How It Works
+        Set the cache key
       </span>
     </span>
   </a>
@@ -772,133 +776,55 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
+  <a href="#turn-the-cache-off" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Configuration
+        Turn the cache off
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Configuration">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-cache-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change the cache backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-cache-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write a cache backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-default-key-is-made" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How the default key is made
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How the default key is made">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-ttl-time-to-live" class="md-nav__link">
+  <a href="#credentials-that-are-not-in-the-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Basic TTL (Time-To-Live)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom-cache-keys" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Cache Keys
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#conditional-caching" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Conditional Caching
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Backend
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#async-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Async Support
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cache-key-generation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Cache Key Generation
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Cache Key Generation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#excluded-parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Excluded Parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#writing-a-custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Writing a Custom Backend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Writing a Custom Backend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#redis-backend-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Redis Backend example
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#using-your-custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Using Your Custom Backend
+        Credentials that are not in the key
       </span>
     </span>
   </a>
@@ -934,6 +860,33 @@
     
   
   🌊 Streaming
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
 
     
   </span>
@@ -1096,6 +1049,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1432,10 +1412,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Quick Start
+        Options
       </span>
     </span>
   </a>
@@ -1443,10 +1423,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#set-the-cache-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        How It Works
+        Set the cache key
       </span>
     </span>
   </a>
@@ -1454,133 +1434,55 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
+  <a href="#turn-the-cache-off" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Configuration
+        Turn the cache off
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Configuration">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-cache-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change the cache backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-cache-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write a cache backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-default-key-is-made" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How the default key is made
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How the default key is made">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-ttl-time-to-live" class="md-nav__link">
+  <a href="#credentials-that-are-not-in-the-key" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Basic TTL (Time-To-Live)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom-cache-keys" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Cache Keys
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#conditional-caching" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Conditional Caching
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Backend
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#async-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Async Support
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cache-key-generation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Cache Key Generation
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Cache Key Generation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#excluded-parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Excluded Parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#writing-a-custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Writing a Custom Backend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Writing a Custom Backend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#redis-backend-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Redis Backend example
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#using-your-custom-backend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Using Your Custom Backend
+        Credentials that are not in the key
       </span>
     </span>
   </a>
@@ -1612,143 +1514,121 @@
   
 
 
-<h1 id="caching">💾 Caching</h1>
-<p>Clientele provides built-in support for caching HTTP GET requests using the <code>@memoize</code> decorator.</p>
-<h2 id="quick-start">Quick Start</h2>
+<h1 id="caching">Caching</h1>
+<p>Put <code>@cache.memoize</code> above <code>@client.get</code> to cache the result of a function:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">)</span>
 
-<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>  <span class="c1"># Cache for 5 minutes</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+
+<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>  <span class="c1"># 5 minutes</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 
-<span class="c1"># First call - hits the API</span>
-<span class="n">user</span> <span class="o">=</span> <span class="n">get_user</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
 
-<span class="c1"># Second call - returns cached result</span>
-<span class="n">user</span> <span class="o">=</span> <span class="n">get_user</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>  <span class="c1"># No HTTP request made!</span>
+<span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>  <span class="c1"># Sends a request</span>
+<span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>  <span class="c1"># Returns the cached result</span>
 </code></pre></div>
-<h2 id="how-it-works">How It Works</h2>
-<p>The <code>@memoize</code> decorator:</p>
-<ol>
-<li><strong>Extracts request context</strong> from the underlying <code>@client.get()</code> decorator</li>
-<li><strong>Generates cache keys</strong> from the HTTP method, path template, and function parameters</li>
-<li><strong>Checks the cache</strong> before executing the HTTP request</li>
-<li><strong>Stores results</strong> with optional TTL (time-to-live) expiration</li>
-<li><strong>Respects LRU eviction</strong> when the cache reaches its maximum size</li>
-</ol>
+<p>It works in the same way on <code>async def</code> functions.</p>
 <div class="admonition warning">
-<p class="admonition-title">GET Requests Only</p>
-<p>Only use <code>@memoize</code> with GET requests (idempotent operations). POST/PUT/PATCH/DELETE should <strong>not</strong> be cached as they modify server state.</p>
+<p class="admonition-title">Only cache GET requests</p>
+<p>POST, PUT, PATCH and DELETE change data on the server, and the request body is not part of the cache key.</p>
 </div>
-<h2 id="configuration">Configuration</h2>
-<h3 id="basic-ttl-time-to-live">Basic TTL (Time-To-Live)</h3>
-<p>Set how long cached responses remain valid:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>  <span class="c1"># 5 minutes</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<h3 id="custom-cache-keys">Custom Cache Keys</h3>
-<p>Override the default key generation with a custom function:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@memoize</span><span class="p">(</span>
-    <span class="n">ttl</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
-    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"user:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># Custom key format</span>
-<span class="p">)</span>
+<h2 id="options">Options</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ttl</code></td>
+<td><code>None</code></td>
+<td>How long to keep a result, in seconds. <code>None</code> means no limit</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td><code>None</code></td>
+<td>A function that makes the cache key</td>
+</tr>
+<tr>
+<td><code>backend</code></td>
+<td><code>None</code></td>
+<td>Where to store results. <code>None</code> means the <code>cache_backend</code> of the config, or a shared <code>MemoryBackend</code> if there is none</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>True</code></td>
+<td>Set to <code>False</code> to turn the cache off</td>
+</tr>
+</tbody>
+</table>
+<p>A result of <code>None</code> is not cached. A <a href="../api-stream/">streamed</a> function can't be cached.</p>
+<h2 id="set-the-cache-key">Set the cache key</h2>
+<p>The default key has the function, the headers, the URL and the arguments, so you usually don't need your own. If you do, pass a function. It gets the arguments of the call, without <code>result</code> and <code>response</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user_id</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"user:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<p>The custom key function receives all parameters <strong>except</strong> <code>result</code> and <code>response</code> (which are injected by Clientele).</p>
-<h3 id="conditional-caching">Conditional Caching</h3>
-<p>Enable or disable caching based on configuration:</p>
+<div class="admonition warning">
+<p class="admonition-title">Your key replaces the whole default key</p>
+<p>It has no headers and no base URL. If the response depends on who is signed in, put the user in the key, or one user can get the response of another.</p>
+</div>
+<h2 id="turn-the-cache-off">Turn the cache off</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="n">ENABLE_CACHE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ENABLE_CACHE"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"true"</span>
 
-<span class="nd">@memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">enabled</span><span class="o">=</span><span class="n">ENABLE_CACHE</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/pokemon/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_pokemon</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+
+<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">enabled</span><span class="o">=</span><span class="n">ENABLE_CACHE</span><span class="p">)</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<h3 id="custom-backend">Custom Backend</h3>
-<p>Swap the default in-memory backend for your own:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">memoize</span><span class="p">,</span> <span class="n">MemoryBackend</span>
-
-<span class="c1"># Create a backend with smaller cache size</span>
-<span class="n">small_cache</span> <span class="o">=</span> <span class="n">MemoryBackend</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-
-<span class="nd">@memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">small_cache</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<p>Alternatively you can set it through the <code>BaseConfig</code> object to prevent constantly setting it through the decorator:</p>
+<h2 id="change-the-cache-backend">Change the cache backend</h2>
+<p>The default <code>MemoryBackend</code> keeps 128 results in the memory of one process. When it is full, it removes the result that was used least recently.</p>
+<p>Set a backend for all the functions of a client in the config:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span><span class="p">,</span> <span class="n">cache</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://myapi.com/"</span><span class="p">,</span>
-    <span class="c1"># Set to your own backend here</span>
-    <span class="n">cache_backend</span><span class="o">=</span><span class="n">cache</span><span class="o">.</span><span class="n">MemoryBackend</span>
-<span class="p">))</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span>
+    <span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
+        <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
+        <span class="n">cache_backend</span><span class="o">=</span><span class="n">cache</span><span class="o">.</span><span class="n">MemoryBackend</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">1000</span><span class="p">),</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>Set the config before you decorate the functions. <code>memoize</code> reads <code>cache_backend</code> when it decorates a function, so a later <code>client.configure()</code> does not change it.</p>
+<p>Or set a backend for one function:</p>
+<div class="highlight"><pre><span></span><code><span class="n">small_cache</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">MemoryBackend</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 
-<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+
+<span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">small_cache</span><span class="p">)</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<h2 id="async-support">Async Support</h2>
-<p>The <code>@memoize</code> decorator works seamlessly with async functions:</p>
-<div class="highlight"><pre><span></span><code><span class="nd">@memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-
-<span class="c1"># Usage</span>
-<span class="n">user</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_user</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>
-<span class="n">user</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_user</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span>  <span class="c1"># Cached!</span>
-</code></pre></div>
-<h2 id="cache-key-generation">Cache Key Generation</h2>
-<p>Cache keys are automatically generated from:</p>
-<ol>
-<li><strong>HTTP method</strong> - Prepended to the key (e.g., <code>GET:</code>)</li>
-<li><strong>Path template</strong> - The API endpoint path</li>
-<li><strong>Function parameters</strong> - Sorted alphabetically for consistency</li>
-</ol>
-<p>Example cache keys:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># GET /pokemon/{id} with id=25</span>
-<span class="c1"># Key: "GET:/pokemon/{id}:id=25"</span>
-
-<span class="c1"># GET /search with query="python", limit=10</span>
-<span class="c1"># Key: "GET:/search:limit=10:query=python"</span>
-</code></pre></div>
-<h3 id="excluded-parameters">Excluded Parameters</h3>
-<p>The following parameters are <strong>automatically excluded</strong> from cache keys because they are injected by Clientele at runtime:</p>
-<ul>
-<li><code>result</code> - The parsed response object</li>
-<li><code>response</code> - The raw HTTP response</li>
-<li><code>data</code> - The request body</li>
-</ul>
-<h2 id="writing-a-custom-backend">Writing a Custom Backend</h2>
-<p>The <code>MemoryBackend</code> is suitable for single-process applications.</p>
-<p>For production systems, you may want Redis, Memcached, or disk-based caching.</p>
-<h3 id="redis-backend-example">Redis Backend example</h3>
-<p>Implement the <code>CacheBackend</code> protocol:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">redis</span>
+<h2 id="write-a-cache-backend">Write a cache backend</h2>
+<p>To share a cache between processes, subclass <code>cache.CacheBackend</code>. This one uses Redis:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">redis</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
 
+
 <span class="k">class</span><span class="w"> </span><span class="nc">RedisBackend</span><span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">CacheBackend</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Redis-based cache backend example."""</span>
+<span class="w">    </span><span class="sd">"""Cache responses in Redis."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">redis_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">redis</span> <span class="o">=</span> <span class="n">redis</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="n">redis_url</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Retrieve a value from Redis."""</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
         <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -1756,7 +1636,6 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ttl</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Store a value in Redis with optional TTL."""</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
         <span class="n">serialized</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ttl</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">setex</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">ttl</span><span class="p">,</span> <span class="n">serialized</span><span class="p">)</span>
@@ -1768,30 +1647,45 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Clear all values (use with caution!)."""</span>
+<span class="w">        </span><span class="sd">"""Clear all values in the Redis database, including those that Clientele did not write."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">flushdb</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check if a key exists in Redis."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
 </code></pre></div>
-<h3 id="using-your-custom-backend">Using Your Custom Backend</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
+<p>Unpickling runs code. Use <code>pickle</code> only with a Redis server that nobody else can write to. If others can, store JSON instead.</p>
+<p>Pass an instance as <code>backend</code> or <code>cache_backend</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">redis_cache</span> <span class="o">=</span> <span class="n">RedisBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://localhost:6379/0"</span><span class="p">)</span>
 
-<span class="c1"># Create and configure your backend</span>
-<span class="n">redis_cache</span> <span class="o">=</span> <span class="n">RedisBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://localhost:6379/0"</span><span class="p">)</span>
 
-<span class="c1"># Use per-decorator</span>
 <span class="nd">@cache</span><span class="o">.</span><span class="n">memoize</span><span class="p">(</span><span class="n">ttl</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">redis_cache</span><span class="p">)</span>
-<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<ul>
-<li><a href="../api-configuration/">API Configuration</a> - General API client configuration</li>
-<li><a href="../api-async/">Async Support</a> - Using async/await with Clientele</li>
-<li><a href="../api-testing/">Testing</a> - How to test code that uses caching</li>
-</ul>
+<h2 id="how-the-default-key-is-made">How the default key is made</h2>
+<p>The key has these parts:</p>
+<ol>
+<li>The HTTP method.</li>
+<li>The module and name of the function, because two functions can call one path and return different types.</li>
+<li>A digest of the headers, if there are any, so users with different credentials never share a response.</li>
+<li>The base URL and the path template.</li>
+<li>The arguments, sorted by name. <code>%</code>, <code>:</code> and <code>=</code> in text are escaped (<code>%25</code>, <code>%3A</code> and <code>%3D</code>).</li>
+</ol>
+<p>Example cache keys:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># GET /pokemon/{id} with id=25</span>
+<span class="c1"># Key: "GET:my_app.clients.get_pokemon:https://pokeapi.co/api/v2/pokemon/{id}:id=25"</span>
+
+<span class="c1"># GET /search with query="python", limit=10</span>
+<span class="c1"># Key: "GET:my_app.clients.search:https://api.example.com/search:limit=10:query=python"</span>
+
+<span class="c1"># The same request with headers</span>
+<span class="c1"># Key: "GET:my_app.clients.search:0f1c2d3e4a5b6c7d@https://api.example.com/search:limit=10:query=python"</span>
+</code></pre></div>
+<p><code>result</code>, <code>response</code> and <code>data</code> are not in the key.</p>
+<h3 id="credentials-that-are-not-in-the-key">Credentials that are not in the key</h3>
+<p>The digest has the headers of the client, the request and the HTTP backend, and the <code>auth</code>, <code>cookies</code> and <code>params</code> in the <code>client_options</code> of <code>HttpxHTTPBackend</code>. It can't have credentials that your own HTTP backend adds when it sends a request. For these, set a <code>key</code> that has the user in it.</p>
 
 
 
@@ -1890,7 +1784,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

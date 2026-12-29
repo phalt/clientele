@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="./..">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -881,6 +885,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-graphql/" class="md-nav__link">
         
   
@@ -1024,6 +1055,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1468,8 +1526,8 @@
   
 
 
-<h1 id="install">🚀 Install</h1>
-<p>Clientele has two installation options:</p>
+<h1 id="install">Install</h1>
+<p>Clientele has these installation options:</p>
 <table>
 <thead>
 <tr>
@@ -1481,13 +1539,18 @@
 <tbody>
 <tr>
 <td><code>clientele</code> or <code>clientele[core]</code></td>
-<td><code>httpx</code>, <code>pydantic</code>, <code>pydantic-settings</code>, <code>stamina</code></td>
+<td><code>httpx2</code>, <code>pydantic</code>, <code>pydantic-settings</code>, <code>stamina</code></td>
 <td>Writing API clients in your own code</td>
 </tr>
 <tr>
 <td><code>clientele[cli]</code></td>
-<td>everything above + <code>click</code>, <code>rich</code>, <code>cicerone</code>, <code>jinja2</code>, <code>ruff</code>, <code>pyyaml</code></td>
+<td>Everything above, and <code>click</code>, <code>rich</code>, <code>cicerone</code>, <code>jinja2</code>, <code>ruff</code>, <code>pyyaml</code></td>
 <td>Generating clients from OpenAPI schemas</td>
+</tr>
+<tr>
+<td><code>clientele[ws]</code></td>
+<td>The core install, and <code>wsproto</code></td>
+<td>Using <a href="../api-websocket/">WebSockets</a> with the default HTTP backend</td>
 </tr>
 </tbody>
 </table>
@@ -1513,13 +1576,13 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"clie
 </code></pre></div>
 <p>Once installed, you can run <code>clientele version</code> to confirm:</p>
 <div class="highlight"><pre><span></span><code>&gt;<span class="w"> </span>clientele<span class="w"> </span>version
-clientele<span class="w"> </span><span class="m">3</span>.0.0
+clientele<span class="w"> </span><span class="m">4</span>.0.0
 </code></pre></div>
 <h2 id="next-steps">Next steps</h2>
 <ul>
 <li><a href="../api-overview/">Clientele API guide</a> to write your own API client</li>
-<li><a href="../openapi-cli/">Client creator</a> to quick start an API client from an OpenAPI schema (requires <code>clientele[cli]</code>)</li>
-<li><a href="../server-fastapi/">API server integration</a> to learn how to integrate with popular Python API servers</li>
+<li><a href="../openapi-cli/">Client creator</a> to generate an API client from an OpenAPI schema (requires <code>clientele[cli]</code>)</li>
+<li><a href="../server-fastapi/">API server integration</a> for clients of FastAPI, Django REST Framework and Django Ninja</li>
 </ul>
 
 
@@ -1619,7 +1682,8 @@ clientele<span class="w"> </span><span class="m">3</span>.0.0
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

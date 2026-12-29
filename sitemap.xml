@@ -34,6 +34,9 @@
         <loc>https://docs.clientele.dev/api-http-backends/</loc>
       </url>
       <url>
+        <loc>https://docs.clientele.dev/api-llm-tools/</loc>
+      </url>
+      <url>
         <loc>https://docs.clientele.dev/api-logging/</loc>
       </url>
       <url>
@@ -47,6 +50,9 @@
       </url>
       <url>
         <loc>https://docs.clientele.dev/api-testing/</loc>
+      </url>
+      <url>
+        <loc>https://docs.clientele.dev/api-websocket/</loc>
       </url>
       <url>
         <loc>https://docs.clientele.dev/injected-parameters/</loc>

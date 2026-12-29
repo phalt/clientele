@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../api-examples/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -645,7 +649,7 @@
   <a href="#base-url" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        base url
+        Base URL
       </span>
     </span>
   </a>
@@ -685,6 +689,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Reconfiguration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-hosts-with-one-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Several hosts with one client
       </span>
     </span>
   </a>
@@ -823,6 +838,33 @@
     
   
   🌊 Streaming
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
 
     
   </span>
@@ -985,6 +1027,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1324,7 +1393,7 @@
   <a href="#base-url" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        base url
+        Base URL
       </span>
     </span>
   </a>
@@ -1370,6 +1439,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#several-hosts-with-one-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Several hosts with one client
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1390,15 +1470,15 @@
   
 
 
-<h1 id="configuration">⚙️ Configuration</h1>
-<h2 id="base-url">base url</h2>
-<p>You can configure Clientele with just a <code>base_url</code> and let it use sensible defaults for the client:</p>
+<h1 id="configuration">Configuration</h1>
+<h2 id="base-url">Base URL</h2>
+<p>A <code>base_url</code> is enough. Everything else has a default:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://myapi.com/v1"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="standard-configuration">Standard configuration</h2>
-<p>We recommend subclassing <code>BaseConfig</code> and managing your own config:</p>
+<p>To set more options, use <code>BaseConfig</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
@@ -1408,7 +1488,7 @@
 <span class="p">)</span>
 <span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 </code></pre></div>
-<p>The <code>BaseConfig</code> class is powered by <a href="https://docs.pydantic.dev/latest/concepts/pydantic_settings/">pydantic-settings</a> that automatically loads values from environment variables, <code>.env</code> files or just plain hard coded configuration.</p>
+<p><code>BaseConfig</code> uses <a href="https://docs.pydantic.dev/latest/concepts/pydantic_settings/">pydantic-settings</a>, so it also reads values from environment variables and <code>.env</code> files.</p>
 <p><code>BaseConfig</code> reads unprefixed names (<code>BASE_URL</code>, <code>TIMEOUT</code>, ...). The <code>Config</code> generated by <a href="../openapi-cli/#environment-variable-prefix"><code>start-api</code></a> sets an <code>env_prefix</code> from the client's package name, e.g. <code>BILLING_CLIENT_BASE_URL</code>. To do the same in your own subclass:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">SettingsConfigDict</span>
 
@@ -1420,19 +1500,23 @@
 </code></pre></div>
 <h3 id="configuration-options">Configuration options</h3>
 <ul>
-<li><code>base_url: str</code> - the url for the API server</li>
-<li><code>headers: dict[str, str]</code> - headers that you want to send with http requests.</li>
-<li><code>timeout: float | None = 5.0</code> - the time to wait for an HTTP response before closing the connection.</li>
-<li><code>follow_redirects: bool = False</code> - if redirects should be followed.</li>
-<li><code>verify: bool | str = True</code> - if SSL connections should be verified.</li>
-<li><code>http2: bool = False</code> - if http2 should be used for making requests.</li>
+<li><code>base_url: str</code> - the URL of the API server.</li>
+<li><code>headers: dict[str, str]</code> - headers to send with every request. See <a href="../api-authentication/">Authentication</a>.</li>
+<li><code>timeout: float | None = 5.0</code> - the time to wait for a response, in seconds. <code>None</code> means no limit.</li>
+<li><code>follow_redirects: bool = False</code> - if redirects should be followed. HTTP libraries remove <code>Authorization</code> when a redirect goes to another host, but not other headers: a key in <code>X-API-Key</code> is sent to that host. Keep this off if your key is in such a header.</li>
+<li><code>verify: bool | str = True</code> - if TLS certificates should be verified. A path sets the CA bundle.</li>
+<li><code>http2: bool = False</code> - if HTTP/2 should be used. It needs an extra package: <code>pip install "httpx2[http2]"</code>.</li>
+<li><code>persist_cookies: bool = False</code> - if the cookies of a response should be stored and sent with later requests. Keep this off if one client makes requests for many users. See <a href="../api-http-backends/#cookies">Cookies</a>.</li>
 <li><code>request_body_exclude_unset: bool = False</code> - leave fields that weren't explicitly set out of request bodies (<code>model_dump(exclude_unset=True)</code>). Use it for PATCH-style partial updates, where sending <code>"field": null</code> or a default would overwrite server state. With it on, fields left at their defaults are also left out, including discriminators such as <code>action: Literal["add-user"] = "add-user"</code>, so pass those explicitly. Can be set with the <code>REQUEST_BODY_EXCLUDE_UNSET</code> environment variable (with your config's prefix, if it has one).</li>
-<li><code>cache_backend</code> - the <a href="../api-cache/">cache backend</a> you want to use when caching results.</li>
-<li><code>http_backend</code> - the <a href="../api-http-backends/">http backend</a> you want to use when making HTTP requests.</li>
+<li><code>cache_backend</code> - the <a href="../api-cache/#change-the-cache-backend">cache backend</a> that stores cached results.</li>
+<li><code>http_backend</code> - the <a href="../api-http-backends/">HTTP backend</a> that sends the requests.</li>
+<li><code>logger</code> - a logger for <a href="../api-logging/">debug logs</a>.</li>
 </ul>
 <h2 id="reconfiguration">Reconfiguration</h2>
-<p>You can reconfigure an existing client (<code>APIClient</code>) at any time using the <code>configure</code> method. This is useful when you want to change options at runtime based on application specific configuration or logic:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
+<p>Use <code>configure</code> to change the options of a client at runtime, for example when your application loads its settings after it imports the client:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">application.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">app_config</span>
 
 <span class="c1"># standard configuration</span>
@@ -1441,6 +1525,10 @@
     <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">base_config</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 
 <span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
@@ -1457,7 +1545,7 @@
 
         <span class="c1"># reconfigure the client with new settings</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">api_client</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
-            <span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
+            <span class="n">config</span><span class="o">=</span><span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
                 <span class="n">base_url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
                 <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">"</span><span class="p">},</span>
             <span class="p">)</span>
@@ -1470,7 +1558,40 @@
     <span class="n">app</span> <span class="o">=</span> <span class="n">MyApplication</span><span class="p">(</span><span class="n">api_client</span><span class="o">=</span><span class="n">client</span><span class="p">)</span>
     <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 </code></pre></div>
-<p>The <code>configure</code> method accepts the same parameters as the <code>APIClient</code> constructor.</p>
+<p>The <code>configure</code> method accepts the same keyword arguments as the <code>APIClient</code> constructor: <code>config</code> or <code>base_url</code>.</p>
+<h2 id="several-hosts-with-one-client">Several hosts with one client</h2>
+<p><code>configure</code> changes the client for every thread and task. If one API is served by several hosts, or you call it for several customers at the same time, use a <code>with client.using(config)</code> block. The config applies only to the calls inside it:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">clientele_api</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://default.example.com"</span><span class="p">)</span>
+
+<span class="n">party_a</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://party-a.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer token-a"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">party_b</span> <span class="o">=</span> <span class="n">clientele_api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://party-b.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer token-b"</span><span class="p">},</span>
+<span class="p">)</span>
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">using</span><span class="p">(</span><span class="n">party_a</span><span class="p">):</span>
+    <span class="n">user_from_a</span> <span class="o">=</span> <span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">using</span><span class="p">(</span><span class="n">party_b</span><span class="p">):</span>
+    <span class="n">user_from_b</span> <span class="o">=</span> <span class="n">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+<p>It works the same with a generated client: import <code>client</code> from its <code>client.py</code>, and make each config with the <code>Config</code> class from its <code>config.py</code>.</p>
+<ul>
+<li>The party's config replaces the client's config. The two are not merged.</li>
+<li>Make one config for each host and keep it. It holds the open connections, so a new config for each request is slow. To close them, call <code>party_a.http_backend.close()</code>, or <code>await party_a.http_backend.aclose()</code>.</li>
+<li>Asyncio tasks and <code>asyncio.to_thread</code> calls that you start in the block use its config. <strong>Threads that you start yourself, and <code>ThreadPoolExecutor</code> workers, don't: they use the client's own config.</strong> Put the <code>with</code> block inside the function that the thread runs.</li>
+<li><code>cache_backend</code> is read when a function is decorated, so the one in the client's own config is used. <code>@cache.memoize</code> keeps the results of each config apart, but a function that you pass as <code>key=</code> must do that itself.</li>
+</ul>
+<p>If only a header changes, you don't need this: <a href="../api-authentication/#different-credentials-for-one-call">pass <code>headers</code> to the call</a>.</p>
 
 
 
@@ -1569,7 +1690,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

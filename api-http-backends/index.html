@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../api-authentication/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -57,7 +61,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -723,10 +727,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#change-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Overview
+        Change the backend
       </span>
     </span>
   </a>
@@ -734,124 +738,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Architecture
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Architecture">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#core-components" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Core Components
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design-principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Design Principles
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#generic-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Generic Response
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#httpbackend-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HTTPBackend Interface
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#built-in-backends" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Built-in Backends
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Built-in Backends">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#httpxhttpbackend-default" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HttpxHTTPBackend (Default)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fakehttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        FakeHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#requestshttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        RequestsHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="RequestsHTTPBackend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -861,40 +747,90 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#limitations" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#httpx2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limitations
+        httpx2
       </span>
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#aiohttphttpbackend" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#niquests" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        AiohttpHTTPBackend
+        niquests
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="AiohttpHTTPBackend">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        requests
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aiohttp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aiohttp
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fake-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fake backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cookies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write a backend
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write a backend">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage_1" class="md-nav__link">
+  <a href="#responses" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage
+        Responses
       </span>
     </span>
   </a>
@@ -902,10 +838,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#options_1" class="md-nav__link">
+  <a href="#streams" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Options
+        Streams
       </span>
     </span>
   </a>
@@ -913,68 +849,13 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#limitations_1" class="md-nav__link">
+  <a href="#migrate-a-custom-backend-to-400" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limitations
+        Migrate a custom backend to 4.0.0
       </span>
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#niquestshttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        NiquestsHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NiquestsHTTPBackend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#usage_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#options_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-use-niquests-vs-httpx" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When to use niquests vs httpx
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -984,30 +865,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#creating-custom-backends" class="md-nav__link">
+  <a href="#websockets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Creating Custom Backends
+        WebSockets
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Creating Custom Backends">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-behavior" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Default Behavior
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1062,6 +926,33 @@
     
   
   🌊 Streaming
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🔁 WebSockets
 
     
   </span>
@@ -1224,6 +1115,33 @@
     
   
   🎯 Direct requests
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-llm-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  🤖 LLM tools
 
     
   </span>
@@ -1560,10 +1478,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#change-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Overview
+        Change the backend
       </span>
     </span>
   </a>
@@ -1571,124 +1489,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Architecture
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Architecture">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#core-components" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Core Components
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#design-principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Design Principles
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#generic-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Generic Response
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#httpbackend-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HTTPBackend Interface
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#built-in-backends" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Built-in Backends
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Built-in Backends">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#httpxhttpbackend-default" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        HttpxHTTPBackend (Default)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fakehttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        FakeHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#requestshttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        RequestsHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="RequestsHTTPBackend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1698,40 +1498,90 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#limitations" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#httpx2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limitations
+        httpx2
       </span>
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#aiohttphttpbackend" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#niquests" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        AiohttpHTTPBackend
+        niquests
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="AiohttpHTTPBackend">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        requests
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aiohttp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aiohttp
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fake-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fake backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cookies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write a backend
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write a backend">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#usage_1" class="md-nav__link">
+  <a href="#responses" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Usage
+        Responses
       </span>
     </span>
   </a>
@@ -1739,10 +1589,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#options_1" class="md-nav__link">
+  <a href="#streams" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Options
+        Streams
       </span>
     </span>
   </a>
@@ -1750,68 +1600,13 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#limitations_1" class="md-nav__link">
+  <a href="#migrate-a-custom-backend-to-400" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limitations
+        Migrate a custom backend to 4.0.0
       </span>
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#niquestshttpbackend" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        NiquestsHTTPBackend
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NiquestsHTTPBackend">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#usage_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#options_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-use-niquests-vs-httpx" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When to use niquests vs httpx
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1821,30 +1616,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#creating-custom-backends" class="md-nav__link">
+  <a href="#websockets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Creating Custom Backends
+        WebSockets
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Creating Custom Backends">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-behavior" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Default Behavior
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1868,40 +1646,248 @@
   
 
 
-<h1 id="http-backends">HTTP Backends</h1>
-<h2 id="overview">Overview</h2>
-<p>Clientele supports pluggable HTTP backends.</p>
-<h2 id="architecture">Architecture</h2>
-<h3 id="core-components">Core Components</h3>
-<ol>
-<li><strong><code>clientele.http.response.Response</code></strong> - Generic HTTP response abstraction</li>
-<li><strong><code>clientele.http.backends.HTTPBackend</code></strong> - Abstract base class for backends</li>
-<li><strong><code>clientele.http.httpx.HttpxHTTPBackend</code></strong> - Default httpx implementation</li>
-<li><strong><code>clientele.http.fake.FakeHTTPBackend</code></strong> - Testing/mocking backend</li>
-</ol>
-<h3 id="design-principles">Design Principles</h3>
-<p>The backend abstraction follows these key principles:</p>
-<ol>
-<li><strong>Library Agnostic</strong>: The core APIClient doesn't depend on any library-specific implementation.</li>
-<li><strong>Generic Response</strong>: All backends return <code>clientele.http.Response</code>, not library-specific responses.</li>
-<li><strong>Simple Interface</strong>: Backends only need to implement 6 methods.</li>
-<li><strong>Conversion Layer</strong>: Each backend converts its native response to the generic format.</li>
-</ol>
-<h2 id="generic-response">Generic Response</h2>
-<p>The <code>clientele.http.response.Response</code> class provides a library-agnostic interface:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Response</span><span class="p">:</span>
-    <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
-    <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span>
-    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+<h1 id="http-backends">HTTP backends</h1>
+<p>Clientele sends requests with <a href="https://pypi.org/project/httpx2/">httpx2</a> by default. To use another HTTP library, change the backend. The decorated functions stay the same.</p>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Library</th>
+<th>Sync</th>
+<th>Async</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HttpxHTTPBackend</code> (default)</td>
+<td>httpx2</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Included</td>
+</tr>
+<tr>
+<td><a href="#niquests"><code>NiquestsHTTPBackend</code></a></td>
+<td><a href="https://niquests.readthedocs.io/">niquests</a></td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>pip install niquests</code></td>
+</tr>
+<tr>
+<td><a href="#requests"><code>RequestsHTTPBackend</code></a></td>
+<td><a href="https://requests.readthedocs.io/">requests</a></td>
+<td>Yes</td>
+<td>No</td>
+<td><code>pip install requests</code></td>
+</tr>
+<tr>
+<td><a href="#aiohttp"><code>AiohttpHTTPBackend</code></a></td>
+<td><a href="https://docs.aiohttp.org/">aiohttp</a></td>
+<td>No</td>
+<td>Yes</td>
+<td><code>pip install aiohttp</code></td>
+</tr>
+<tr>
+<td><a href="#fake-backend"><code>FakeHTTPBackend</code></a></td>
+<td>None, for tests</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Included</td>
+</tr>
+</tbody>
+</table>
+<p>You can also <a href="#write-a-backend">write your own</a>.</p>
+<h2 id="change-the-backend">Change the backend</h2>
+<p>Make the backend from your config, then set it as the <code>http_backend</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.niquests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">NiquestsHTTPBackend</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">raise_for_status</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">iter_lines</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span> <span class="o">...</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">aiter_lines</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span> <span class="o">...</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
+<span class="n">config</span><span class="o">.</span><span class="n">http_backend</span> <span class="o">=</span> <span class="n">NiquestsHTTPBackend</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<h2 id="httpbackend-interface">HTTPBackend Interface</h2>
-<p>All backends must implement:</p>
+<p>All the backends for HTTP libraries have <code>from_config</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">A backend that you make yourself does not read the config</p>
+<p>If you call the class, such as <code>NiquestsHTTPBackend(...)</code>, give it the <code>base_url</code>, <code>timeout</code> and other options. It does not use the ones in <code>BaseConfig</code>.</p>
+</div>
+<h2 id="options">Options</h2>
+<p><code>NiquestsHTTPBackend</code>, <code>RequestsHTTPBackend</code> and <code>AiohttpHTTPBackend</code> have the same options:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base_url</code></td>
+<td><code>str</code></td>
+<td><code>""</code></td>
+<td>Base URL for all relative paths</td>
+</tr>
+<tr>
+<td><code>headers</code></td>
+<td><code>dict</code></td>
+<td><code>{}</code></td>
+<td>Headers to send with every request</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>float</code> or <code>None</code></td>
+<td><code>5.0</code></td>
+<td>Timeout in seconds. <code>None</code> means no timeout</td>
+</tr>
+<tr>
+<td><code>follow_redirects</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Whether to follow HTTP redirects</td>
+</tr>
+<tr>
+<td><code>verify</code></td>
+<td><code>bool</code> or <code>str</code></td>
+<td><code>True</code></td>
+<td>TLS certificate verification. <code>False</code> turns it off. A path sets the CA bundle</td>
+</tr>
+<tr>
+<td><code>persist_cookies</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Whether to store the cookies of responses. See <a href="#cookies">Cookies</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>HttpxHTTPBackend</code> takes <code>client_options</code>, a dict of options for the httpx2 client, and <code>persist_cookies</code>.</p>
+<h2 id="httpx2">httpx2</h2>
+<p>This is the default, so you only need to make it yourself to set an option that <code>BaseConfig</code> does not have, such as <code>auth</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
+
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">(</span>
+    <span class="n">client_options</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"base_url"</span><span class="p">:</span> <span class="s2">"https://api.example.com"</span><span class="p">,</span>
+        <span class="s2">"timeout"</span><span class="p">:</span> <span class="mf">30.0</span><span class="p">,</span>
+        <span class="s2">"auth"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"username"</span><span class="p">,</span> <span class="s2">"password"</span><span class="p">),</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
+<span class="n">cfg</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">)</span>
+</code></pre></div>
+<p>For HTTP/2, install <code>httpx2[http2]</code> and set <code>http2=True</code> in <code>BaseConfig</code>, or <code>"http2": True</code> in the <code>client_options</code>.</p>
+<h2 id="niquests">niquests</h2>
+<p>niquests has the API of requests, with async support. Choose it if your project already uses it.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.niquests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">NiquestsHTTPBackend</span>
+
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">NiquestsHTTPBackend</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">))</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user_async</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<p>Compressed streams can arrive late: niquests holds back small gzip or deflate chunks until more data arrives. If the server compresses streams, send <code>headers={"Accept-Encoding": "identity"}</code> with the request, or set it in <code>BaseConfig(headers=...)</code>.</p>
+<h2 id="requests">requests</h2>
+<p>This backend is sync only. An async function raises <code>NotImplementedError</code>. It has no HTTP/2.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.requests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestsHTTPBackend</span>
+
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">RequestsHTTPBackend</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">))</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<p>If <code>niquests</code> is also installed, compressed streams can arrive late, because it replaces <code>urllib3</code> with <code>urllib3-future</code>. The fix is the same as for <a href="#niquests">niquests</a>.</p>
+<h2 id="aiohttp">aiohttp</h2>
+<p>This backend is async only. A sync function raises <code>NotImplementedError</code>. It has no HTTP/2.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.aiohttp_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">AiohttpHTTPBackend</span>
+
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">AiohttpHTTPBackend</span><span class="p">(</span>
+    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">))</span>
+
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+<h2 id="fake-backend">Fake backend</h2>
+<p><code>FakeHTTPBackend</code> returns the responses that you queue, and records each request. In tests, <a href="../api-testing/"><code>configure_client_for_testing</code></a> sets it up for you.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeHTTPBackend</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseFactory</span>
+
+<span class="c1"># The response for a path that has nothing in its queue</span>
+<span class="n">backend</span> <span class="o">=</span> <span class="n">FakeHTTPBackend</span><span class="p">(</span><span class="n">default_response</span><span class="o">=</span><span class="n">ResponseFactory</span><span class="o">.</span><span class="n">ok</span><span class="p">({</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">}))</span>
+
+<span class="c1"># Queue specific responses</span>
+<span class="n">backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span> <span class="n">ResponseFactory</span><span class="o">.</span><span class="n">created</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">123</span><span class="p">,</span> <span class="s2">"created"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}))</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">http_backend</span><span class="o">=</span><span class="n">backend</span><span class="p">))</span>
+
+<span class="nd">@client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">create_user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ada"</span><span class="p">}))</span>  <span class="c1"># {"id": 123, "created": True}</span>
+
+<span class="c1"># All requests are captured</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">requests</span><span class="p">)</span>  <span class="c1"># [{"method": "POST", "url": "...", "kwargs": {...}}]</span>
+
+<span class="c1"># Reset for next test</span>
+<span class="n">backend</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+</code></pre></div>
+<h2 id="cookies">Cookies</h2>
+<p>A client does not store the cookies of a response, so one user's session cookie is never sent with another user's request. This is the same for all built-in backends, and for streams.</p>
+<p>If the API needs cookies between calls, for example after a login, set <code>persist_cookies</code> in the config, and use one client for each user:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">persist_cookies</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+<p>If you make the backend yourself, give <code>persist_cookies=True</code> to the backend, because it does not read the config:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
+
+<span class="n">client_options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"base_url"</span><span class="p">:</span> <span class="s2">"https://api.example.com"</span><span class="p">}</span>
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">(</span><span class="n">client_options</span><span class="p">,</span> <span class="n">persist_cookies</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<p>Cookies that you set yourself are always sent: a <code>Cookie</code> header, or the <code>cookies</code> in the <code>client_options</code> of <code>HttpxHTTPBackend</code>. If those <code>cookies</code> are a <code>http.cookiejar.CookieJar</code>, the client uses that jar as it is, and also stores cookies in it.</p>
+<p>With <code>follow_redirects</code>, the httpx2 and aiohttp backends also don't send a cookie that a redirect sets to the page it redirects to. Set <code>persist_cookies</code> if the API needs it.</p>
+<h2 id="write-a-backend">Write a backend</h2>
+<p>Subclass <code>clientele.http.HTTPBackend</code> and implement its 9 abstract methods. <code>is_timeout</code> is optional.</p>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">HTTPBackend</span><span class="p">(</span><span class="n">abc</span><span class="o">.</span><span class="n">ABC</span><span class="p">):</span>
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_client</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
@@ -1912,30 +1898,34 @@
 <span class="w">        </span><span class="sd">"""Build asynchronous HTTP client"""</span>
 
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">send_sync_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send_sync_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Send sync request"""</span>
 
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_async_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_async_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Send async request"""</span>
 
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">handle_sync_stream</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open_sync_stream</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">read_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Unset</span> <span class="o">=</span> <span class="n">UNSET</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Generator</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">""" Stream the response body, one line at a time """</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">ContextManager</span><span class="p">[</span><span class="n">StreamResponse</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Send a streaming request; yield its status, headers and raw byte chunks"""</span>
 
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handle_async_stream</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open_async_stream</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">read_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Unset</span> <span class="o">=</span> <span class="n">UNSET</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">AsyncGenerator</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">""" Stream the response body asynchronously, one line at a time """</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">AsyncContextManager</span><span class="p">[</span><span class="n">AsyncStreamResponse</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Async version of open_sync_stream"""</span>
 
     <span class="nd">@staticmethod</span>
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
@@ -1949,319 +1939,83 @@
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">aclose</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Close async resources"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_timeout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Optional. True if an error from reading a stream is a timeout. The default checks for TimeoutError."""</span>
 </code></pre></div>
-<h2 id="built-in-backends">Built-in Backends</h2>
-<h3 id="httpxhttpbackend-default">HttpxHTTPBackend (Default)</h3>
-<p>The default backend using httpx:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">httpx_backend</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<p>If your backend is only sync or only async, raise <code>NotImplementedError</code> in the methods that it does not support. <code>RequestsHTTPBackend</code> and <code>AiohttpHTTPBackend</code> do this.</p>
+<h3 id="responses">Responses</h3>
+<p><code>send_sync_request</code>, <code>send_async_request</code> and <code>convert_to_response</code> return a <code>clientele.http.Response</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Response</span><span class="p">:</span>
+    <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+    <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
 
-<span class="c1"># Note: this will be configured by default,</span>
-<span class="c1"># this example is just a demonstration.</span>
-<span class="n">http_backend</span> <span class="o">=</span> <span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">(</span>
-    <span class="n">client_options</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"timeout"</span><span class="p">:</span> <span class="mf">30.0</span><span class="p">,</span>
-        <span class="s2">"http2"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="p">}</span>
-<span class="p">)</span>
-
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">,</span>
-<span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">raise_for_status</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
 </code></pre></div>
-<h3 id="fakehttpbackend">FakeHTTPBackend</h3>
-<p>A testing backend that captures requests and returns fake responses:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">fake</span>
+<h3 id="streams">Streams</h3>
+<p>The streaming methods return a context manager that sends the request on entry and yields a <code>StreamResponse</code> (or <code>AsyncStreamResponse</code>) with the status, headers and the body as raw byte chunks, read as they arrive. Do not raise on 4xx or 5xx statuses or split the body into lines: clientele raises <code>HTTPStatusError</code> and splits lines itself. Close the response on exit, even if the body was not fully read.</p>
+<p><code>read_timeout</code> is the number of seconds to wait for the response headers and for each read of the body. <code>None</code> means no limit, so the call can then wait forever for the headers. If the caller does not set it, its value is <code>backends.UNSET</code>: use your backend's own timeout.</p>
+<p>You can give <code>StreamResponse</code> any mapping of headers. It stores them so that lookup ignores case: <code>stream.headers["content-type"]</code> finds <code>Content-Type</code>.</p>
+<p>If the HTTP library raises an exception while the body is read, let it through. Clientele raises <code>StreamConnectionError</code> with it as the cause. Clientele raises <code>StreamTimeout</code> instead if <code>is_timeout(error)</code> is true. Override that method if the timeout of the library is not a <code>TimeoutError</code>.</p>
+<h3 id="migrate-a-custom-backend-to-400">Migrate a custom backend to 4.0.0</h3>
+<p>Clientele 4.0.0 replaces <code>handle_sync_stream</code> and <code>handle_async_stream</code>, which returned lines, with <code>open_sync_stream</code> and <code>open_async_stream</code>:</p>
+<ol>
+<li>Return a context manager that yields a <code>StreamResponse</code>, not an iterator of lines.</li>
+<li>Give the bytes of the body in <code>chunks</code>, as they arrive. Do not split lines or skip empty ones.</li>
+<li>Remove the code that parses items, and the check of the status.</li>
+<li>Use <code>read_timeout</code> for this request if it is not <code>UNSET</code>.</li>
+<li>Close the response when the context manager exits.</li>
+</ol>
+<p>For a library with the API of httpx2, a sync stream is:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
 
-<span class="n">backend</span> <span class="o">=</span> <span class="n">fake</span><span class="o">.</span><span class="n">FakeHTTPBackend</span><span class="p">(</span>
-    <span class="n">default_status</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-    <span class="n">default_content</span><span class="o">=</span><span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">},</span>
-<span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">backends</span><span class="p">,</span> <span class="n">httpx_backend</span>
 
-<span class="c1"># Queue specific responses</span>
-<span class="n">backend</span><span class="o">.</span><span class="n">queue_response</span><span class="p">(</span>
-    <span class="n">status</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span>
-    <span class="n">content</span><span class="o">=</span><span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">123</span><span class="p">,</span> <span class="s2">"created"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
-<span class="p">)</span>
 
-<span class="c1"># All requests are captured</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">requests</span><span class="p">)</span>  <span class="c1"># [{"method": "POST", "url": "...", "kwargs": {...}}]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyBackend</span><span class="p">(</span><span class="n">httpx_backend</span><span class="o">.</span><span class="n">HttpxHTTPBackend</span><span class="p">):</span>
+    <span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open_sync_stream</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">read_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">backends</span><span class="o">.</span><span class="n">Unset</span> <span class="o">=</span> <span class="n">backends</span><span class="o">.</span><span class="n">UNSET</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Iterator</span><span class="p">[</span><span class="n">backends</span><span class="o">.</span><span class="n">StreamResponse</span><span class="p">]:</span>
+        <span class="n">client</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_client</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">read_timeout</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">backends</span><span class="o">.</span><span class="n">UNSET</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"timeout"</span><span class="p">]</span> <span class="o">=</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">Timeout</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">read</span><span class="o">=</span><span class="n">read_timeout</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">backends</span><span class="o">.</span><span class="n">StreamResponse</span><span class="p">(</span>
+                <span class="n">status_code</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+                <span class="n">headers</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span>
+                <span class="n">request_method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+                <span class="n">request_url</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">url</span><span class="p">),</span>
+                <span class="n">chunks</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">iter_bytes</span><span class="p">(),</span>
+            <span class="p">)</span>
 
-<span class="c1"># Reset for next test</span>
-<span class="n">backend</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_timeout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">TimeoutException</span><span class="p">)</span>
+
+
+<span class="n">http_backend</span> <span class="o">=</span> <span class="n">MyBackend</span><span class="p">(</span><span class="n">client_options</span><span class="o">=</span><span class="p">{</span><span class="s2">"base_url"</span><span class="p">:</span> <span class="s2">"https://api.example.com"</span><span class="p">})</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span> <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">))</span>
 </code></pre></div>
-<p><strong>Use cases:</strong></p>
-<ul>
-<li>Unit testing without network calls</li>
-<li>Integration tests with predictable responses</li>
-<li>Demonstrations and examples</li>
-<li>Development mode with fake data</li>
-</ul>
-<h3 id="requestshttpbackend">RequestsHTTPBackend</h3>
-<p>A synchronous-only backend using the popular <a href="https://requests.readthedocs.io/">requests</a> library.</p>
-<div class="admonition note">
-<p class="admonition-title">requests is not installed by default</p>
-<p>This backend requires <code>requests</code> to be installed separately:
-<div class="highlight"><pre><span></span><code>pip install requests
+<h2 id="websockets">WebSockets</h2>
+<p><a href="../api-websocket/">WebSockets</a> work with <code>HttpxHTTPBackend</code>, and in async functions with <code>AiohttpHTTPBackend</code>. With other backends, the call raises <code>NotImplementedError</code>.</p>
+<p>A custom backend can support them. <code>open_sync_websocket</code> and <code>open_async_websocket</code> are optional: the default raises <code>NotImplementedError</code>. Each returns a context manager that does the handshake and yields a <code>WebSocketResponse</code> (or an <code>AsyncWebSocketResponse</code>). If the server accepts, its <code>connection</code> is an object with three methods:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">AsyncWebSocketConnection</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="n">CloseFrame</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
 </code></pre></div>
-Importing <code>clientele.http.requests_backend</code> without <code>requests</code> installed will raise an <code>ImportError</code> with instructions.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Async not supported</p>
-<p><code>RequestsHTTPBackend</code> only supports synchronous requests. Calling any async method
-(<code>send_async_request</code>, <code>handle_async_stream</code>, <code>build_async_client</code>) will raise
-<code>NotImplementedError</code>. Use <code>HttpxHTTPBackend</code> if you need async support.</p>
-</div>
-<h4 id="usage">Usage</h4>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.requests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestsHTTPBackend</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">client</span>
-
-<span class="n">http_backend</span> <span class="o">=</span> <span class="n">RequestsHTTPBackend</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
-    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
-    <span class="n">follow_redirects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">verify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">,</span>
-<span class="p">)</span>   
-
-<span class="n">api</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">)</span>
-
-<span class="nd">@api</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<h4 id="options">Options</h4>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>base_url</code></td>
-<td><code>str</code></td>
-<td><code>""</code></td>
-<td>Base URL prepended to all relative paths</td>
-</tr>
-<tr>
-<td><code>headers</code></td>
-<td><code>dict</code></td>
-<td><code>{}</code></td>
-<td>Default headers sent on every request</td>
-</tr>
-<tr>
-<td><code>timeout</code></td>
-<td><code>float \| None</code></td>
-<td><code>5.0</code></td>
-<td>Timeout in seconds. <code>None</code> disables timeout</td>
-</tr>
-<tr>
-<td><code>follow_redirects</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td>Whether to follow HTTP redirects</td>
-</tr>
-<tr>
-<td><code>verify</code></td>
-<td><code>bool \| str</code></td>
-<td><code>True</code></td>
-<td>SSL verification. <code>False</code> to disable, or path to CA bundle</td>
-</tr>
-</tbody>
-</table>
-<h4 id="limitations">Limitations</h4>
-<ul>
-<li><strong>Sync only</strong> — async methods raise <code>NotImplementedError</code></li>
-<li><strong>No HTTP/2</strong> — <code>requests</code> does not support HTTP/2; use <code>HttpxHTTPBackend</code> with <code>http2=True</code> if needed</li>
-</ul>
-<h3 id="aiohttphttpbackend">AiohttpHTTPBackend</h3>
-<p>An asynchronous-only backend using the popular <a href="https://docs.aiohttp.org/">aiohttp</a> library.</p>
-<div class="admonition note">
-<p class="admonition-title">aiohttp is not installed by default</p>
-<p>This backend requires <code>aiohttp</code> to be installed separately:
-<div class="highlight"><pre><span></span><code>pip install aiohttp
-</code></pre></div>
-Importing <code>clientele.http.aiohttp_backend</code> without <code>aiohttp</code> installed will raise an <code>ImportError</code> with instructions.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Sync not supported</p>
-<p><code>AiohttpHTTPBackend</code> only supports asynchronous requests. Calling any sync method
-(<code>send_sync_request</code>, <code>handle_sync_stream</code>, <code>build_client</code>) will raise
-<code>NotImplementedError</code>. Use <code>HttpxHTTPBackend</code> if you need sync support.</p>
-</div>
-<h4 id="usage_1">Usage</h4>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.aiohttp_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">AiohttpHTTPBackend</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">client</span>
-
-<span class="n">http_backend</span> <span class="o">=</span> <span class="n">AiohttpHTTPBackend</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
-    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
-    <span class="n">follow_redirects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">verify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">api</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">)</span>
-
-<span class="nd">@api</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<h4 id="options_1">Options</h4>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>base_url</code></td>
-<td><code>str</code></td>
-<td><code>""</code></td>
-<td>Base URL prepended to all relative paths</td>
-</tr>
-<tr>
-<td><code>headers</code></td>
-<td><code>dict</code></td>
-<td><code>{}</code></td>
-<td>Default headers sent on every request</td>
-</tr>
-<tr>
-<td><code>timeout</code></td>
-<td><code>float \| None</code></td>
-<td><code>5.0</code></td>
-<td>Timeout in seconds. <code>None</code> disables timeout</td>
-</tr>
-<tr>
-<td><code>follow_redirects</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td>Whether to follow HTTP redirects</td>
-</tr>
-<tr>
-<td><code>verify</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td>SSL verification. <code>False</code> to disable</td>
-</tr>
-</tbody>
-</table>
-<h4 id="limitations_1">Limitations</h4>
-<ul>
-<li><strong>Async only</strong> — sync methods raise <code>NotImplementedError</code></li>
-<li><strong>No CA bundle path</strong> — <code>verify</code> only accepts <code>bool</code>; to use a custom CA bundle, pass a custom <code>ssl.SSLContext</code> via a connector directly on the session</li>
-<li><strong>No HTTP/2</strong> — <code>aiohttp</code> does not support HTTP/2 natively</li>
-</ul>
-<h3 id="niquestshttpbackend">NiquestsHTTPBackend</h3>
-<p>A full sync <strong>and</strong> async backend using the <a href="https://niquests.readthedocs.io/">niquests</a> library — a modern drop-in replacement for <code>requests</code> with HTTP/2 support and native async.</p>
-<div class="admonition note">
-<p class="admonition-title">niquests is not installed by default</p>
-<p>This backend requires <code>niquests</code> to be installed separately:
-<div class="highlight"><pre><span></span><code>pip install niquests
-</code></pre></div>
-Importing <code>clientele.http.niquests_backend</code> without <code>niquests</code> installed will raise an <code>ImportError</code> with instructions.</p>
-</div>
-<h4 id="usage_2">Usage</h4>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">clientele.http.niquests_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">NiquestsHTTPBackend</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">clientele.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">client</span>
-
-<span class="n">http_backend</span> <span class="o">=</span> <span class="n">NiquestsHTTPBackend</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer my-token"</span><span class="p">},</span>
-    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
-    <span class="n">follow_redirects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">verify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span>
-    <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">,</span>
-    <span class="n">http_backend</span><span class="o">=</span><span class="n">http_backend</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">api</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">)</span>
-
-<span class="c1"># Works with both sync and async decorated functions</span>
-<span class="nd">@api</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-
-<span class="nd">@api</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{user_id}</span><span class="s2">"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user_async</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div>
-<h4 id="options_2">Options</h4>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>base_url</code></td>
-<td><code>str</code></td>
-<td><code>""</code></td>
-<td>Base URL prepended to all relative paths</td>
-</tr>
-<tr>
-<td><code>headers</code></td>
-<td><code>dict</code></td>
-<td><code>{}</code></td>
-<td>Default headers sent on every request</td>
-</tr>
-<tr>
-<td><code>timeout</code></td>
-<td><code>float \| None</code></td>
-<td><code>5.0</code></td>
-<td>Timeout in seconds. <code>None</code> disables timeout</td>
-</tr>
-<tr>
-<td><code>follow_redirects</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td>Whether to follow HTTP redirects</td>
-</tr>
-<tr>
-<td><code>verify</code></td>
-<td><code>bool \| str</code></td>
-<td><code>True</code></td>
-<td>SSL verification. <code>False</code> to disable, or path to CA bundle</td>
-</tr>
-</tbody>
-</table>
-<h4 id="when-to-use-niquests-vs-httpx">When to use niquests vs httpx</h4>
-<p>Both backends support sync and async. Prefer <code>niquests</code> if your project already uses it or if you need <code>requests</code>-compatible behaviour. Prefer <code>HttpxHTTPBackend</code> (the default) for HTTP/2 with <code>http2=True</code> or if you are already in an httpx-based stack.</p>
-<h2 id="creating-custom-backends">Creating Custom Backends</h2>
-<p>To implement your own backend, subclass <code>clientele.http.backends.HTTPBackend</code> and implement all abstract methods. Backends that only support one mode (sync or async) should raise <code>NotImplementedError</code> in the unsupported methods — see <code>RequestsHTTPBackend</code> (sync-only) and <code>AiohttpHTTPBackend</code> (async-only) in the source for reference implementations.</p>
-<p>The streaming methods should yield each non-empty line of the response body as a <code>str</code>; clientele turns the lines into your function's return type, or passes them to your <code>response_parser</code>. For a 4xx or 5xx response, raise <code>clientele.http.HTTPStatusError</code> before yielding anything.</p>
-<h3 id="default-behavior">Default Behavior</h3>
-<p>If no backend is provided, clientele uses httpx as the backend:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># This still works and uses httpx internally</span>
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">BaseConfig</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">)</span>
-<span class="n">api_client</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">APIClient</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">)</span>
-</code></pre></div>
+<p>If the server refuses, return its status, and <code>None</code> for <code>connection</code>. Do not raise. The docstrings in <code>clientele/http/backends.py</code> have the full rules, and <code>open_async_websocket</code> of <code>AiohttpHTTPBackend</code> is an example.</p>
 
 
 
@@ -2360,7 +2114,8 @@ Importing <code>clientele.http.niquests_backend</code> without <code>niquests</c
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","content.code.copy","search.suggest","search.highlight","navigation.footer"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>
