@@ -29,6 +29,7 @@ from urllib import parse
 import pydantic
 from werkzeug import formparser
 
+from clientele import api
 from clientele.cache.decorator import _extract_request_context
 from tests.e2e.openapi import Document, Operation
 
@@ -83,6 +84,8 @@ class ContractServer:
     def __init__(self, document: Document) -> None:
         self.document = document
         self.optional = True
+        # Answer with the stream of an operation, and not with its other content
+        self.streaming = False
         # One loop for all async calls, because an HTTP client can't be used from another one
         self.loop = asyncio.new_event_loop()
         self.requests: list[Request] = []
@@ -113,6 +116,7 @@ class ContractServer:
     def __exit__(self, *_: object) -> None:
         self._server.shutdown()
         self._server.server_close()
+        self.loop.run_until_complete(self.loop.shutdown_asyncgens())
         self.loop.close()
 
     def success_body(self, operation: Operation) -> tuple[int, typing.Any, bool]:
@@ -126,6 +130,21 @@ class ContractServer:
             return status, None, False
         return status, self.document.sample(schema, optional=self.optional), True
 
+    def stream_body(self, operation: Operation) -> tuple[str, str, list[typing.Any]]:
+        """The media type and text of the stream this server sends, with one item of each kind, and their values."""
+        stream = self.document.stream(operation)
+        assert stream is not None
+        media_type, media = stream
+        kinds = self.document.stream_items(media["itemSchema"])
+        if media_type != "text/event-stream":
+            values = [self.document.sample(kind, optional=self.optional) for kind in kinds]
+            return media_type, "".join(f"{json.dumps(value)}\n" for value in values), values
+        events = [self.document.sample_event(kind, optional=self.optional) for kind in kinds]
+        text = "".join("".join(f"{k}: {v}\n" for k, v in fields.items()) + "\n" for fields, _ in events)
+        if sentinel := media.get("x-speakeasy-sse-sentinel"):
+            text += f"data: {sentinel}\n\n"
+        return media_type, text, [{"event": f.get("event", "message"), "data": value} for f, value in events]
+
     def _respond(self, handler: http.server.BaseHTTPRequestHandler) -> None:
         url = parse.urlsplit(handler.path)
         body = handler.rfile.read(int(handler.headers.get("Content-Length", 0)))
@@ -133,11 +152,17 @@ class ContractServer:
         query = parse.parse_qs(url.query, keep_blank_values=True)
         self.requests.append(Request(operation, handler.command, url.path, query, dict(handler.headers), body))
 
-        status, value, has_body = self.success_body(operation) if operation else (404, None, False)
-        payload = json.dumps(value).encode() if has_body else b""
+        content_type = "application/json"
+        if operation and self.streaming:
+            status, has_body = 200, True
+            content_type, text, _ = self.stream_body(operation)
+            payload = text.encode()
+        else:
+            status, value, has_body = self.success_body(operation) if operation else (404, None, False)
+            payload = json.dumps(value).encode() if has_body else b""
         handler.send_response(status)
         if has_body:
-            handler.send_header("Content-Type", "application/json")
+            handler.send_header("Content-Type", content_type)
         if status != 204:
             handler.send_header("Content-Length", str(len(payload)))
         handler.end_headers()
@@ -292,6 +317,8 @@ def _check_call(
         result = function(**arguments)
         if inspect.isawaitable(result):
             result = server.loop.run_until_complete(result)
+        if server.streaming:
+            result = _read_stream(result, server)
     except Exception as error:
         raise _Mismatch(f"the call failed: {type(error).__name__}: {str(error).splitlines()[:1]}") from error
 
@@ -305,9 +332,37 @@ def _check_call(
         assert documented is not None
         _check_body(request, documented[0], body)
 
+    if server.streaming:
+        _check_items(result, server.stream_body(operation)[2])
+        return
     _, expected, has_body = server.success_body(operation)
     if has_body and _dump(result) != expected:
         raise _Mismatch(f"the result was {json.dumps(_dump(result))}, not {json.dumps(expected)}")
+
+
+def _read_stream(stream: typing.Any, server: ContractServer) -> list[typing.Any]:
+    async def read() -> list[typing.Any]:
+        return [item async for item in stream]
+
+    return server.loop.run_until_complete(read()) if isinstance(stream, api.AsyncStream) else list(stream)
+
+
+def _check_items(items: list[typing.Any], expected: list[typing.Any]) -> None:
+    received = []
+    for item, value in zip(items, expected):
+        if isinstance(item, (api.ServerSentEvent, api.SSEEvent)):
+            received.append({"event": item.event, "data": _dump(item.data)})
+        else:
+            received.append(_dump(item))
+            if isinstance(value, dict) and value.keys() == {"event", "data"}:
+                # The function gives only the data of each event
+                expected = [each["data"] if each is value else each for each in expected]
+    if len(items) != len(expected) or received != expected:
+        raise _Mismatch(f"the items were {items}, not {json.dumps(expected)}")
+
+
+def _is_stream_function(function: typing.Callable[..., typing.Any]) -> bool:
+    return typing.get_origin(typing.get_type_hints(function)["result"]) in (api.Stream, api.AsyncStream)
 
 
 def check_client(module: types.ModuleType, server: ContractServer) -> dict[str, str]:
@@ -329,12 +384,17 @@ def check_client(module: types.ModuleType, server: ContractServer) -> dict[str, 
         if not found:
             problems[operation.label] = "no function calls this operation"
             continue
-        function, template = found[0]
-        for optional in (True, False):
-            server.optional = optional
-            try:
-                _check_call(function, operation, template, server)
-            except _Mismatch as mismatch:
-                problems[operation.label] = str(mismatch)
-                break
+        # An operation that answers with a stream has a function for it, and one more if it has other content too
+        has_stream = server.document.stream(operation) is not None
+        kinds = [False] * (not has_stream or server.document.has_other_content(operation)) + [True] * has_stream
+        if has_stream and [_is_stream_function(function) for function, _ in found] != kinds:
+            problems[operation.label] = f"the functions are {[function.__name__ for function, _ in found]}"
+            continue
+        for server.streaming, (function, template) in zip(kinds, found):
+            for server.optional in (True, False):
+                try:
+                    _check_call(function, operation, template, server)
+                except _Mismatch as mismatch:
+                    problems[operation.label] = str(mismatch)
+                    break
     return problems
