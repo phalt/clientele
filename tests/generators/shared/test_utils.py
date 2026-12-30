@@ -50,7 +50,7 @@ def test_snake_case_prop(input, expected_output):
     ],
 )
 def test_get_type(type_spec, expected_output):
-    assert utils.get_type(type_spec) == expected_output
+    assert utils.get_type(type_spec, use_limits=False) == expected_output
 
 
 @pytest.mark.parametrize(
@@ -82,14 +82,14 @@ def test_class_name_titled_removes_special_chars():
 def test_get_type_with_array_of_objects():
     """Test type conversion for arrays of objects."""
     type_spec = {"type": "array", "items": {"type": "object"}}
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     assert "list" in result and "dict" in result
 
 
 def test_get_type_with_nested_arrays():
     """Test type conversion for nested arrays."""
     type_spec = {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # Should handle nested structure
     assert "list" in result
 
@@ -97,7 +97,7 @@ def test_get_type_with_nested_arrays():
 def test_get_type_with_enum():
     """An inline enum becomes a Literal of its values (#278)."""
     type_spec = {"type": "string", "enum": ["ONE", "TWO", "THREE"]}
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     assert result == "typing.Literal['ONE', 'TWO', 'THREE']"
 
 
@@ -109,7 +109,7 @@ def test_get_type_with_oneof():
             {"type": "integer"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # Should create a union type
     assert "str" in result
     assert "int" in result
@@ -125,7 +125,7 @@ def test_get_type_with_oneof_and_nullable():
         ],
         "nullable": True,
     }
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # Should wrap union in Optional
     assert "Optional" in result or "None" in result
 
@@ -138,7 +138,7 @@ def test_get_type_with_anyof():
             {"type": "boolean"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # Should create a union type
     assert "str" in result
     assert "bool" in result
@@ -154,7 +154,7 @@ def test_get_type_with_anyof_and_nullable():
         ],
         "nullable": True,
     }
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # Should wrap union in Optional
     assert "Optional" in result or "None" in result
 
@@ -166,7 +166,7 @@ def test_get_type_with_allof():
             {"type": "string"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = utils.get_type(type_spec, use_limits=False)
     # allOf should be handled, returning a type
     assert result is not None
 

@@ -256,7 +256,7 @@ def test_api_client_serialises_path_and_query_values(httpx2_mock: respx.Router):
     ],
 )
 def test_get_type_string_formats(schema, expected):
-    assert utils.get_type(schema) == expected
+    assert utils.get_type(schema, use_limits=False) == expected
 
 
 @pytest.mark.parametrize(
@@ -269,4 +269,4 @@ def test_get_type_string_formats(schema, expected):
 def test_get_type_string_formats_openapi_31_nullable(schema, expected):
     """OpenAPI 3.1 nullable forms, normalised the way the CLI does."""
     spec = normalize_openapi_31_spec({"openapi": "3.1.0", "components": {"schemas": {"S": schema}}})
-    assert utils.get_type(spec["components"]["schemas"]["S"]) == expected
+    assert utils.get_type(spec["components"]["schemas"]["S"], use_limits=False) == expected

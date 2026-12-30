@@ -28,7 +28,8 @@ PAYLOADS = [CALL, f'" + {CALL} + "', f"' + {CALL} + '", f'"""\n{CALL}\n"""', f"\
 OPENAPI_NAMES = frozenset(
     """
     additionalProperties allOf anyOf components const content default deprecated description discriminator enum
-    format get header in info items mapping name nullable oneOf openapi operationId parameters path patch paths post
+    exclusiveMaximum exclusiveMinimum format get header in info items mapping maximum maxItems maxLength minimum
+    minItems minLength multipleOf name nullable oneOf openapi operationId parameters path patch paths pattern post
     properties propertyName put query $ref requestBodies requestBody required responses schema schemas servers
     summary title type url version
     """.split()
@@ -124,7 +125,7 @@ def test_no_place_in_a_document_can_hold_code(tmp_path: pathlib.Path, monkeypatc
             try:
                 spec = cli._load_openapi_spec(file=str(file))
                 generator.APIGenerator(
-                    spec=spec, output_dir=str(output), asyncio=False, regen=True, url=None, file=None
+                    spec=spec, output_dir=str(output), asyncio=False, regen=True, url=None, file=None, limits=True
                 ).generate()
             except Exception:
                 writer._file_buffers.clear()

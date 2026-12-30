@@ -126,6 +126,37 @@ The document sets the type of the items:
 
 For other options, such as `max_reconnects`, write the function in your own module with the generated `client` and `schemas`. `--regen` overwrites `client.py`.
 
+### Limits
+
+Add `--limits` to check the limits in the document, such as `maxLength`. It is off by default.
+
+```sh
+clientele start-api -f path/to/file.json -o my_client/ --limits
+```
+
+The types in the client then have these limits:
+
+| In the document | In the client |
+| --- | --- |
+| `minLength`, `maxLength`, `pattern` | `min_length`, `max_length`, `pattern` |
+| `minimum`, `maximum` | `ge`, `le` |
+| `exclusiveMinimum`, `exclusiveMaximum` | `gt`, `lt` |
+| `multipleOf` | `multiple_of` |
+| `minItems`, `maxItems` | `min_length`, `max_length` |
+
+```python {.no-run}
+class Book(pydantic.BaseModel):
+    title: typing.Annotated[str, pydantic.Field(max_length=200)]
+```
+
+So a model raises a `pydantic.ValidationError` for a value outside the limits, before a request is sent.
+
+- Responses are checked too. If the API doesn't keep to its own document, its responses raise a `ValidationError`.
+- The limits of path and query parameters are only in the signature of the function. Clientele doesn't check them.
+- Pydantic can't check every limit, e.g. a `pattern` with a lookahead. `start-api` prints a warning for these, and the client doesn't have them.
+
+The option is recorded in `MANIFEST.md`, so the regen command there keeps it.
+
 ### Environment variable prefix
 
 The generated `Config` in `config.py` reads its settings from environment variables and `.env`, prefixed with the output directory's name in upper case. For `-o billing_client/` that's `BILLING_CLIENT_BASE_URL`, `BILLING_CLIENT_TIMEOUT`, `BILLING_CLIENT_HEADERS` and so on, so two clients in one app don't share settings, and generic names like `TIMEOUT` don't collide with your app's own.

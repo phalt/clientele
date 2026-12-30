@@ -1,4 +1,4 @@
 
 
 class {{class_name}}(ListResponse[{{inner_type}}]):
-    pass
+    {{"root: " ~ root_type if root_type else "pass"}}

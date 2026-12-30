@@ -19,6 +19,20 @@ These conversions handle:
 
 import typing
 
+# The keywords that limit a string, a number or an array
+LIMIT_KEYWORDS = (
+    "minLength",
+    "maxLength",
+    "pattern",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "minItems",
+    "maxItems",
+)
+
 # The keywords of a media type object that describe a stream
 STREAM_KEYWORDS = ("itemSchema", "x-speakeasy-sse-sentinel")
 
@@ -55,7 +69,11 @@ def normalize_openapi_31_schema(schema_dict: dict) -> dict:
             del normalized["type"]
             normalized["anyOf"] = [
                 {
-                    **{k: v for k, v in normalized.items() if k in ("format", "items", "properties", "required")},
+                    **{
+                        k: v
+                        for k, v in normalized.items()
+                        if k in ("format", "items", "properties", "required", *LIMIT_KEYWORDS)
+                    },
                     "type": t,
                 }
                 for t in non_null_types
@@ -222,6 +240,11 @@ def schema_to_dict(schema) -> dict:
     # Handle format
     if hasattr(schema, "format") and schema.format:
         result["format"] = schema.format
+
+    # Handle limits - they're in the extra fields; they can be falsy, e.g. `minimum: 0`
+    for keyword in LIMIT_KEYWORDS:
+        if (limit := get_pydantic_extra(schema, keyword)) is not None:
+            result[keyword] = limit
 
     # Handle nullable
     if hasattr(schema, "nullable") and schema.nullable:

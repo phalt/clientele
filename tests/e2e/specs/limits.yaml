@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info: {title: Limits of strings, numbers and arrays, version: "1"}
+paths:
+  /limits/{code}:
+    post:
+      operationId: post_limits
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string, minLength: 2, maxLength: 8}}
+        - {name: page-size, in: query, schema: {type: integer, minimum: 1, maximum: 50}}
+        - {name: sort, in: query, schema: {type: string, pattern: "^(id|title)$"}}
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Limits"}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Limits"}}}}}
+  /codes:
+    get:
+      operationId: get_codes
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Codes"}}}}}
+components:
+  schemas:
+    Code: {type: string, minLength: 2, maxLength: 8}
+    Codes: {type: array, items: {$ref: "#/components/schemas/Code"}, minItems: 1, maxItems: 2}
+    Limits:
+      type: object
+      required: [name, score]
+      properties:
+        name: {type: string, maxLength: 5}
+        nickname: {type: string, maxLength: 5, nullable: true}
+        Hex-Code: {type: string, pattern: "^AC[0-9a-fA-F]{32}$"}
+        identifier: {type: string, pattern: "text"}
+        quotes: {type: string, pattern: "\"text\"|'text'|text"}
+        score: {type: integer, minimum: 0, maximum: 10}
+        above: {type: number, minimum: 1, exclusiveMinimum: true}
+        below: {type: number, maximum: 2, exclusiveMaximum: false}
+        half: {type: number, multipleOf: 0.5}
+        price: {type: number, format: decimal, minimum: 0.5}
+        # Bounds that a float can't hold exactly
+        amount: {type: number, format: decimal, minimum: 0.1, multipleOf: 0.01}
+        code: {$ref: "#/components/schemas/Code"}
+        tags: {type: array, items: {type: string, maxLength: 5}, minItems: 1, maxItems: 3}
+        either: {oneOf: [{type: string, maxLength: 5}, {type: integer, minimum: 1}]}
+        by_name: {type: object, additionalProperties: {type: integer, maximum: 10}}
+        # The names of arguments of `pydantic.Field`
+        pattern: {type: string}
+        max_length: {type: integer}
+        # Limits that pydantic can't check, or that say nothing about the Python value
+        lookahead: {type: string, pattern: "^(?=t)text$"}
+        created: {type: string, format: date-time, maxLength: 40}

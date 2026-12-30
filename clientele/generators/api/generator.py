@@ -28,6 +28,10 @@ def find_ruff_bin() -> typing.Optional[str]:
         return shutil.which("ruff")
 
 
+# Whether a generated client checks the limits of its document, if there is no `--limits` or `--no-limits`
+DEFAULT_LIMITS = False
+
+
 class APIGenerator(generators.Generator):
     """
     The API Clientele generator.
@@ -54,9 +58,14 @@ class APIGenerator(generators.Generator):
         file: typing.Optional[str],
         env_prefix: typing.Optional[str] = None,
         base_class: typing.Optional[str] = None,
+        limits: typing.Optional[bool] = None,
     ) -> None:
         self.schemas_generator = schemas.SchemasGenerator(
-            spec=spec, output_dir=output_dir, writer=writer, base_class=base_class
+            spec=spec,
+            output_dir=output_dir,
+            writer=writer,
+            base_class=base_class,
+            use_limits=DEFAULT_LIMITS if limits is None else limits,
         )
         self.clients_generator = clients.ClientsGenerator(
             spec=spec,
@@ -71,6 +80,8 @@ class APIGenerator(generators.Generator):
         self.file = file
         self.url = url
         self.base_class = base_class
+        # None is `DEFAULT_LIMITS`
+        self.limits_option = limits
         # None derives the prefix from the output directory; "" turns it off
         self.env_prefix_option = env_prefix
         self.env_prefix = utils.default_env_prefix(output_dir) if env_prefix is None else env_prefix
@@ -86,6 +97,11 @@ class APIGenerator(generators.Generator):
             return ""
         prefix = self.env_prefix_option or '""'
         return f" --env-prefix {prefix}"
+
+    def _limits_arg(self) -> str:
+        if self.limits_option is None:
+            return ""
+        return " --limits" if self.limits_option else " --no-limits"
 
     def generate_templates_files(self) -> None:
         client_project_directory_path = utils.get_client_project_directory_path(output_dir=self.output_dir)
@@ -114,6 +130,7 @@ class APIGenerator(generators.Generator):
                 env_prefix=self.env_prefix,
                 base_class=self.base_class,
                 has_event_classes=self.clients_generator.item_types.has_event_classes,
+                use_limits=self.schemas_generator.use_limits,
             )
             write_func(content, output_dir=self.output_dir)
         # Manifest file
@@ -121,7 +138,7 @@ class APIGenerator(generators.Generator):
         if manifest_file.exists():
             os.remove(manifest_file)
         template = writer.templates.get_template("manifest.jinja2")
-        generate_command = f"{f'-u {utils.url_without_secrets(self.url)}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen{self._env_prefix_arg()}{f' --base-class {self.base_class}' if self.base_class else ''}"  # noqa
+        generate_command = f"{f'-u {utils.url_without_secrets(self.url)}' if self.url else ''}{f'-f {self.file}' if self.file else ''} -o {self.output_dir} {'--asyncio' if self.asyncio else ''} --regen{self._env_prefix_arg()}{self._limits_arg()}{f' --base-class {self.base_class}' if self.base_class else ''}"  # noqa
         content = (
             template.render(
                 api_version=utils.one_line(self.spec.info.version) if self.spec.info else "N/A",

@@ -213,7 +213,7 @@ def read_schema(node: typing.Any, components: typing.Container[str]) -> dict:
     return schema
 
 
-def _simplify(schema: dict) -> tuple[dict, bool]:
+def _simplify(schema: dict, *, use_limits: bool) -> tuple[dict, bool]:
     """
     The schema inside combinations of one schema, and True if one of them allows null.
 
@@ -229,7 +229,7 @@ def _simplify(schema: dict) -> tuple[dict, bool]:
         if len(members) > 1 and not (
             combinations[0] != "allOf"
             and members[0].get("type") in schemas.SCALAR_TYPES
-            and len({utils.get_type(member) for member in members}) == 1
+            and len({utils.get_type(member, use_limits=use_limits) for member in members}) == 1
         ):
             return schema, nullable
         schema = members[0]
@@ -439,7 +439,11 @@ class ItemTypes:
             return True
         if name in seen:
             return False
-        members = [self.components[name]] if name else _union_members(_simplify(schema)[0])
+        members = (
+            [self.components[name]]
+            if name
+            else _union_members(_simplify(schema, use_limits=self.schemas_generator.use_limits)[0])
+        )
         return any(self._has_event(member, seen | {name} if name else seen) for member in members)
 
     def _register(self, event: Envelope | EventUnion) -> None:
@@ -506,16 +510,17 @@ class ItemTypes:
 
         The runtime validates only models and unions, so all other types get a `RootModel`.
         """
-        value, nullable = _simplify(schema)
+        use_limits = self.schemas_generator.use_limits
+        value, nullable = _simplify(schema, use_limits=use_limits)
         target = self._follow(value)
-        if target is None or schemas.value_type(target) == "typing.Any":
+        if target is None or schemas.value_type(target, use_limits=use_limits) == "typing.Any":
             return "typing.Any"
 
         title = value.get("title")
         name = (utils.class_name_titled(title) if title else "") or default_name
         if ref := value.get("$ref"):
             component = utils.class_name_titled(utils.schema_ref(ref))
-            if target.get("enum") or schemas.value_type(target):
+            if target.get("enum") or schemas.value_type(target, use_limits=use_limits):
                 class_name = self._write_root_model(default_name, schema, component, nullable)
                 return f'"{class_name}"'
             class_name = component
@@ -526,7 +531,9 @@ class ItemTypes:
                     functools.partial(self.schemas_generator.write_schema, class_name, value, inline=True)
                 )
         else:
-            plain_type = schemas.value_type(value) or utils.get_type(value)
+            plain_type = schemas.value_type(value, use_limits=use_limits) or utils.get_type(
+                value, use_limits=use_limits
+            )
             class_name = self._write_root_model(name, schema, plain_type, nullable)
             return f'"{class_name}"'
         return utils.union_for_py_ver([f'"{class_name}"', "None"]) if nullable else f'"{class_name}"'
@@ -539,7 +546,7 @@ class ItemTypes:
             if name in seen:
                 return None
             seen.add(name)
-            schema, _ = _simplify(self.components[name])
+            schema, _ = _simplify(self.components[name], use_limits=self.schemas_generator.use_limits)
         return schema
 
     def _write_root_model(self, name: str, schema: dict, root_type: str, nullable: bool) -> str:

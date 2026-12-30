@@ -8,6 +8,7 @@
     - If you generate a client again, the functions for these streams have a new return type. In 4.0.0 they raised a `ValidationError` or returned an empty model.
     - An operation that answers with JSON or a stream gets a second function, such as `chat_stream`. The function for the JSON keeps its name.
     - `x-speakeasy-sse-sentinel` in the document sets the event that ends the stream.
+- **Limits in generated clients:** with the new option `--limits`, the types have the limits of strings, numbers and arrays in the document. For example, `maxLength: 5` is `typing.Annotated[str, pydantic.Field(max_length=5)]`, so a model raises a `ValidationError` for a longer text. See [Limits](https://docs.clientele.dev/openapi-cli/#limits).
 
 ### Fixes
 
