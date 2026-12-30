@@ -13,6 +13,7 @@ from rich import markup
 
 from clientele import settings
 from clientele.generators import cicerone_compat
+from clientele.generators.shared import limits
 
 # Soft keywords are pinned rather than read from keyword.softkwlist, which differs by
 # interpreter ("type" from 3.12, "lazy" from 3.15): generated names must not depend on
@@ -37,6 +38,8 @@ RESERVED_CLASS_NAMES = frozenset([*keyword.kwlist, "DecimalNumber", "ListRespons
 RESERVED_FUNCTION_NAMES = frozenset(
     [*keyword.kwlist, "client", "clientele_api", "datetime", "decimal", "schemas", "typing", "uuid"]
 )
+# The names that client.py imports only with `--limits`. Without it, a function can have them, as in earlier versions.
+LIMITS_RESERVED_FUNCTION_NAMES = frozenset(["pydantic"])
 
 
 def string_literal(value: str) -> str:
@@ -235,7 +238,7 @@ def _snake_case(s):
     return s[1:].lower() if s and s[0] == "_" else s.lower()
 
 
-def get_func_name(operation: dict, path: str) -> str:
+def get_func_name(operation: dict, path: str, *, use_limits: bool) -> str:
     if operation.get("operationId"):
         name = _snake_case(operation["operationId"].split("__")[0])
     else:
@@ -244,10 +247,16 @@ def get_func_name(operation: dict, path: str) -> str:
     name = re.sub(r"\W", "_", name) or "root"
     if name[0].isdigit():
         name = f"_{name}"
-    return f"{name}_" if name in RESERVED_FUNCTION_NAMES else name
+    reserved = RESERVED_FUNCTION_NAMES | LIMITS_RESERVED_FUNCTION_NAMES if use_limits else RESERVED_FUNCTION_NAMES
+    return f"{name}_" if name in reserved else name
 
 
-def get_type(t):
+def get_type(t, *, use_limits: bool):
+    """
+    The Python type of a schema, as source code.
+
+    With `use_limits`, it has the limits of the schema, such as `maxLength`.
+    """
     if "const" in t:
         return f"typing.Literal[{repr(t['const'])}]"
 
@@ -267,7 +276,7 @@ def get_type(t):
 
     # Handle oneOf - creates a union type (with optional discriminator support)
     if one_of := t.get("oneOf"):
-        union_types = [get_type(schema) for schema in one_of]
+        union_types = [get_type(schema, use_limits=use_limits) for schema in one_of]
         result = union_for_py_ver(union_types)
 
         # Check for discriminator and wrap with Annotated if present
@@ -282,7 +291,7 @@ def get_type(t):
 
     # Handle anyOf - creates a union type (no discriminator support per OpenAPI spec)
     if any_of := t.get("anyOf"):
-        union_types = [get_type(schema) for schema in any_of]
+        union_types = [get_type(schema, use_limits=use_limits) for schema in any_of]
         result = union_for_py_ver(union_types)
         # Apply nullable wrapper if needed
         if t_nullable:
@@ -310,7 +319,7 @@ def get_type(t):
         # In Python, this should be None
         base_type = "None"
     elif t_type == DataType.ARRAY:
-        inner_class = get_type(t.get("items")) if t.get("items") else "typing.Any"
+        inner_class = get_type(t.get("items"), use_limits=use_limits) if t.get("items") else "typing.Any"
         base_type = f"list[{inner_class}]"
     elif ref := t.get("$ref"):
         # Handle component-based references
@@ -328,6 +337,9 @@ def get_type(t):
     else:
         # Not a JSON schema type. Never write it to the client: it would be run as Python code.
         base_type = "typing.Any"
+
+    if use_limits:
+        base_type = limits.with_limits(base_type, t)
 
     # Apply nullable wrapper if the type is nullable
     if base_type and t_nullable:

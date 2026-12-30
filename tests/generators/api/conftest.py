@@ -30,7 +30,9 @@ def generate(tmp_path: pathlib.Path) -> typing.Iterator[typing.Callable[..., typ
     """Generate a client from a document, as the CLI does, and import its `client` module."""
     packages = []
 
-    def _generate(document: dict, asyncio: bool = False, base_class: str | None = None) -> types.ModuleType:
+    def _generate(
+        document: dict, asyncio: bool = False, base_class: str | None = None, limits: bool = False
+    ) -> types.ModuleType:
         name = f"generated_from_document_{next(_numbers)}"
         packages.append(name)
         file = tmp_path / f"{name}.json"
@@ -43,6 +45,7 @@ def generate(tmp_path: pathlib.Path) -> typing.Iterator[typing.Callable[..., typ
             url=None,
             file=str(file),
             base_class=base_class,
+            limits=limits,
         ).generate()
         with _import_path(tmp_path):
             return importlib.import_module(f"{name}.client")

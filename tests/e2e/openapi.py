@@ -174,18 +174,17 @@ class Document:
             type_ = "object"
 
         if type_ == "string":
-            return STRING_SAMPLES.get(schema.get("format", ""), "text")
-        if type_ == "integer":
-            return 7
-        if type_ == "number":
-            return 1.5
+            return STRING_SAMPLES.get(schema.get("format", "")) or _sample_text(schema)
+        if type_ in ("integer", "number"):
+            return _sample_number(schema, 7 if type_ == "integer" else 1.5)
         if type_ == "boolean":
             return True
         if type_ == "null":
             return None
         if type_ == "array":
             items = schema.get("items", {})
-            return [] if depth > MAX_DEPTH else [nested(items)]
+            count = max(schema.get("minItems", 0), 0 if depth > MAX_DEPTH else 1)
+            return [nested(items) for _ in range(count)]
         if type_ == "object":
             return self._sample_object(schema, optional=optional, depth=depth)
         return "anything"
@@ -229,3 +228,20 @@ class Document:
                 by_ref = {target: tag for tag, target in discriminator.get("mapping", {}).items()}
                 value[name] = by_ref.get(ref) or by_ref.get(ref.rpartition("/")[2]) or ref.rpartition("/")[2]
         return value
+
+
+def _sample_text(schema: dict[str, typing.Any]) -> str:
+    pattern = schema.get("pattern")
+    if pattern is None:
+        return "text".ljust(schema.get("minLength", 0), "x")[: schema.get("maxLength")]
+    if re.search(pattern, "text"):
+        return "text"
+    # Enough for the patterns in the documents: the first one of `(a|b)`, and hexadecimal digits
+    text = re.sub(r"\((\w+)(?:\|\w+)*\)", r"\1", pattern.removeprefix("^").removesuffix("$"))
+    text = re.sub(r"\[0-9a-fA-F\]\{(\d+)\}", lambda match: "a" * int(match[1]), text)
+    assert re.search(pattern, text), f"no sample for the pattern {pattern}"
+    return text
+
+
+def _sample_number(schema: dict[str, typing.Any], preferred: float) -> float:
+    return min(max(preferred, schema.get("minimum", preferred)), schema.get("maximum", preferred))

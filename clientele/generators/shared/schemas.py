@@ -7,19 +7,29 @@ from cicerone.spec import openapi_spec as cicerone_openapi_spec
 from rich import console as rich_console
 
 from clientele.generators import cicerone_compat
-from clientele.generators.shared import utils
+from clientele.generators.shared import limits, utils
 
 console = rich_console.Console()
 
 
-def _json_type(schema: dict) -> str:
+# `decimal.Decimal` as a type, and the strings in a type, which stay as they are
+_DECIMAL_OUTSIDE_STRINGS = re.compile(r"'[^']*'|\"[^\"]*\"|(?<![\w.])decimal\.Decimal\b")
+
+
+def _json_type(schema: dict, *, use_limits: bool) -> str:
     """The type of a value inside a JSON body, where a decimal must be a number."""
-    return utils.get_type(schema).replace("decimal.Decimal", "DecimalNumber")
+    # Not inside a string, such as a `pattern`: that is the text of the document
+    return _DECIMAL_OUTSIDE_STRINGS.sub(
+        lambda match: match.group() if match.group()[0] in "'\"" else "DecimalNumber",
+        utils.get_type(schema, use_limits=use_limits),
+    )
 
 
 def build_union_type_string(
     schema_options: list[typing.Dict[str, typing.Any]],
     discriminator: typing.Optional[str] = None,
+    *,
+    use_limits: bool,
 ) -> str:
     """
     Build a union type string from a list of schema options (for oneOf or anyOf).
@@ -27,6 +37,7 @@ def build_union_type_string(
     Args:
         schema_options: List of schema option dictionaries from oneOf or anyOf
         discriminator: Optional discriminator property name for discriminated unions
+        use_limits: Whether the types have the limits of their schemas, such as `maxLength`
 
     Returns:
         A union type string (e.g., "Cat | Dog" or "typing.Union[Cat, Dog]")
@@ -41,7 +52,7 @@ def build_union_type_string(
             union_types.append(ref_name)
         else:
             # Inline schema - convert to type and remove forward ref quotes
-            type_str = _json_type(schema_option)
+            type_str = _json_type(schema_option, use_limits=use_limits)
             type_str = utils.remove_forward_ref_quotes(type_str)
             union_types.append(type_str)
 
@@ -64,7 +75,7 @@ SCALAR_TYPES = (
 )
 
 
-def value_type(schema: dict) -> typing.Optional[str]:
+def value_type(schema: dict, *, use_limits: bool) -> typing.Optional[str]:
     """
     The Python type of a schema that a model class can't represent: a scalar, a map
     (`additionalProperties` and no properties of its own), or a schema with no type at all.
@@ -77,9 +88,9 @@ def value_type(schema: dict) -> typing.Optional[str]:
         # As the body of a response. The runtime reads that as text.
         return "str"
     if "$ref" in schema or "const" in schema or schema.get("type") in SCALAR_TYPES:
-        return utils.remove_forward_ref_quotes(_json_type(schema))
+        return utils.remove_forward_ref_quotes(_json_type(schema, use_limits=use_limits))
     if values := schema.get("additionalProperties"):
-        item_type = _json_type(values) if isinstance(values, dict) else "typing.Any"
+        item_type = _json_type(values, use_limits=use_limits) if isinstance(values, dict) else "typing.Any"
         return f"dict[str, {utils.remove_forward_ref_quotes(item_type)}]"
     return "typing.Any" if "type" not in schema else None
 
@@ -93,7 +104,12 @@ def _eager_refs(schema: dict) -> set[str]:
     (mirrors what `utils.get_type` renders). Other components have none: plain classes
     use forward references and `model_rebuild()`, and `allOf` inlines properties.
     """
-    if not (schema.get("oneOf") or schema.get("anyOf") or schema.get("type") == "array" or value_type(schema)):
+    if not (
+        schema.get("oneOf")
+        or schema.get("anyOf")
+        or schema.get("type") == "array"
+        or value_type(schema, use_limits=False)
+    ):
         return set()
 
     refs: set[str] = set()
@@ -187,6 +203,7 @@ class SchemasGenerator:
     output_dir: str
     writer: typing.Any
     base_class: typing.Optional[str]
+    use_limits: bool
 
     def __init__(
         self,
@@ -194,6 +211,7 @@ class SchemasGenerator:
         output_dir: str,
         writer: typing.Any,
         base_class: typing.Optional[str] = None,
+        use_limits: bool = False,
     ) -> None:
         self.spec = spec
         self.schemas = {}
@@ -202,6 +220,8 @@ class SchemasGenerator:
         # Dotted path (`my_pkg.models.Base`) of a user-supplied base class for generated models.
         # schemas_py.jinja2 imports it as `_ClienteleBase` so it can't clash with a component name.
         self.base_class = base_class
+        # Whether the types have the limits of their schemas, such as `maxLength`
+        self.use_limits = use_limits
         # Class names that aren't models: enums, and aliases of a plain type (see `value_type`)
         self.plain_types: set[str] = set()
         # The schema of each component and each inline class, by class name
@@ -333,12 +353,12 @@ class SchemasGenerator:
 
     def generate_class_properties(self, properties: dict, required: typing.Optional[list] = None) -> str:
         names = self._field_names(properties)
-        types = {arg: _json_type(arg_details) for arg, arg_details in properties.items()}
+        types = {arg: _json_type(arg_details, use_limits=self.use_limits) for arg, arg_details in properties.items()}
         # Names the class body needs to keep their meaning, e.g. `uuid` in `uuid: uuid.UUID | None = None`.
         # A field with a default is a class attribute, so it would hide the module of the same name.
         type_names = {"pydantic", "typing"}
         for arg_type in types.values():
-            type_names.update(re.findall(r"(?<![\w.])[A-Za-z_]\w*", re.sub(r"'[^']*'", "", arg_type)))
+            type_names.update(re.findall(r"(?<![\w.])[A-Za-z_]\w*\b(?!=)", re.sub(r"'[^']*'", "", arg_type)))
 
         lines = []
         has_aliases = False
@@ -421,7 +441,8 @@ class SchemasGenerator:
         schema_options: list[dict],
         discriminator: typing.Optional[str] = None,
     ) -> None:
-        self.write_type_alias(schema_key, build_union_type_string(schema_options, discriminator=discriminator))
+        union_type = build_union_type_string(schema_options, discriminator=discriminator, use_limits=self.use_limits)
+        self.write_type_alias(schema_key, union_type)
 
     def make_schema_class(self, schema_key: str, schema: dict, inline: bool = False) -> None:
         """
@@ -454,15 +475,21 @@ class SchemasGenerator:
             # when it appears in response_map: dict[int, type[Any]].  A RootModel
             # subclass is a proper class and satisfies that constraint.
             items_schema = schema.get("items") or {}
-            item_type = _json_type(items_schema) if items_schema else "typing.Any"
+            item_type = _json_type(items_schema, use_limits=self.use_limits) if items_schema else "typing.Any"
             item_type = utils.remove_forward_ref_quotes(item_type)
+            list_type = f"list[{item_type}]"
+            limited_type = limits.with_limits(list_type, schema) if self.use_limits else list_type
             template = self.writer.templates.get_template("schema_root_model.jinja2")
-            content = template.render(class_name=schema_key, inner_type=item_type)
+            content = template.render(
+                class_name=schema_key,
+                inner_type=item_type,
+                root_type=limited_type if limited_type != list_type else None,
+            )
             self.writer.write_to_schemas(content, output_dir=self.output_dir)
             self.schemas[schema_key] = ""
             return
 
-        if plain_type := value_type(schema):
+        if plain_type := value_type(schema, use_limits=self.use_limits):
             if inline:
                 self.write_root_model(schema_key, plain_type)
                 return

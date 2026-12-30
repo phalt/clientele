@@ -162,7 +162,7 @@ def generate_basic(output):
     generator.generate()
 
 
-def scaffold_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None):
+def scaffold_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None, limits=None):
     """
     Scaffold an API client from an OpenAPI schema.
     """
@@ -184,6 +184,7 @@ def scaffold_api(url, file, output, asyncio=False, regen=False, env_prefix=None,
         file=file,
         env_prefix=env_prefix,
         base_class=base_class,
+        limits=limits,
     )
     if generator.prevent_accidental_regens():
         generator.generate()
@@ -224,7 +225,12 @@ def _validate_base_class(ctx, param, value):
     callback=_validate_base_class,
     help="Dotted path to a pydantic.BaseModel subclass for generated models to inherit from, e.g. my_app.models.Base",
 )
-def start_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None):
+@click.option(
+    "--limits/--no-limits",
+    default=None,
+    help="Whether the client checks the limits in the schema, such as maxLength (default: no)",
+)
+def start_api(url, file, output, asyncio=False, regen=False, env_prefix=None, base_class=None, limits=None):
     """
     Set up a new API Client
 
@@ -244,6 +250,9 @@ def start_api(url, file, output, asyncio=False, regen=False, env_prefix=None, ba
     --base-class makes generated models subclass the given class (a pydantic.BaseModel
     subclass, e.g. my_app.models.Base) instead of pydantic.BaseModel. Enums and list
     models are unchanged.
+
+    --limits makes the client check the limits of strings, numbers and arrays in the schema,
+    such as maxLength and minimum, in requests and in responses. --no-limits is the default.
     """
     if not url and not file:
         # No schema provided, generate basic scaffold
@@ -258,6 +267,7 @@ def start_api(url, file, output, asyncio=False, regen=False, env_prefix=None, ba
             regen=regen,
             env_prefix=env_prefix,
             base_class=base_class,
+            limits=limits,
         )
 
 

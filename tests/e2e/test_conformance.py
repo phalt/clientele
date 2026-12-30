@@ -51,6 +51,25 @@ def test_generated_client_matches_its_document(spec, tmp_path):
         assert harness.check_client(module, server) == {}
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "tests/e2e/specs/limits.yaml",
+        "tests/e2e/specs/streams_sse.yaml",
+        "tests/fixtures/openapi_examples/tictactoe.json",
+        "tests/fixtures/realworld/spacetraders.yaml",
+        "example_openapi_specs/clientele_api.json",
+    ],
+)
+def test_client_with_limits_matches_its_document(name, tmp_path):
+    package = harness.generate_client(REPO_ROOT / name, tmp_path, "--limits")
+    document = Document.load(REPO_ROOT / name)
+
+    with harness.ContractServer(document) as server, harness.import_client(package) as module:
+        module.client.configure(config=type(module.client.config)(base_url=server.url))
+        assert harness.check_client(module, server) == {}
+
+
 @pytest.mark.parametrize("name", ["parameter_names", "streams_lines", "streams_sse"])
 def test_async_client_matches_its_document(name, tmp_path):
     spec = REPO_ROOT / f"tests/e2e/specs/{name}.yaml"

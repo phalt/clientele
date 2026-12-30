@@ -124,7 +124,7 @@ class ClientsGenerator:
             for method, details in path_operations.items():
                 if method.lower() not in METHOD_TEMPLATE_MAP:
                     continue
-                func_name = utils.get_func_name(details, url)
+                func_name = utils.get_func_name(details, url, use_limits=self.schemas_generator.use_limits)
                 if func_name in self.function_names:
                     # Another operation has this name, e.g. GET and POST of one path with no operationId
                     func_name = utils.unique_name(f"{func_name}_{method}", self.function_names)
@@ -202,7 +202,9 @@ class ClientsGenerator:
             required = param.get("required", False) or in_ != "query"
             if in_ == "query":
                 # URL query string values
-                param_type = utils.resolve_forward_refs_for_client(utils.get_type(param["schema"]))
+                param_type = utils.resolve_forward_refs_for_client(
+                    utils.get_type(param["schema"], use_limits=self.schemas_generator.use_limits)
+                )
                 if not required:
                     param_type = f"typing.Optional[{utils.strip_none_from_type(param_type)}]"
                     optional_keys.add(clean_key)
@@ -215,7 +217,9 @@ class ClientsGenerator:
                 query_args[clean_key] = param_type
             elif in_ == "path":
                 # Function arguments
-                param_type = utils.resolve_forward_refs_for_client(utils.get_type(param["schema"]))
+                param_type = utils.resolve_forward_refs_for_client(
+                    utils.get_type(param["schema"], use_limits=self.schemas_generator.use_limits)
+                )
                 if required:
                     path_args[clean_key] = param_type
                 else:
@@ -224,7 +228,9 @@ class ClientsGenerator:
                     optional_keys.add(clean_key)
             elif in_ == "header":
                 # Header object arguments
-                headers_args[param["name"]] = utils.get_type(param["schema"])
+                headers_args[param["name"]] = utils.get_type(
+                    param["schema"], use_limits=self.schemas_generator.use_limits
+                )
         return ParametersResponse(
             query_args=query_args,
             path_args=path_args,

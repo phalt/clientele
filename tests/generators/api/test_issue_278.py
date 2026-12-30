@@ -185,4 +185,4 @@ def test_top_level_enum_component_is_unchanged(source, schemas):
     ],
 )
 def test_get_type_inline_enum(schema, expected):
-    assert utils.get_type(schema) == expected
+    assert utils.get_type(schema, use_limits=False) == expected
