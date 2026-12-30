@@ -19,6 +19,9 @@ import yaml
 # The methods clientele generates functions for
 METHODS = ("get", "post", "put", "patch", "delete")
 
+# The streams that clientele generates functions for. If a response has several, the first one here is used.
+STREAMS = ("text/event-stream", "application/jsonl", "application/x-ndjson")
+
 # Optional properties are left out below this depth, so recursive schemas end
 MAX_DEPTH = 4
 
@@ -74,11 +77,14 @@ class Document:
 
     def resolve(self, node: dict[str, typing.Any]) -> dict[str, typing.Any]:
         while "$ref" in node:
-            target: typing.Any = self.raw
-            for part in parse.unquote(node["$ref"]).removeprefix("#/").split("/"):
-                target = target[part.replace("~1", "/").replace("~0", "~")]
-            node = target
+            node = self._target(node["$ref"])
         return node
+
+    def _target(self, ref: str) -> dict[str, typing.Any]:
+        target: typing.Any = self.raw
+        for part in parse.unquote(ref).removeprefix("#/").split("/"):
+            target = target[part.replace("~1", "/").replace("~0", "~")]
+        return target
 
     def find_operation(self, method: str, url_path: str) -> Operation | None:
         matches = [op for op in self.operations if op.method == method.lower() and op.path_pattern.fullmatch(url_path)]
@@ -105,6 +111,43 @@ class Document:
             if code.startswith("2"):
                 return (200 if code.upper() == "2XX" else int(code)), self.resolve(responses[code])
         return None
+
+    def stream(self, operation: Operation) -> tuple[str, dict[str, typing.Any]] | None:
+        """The media type and media type object of the stream that an operation answers with, if it has one."""
+        success = self.success_response(operation)
+        content = success[1].get("content", {}) if success else {}
+        return next(((m, content[m]) for m in STREAMS if "itemSchema" in content.get(m, {})), None)
+
+    def has_other_content(self, operation: Operation) -> bool:
+        success = self.success_response(operation)
+        return success is not None and any(m not in STREAMS for m in success[1].get("content", {}))
+
+    def stream_items(self, schema: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+        """The schema of each kind of item: the members of a union, at any depth, or the schema itself."""
+        base = {key: value for key, value in schema.items() if key not in ("oneOf", "anyOf", "discriminator")}
+        members = schema.get("oneOf") or schema.get("anyOf") or []
+        if "$ref" in base and not members:
+            return self.stream_items(self._target(base["$ref"]))
+        if not members:
+            return [self._merge_all_of(schema) if "allOf" in schema else schema]
+        return [
+            self._merge_all_of({"allOf": [member, base]}) if base else member
+            for each in members
+            for member in self.stream_items(each)
+        ]
+
+    def sample_event(self, schema: dict[str, typing.Any], *, optional: bool) -> tuple[dict[str, str], typing.Any]:
+        """The fields of a server-sent event as text, and the value of its data."""
+        properties = schema["properties"]
+        data = self.resolve(properties.get("data", {}))
+        fields = {}
+        if "event" in properties:
+            fields["event"] = self.sample(properties["event"])
+        if "contentSchema" in data:
+            value = self.sample(data["contentSchema"], optional=optional)
+            return {**fields, "data": json.dumps(value)}, value
+        value = data.get("const", "text" if data else "")
+        return {**fields, "data": value}, value
 
     def sample(self, schema: dict[str, typing.Any] | bool, *, optional: bool = True, depth: int = 0) -> typing.Any:
         """

@@ -51,9 +51,11 @@ def test_generated_client_matches_its_document(spec, tmp_path):
         assert harness.check_client(module, server) == {}
 
 
-def test_async_client_matches_its_document(tmp_path):
-    package = harness.generate_client(REPO_ROOT / "tests/e2e/specs/parameter_names.yaml", tmp_path, "--asyncio")
-    document = Document.load(REPO_ROOT / "tests/e2e/specs/parameter_names.yaml")
+@pytest.mark.parametrize("name", ["parameter_names", "streams_lines", "streams_sse"])
+def test_async_client_matches_its_document(name, tmp_path):
+    spec = REPO_ROOT / f"tests/e2e/specs/{name}.yaml"
+    package = harness.generate_client(spec, tmp_path, "--asyncio")
+    document = Document.load(spec)
 
     with harness.ContractServer(document) as server, harness.import_client(package) as module:
         module.client.configure(config=type(module.client.config)(base_url=server.url))

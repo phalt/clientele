@@ -19,6 +19,9 @@ These conversions handle:
 
 import typing
 
+# The keywords of a media type object that describe a stream
+STREAM_KEYWORDS = ("itemSchema", "x-speakeasy-sse-sentinel")
+
 
 def normalize_openapi_31_schema(schema_dict: dict) -> dict:
     """
@@ -81,8 +84,9 @@ def normalize_openapi_31_schema(schema_dict: dict) -> dict:
         # How OpenAPI 3.1 describes a file
         normalized["format"] = "binary"
 
-    if "items" in normalized:
-        normalized["items"] = normalize_openapi_31_schema(normalized["items"])
+    for keyword in ("items", "contentSchema"):
+        if keyword in normalized:
+            normalized[keyword] = normalize_openapi_31_schema(normalized[keyword])
 
     if isinstance(normalized.get("additionalProperties"), dict):
         normalized["additionalProperties"] = normalize_openapi_31_schema(normalized["additionalProperties"])
@@ -124,7 +128,7 @@ def normalize_openapi_31_spec(spec_dict: dict) -> dict:
                 k: normalize_openapi_31_schema(v) for k, v in normalized["components"]["schemas"].items()
             }
 
-    # Parameters, headers and media types can be in many places, but they all use the `schema` key
+    # Parameters, headers and media types can be in many places, but they all use `schema` or `itemSchema`
     for section in ("paths", "components"):
         if section in normalized:
             normalized[section] = _normalize_schema_keys(normalized[section])
@@ -133,13 +137,13 @@ def normalize_openapi_31_spec(spec_dict: dict) -> dict:
 
 
 def _normalize_schema_keys(node: typing.Any) -> typing.Any:
-    """Return a copy of part of a spec with every `schema` in it normalized."""
+    """Return a copy of part of a spec with every `schema` and `itemSchema` in it normalized."""
     if isinstance(node, list):
         return [_normalize_schema_keys(item) for item in node]
     if not isinstance(node, dict):
         return node
     return {
-        key: normalize_openapi_31_schema(value) if key == "schema" else _normalize_schema_keys(value)
+        key: normalize_openapi_31_schema(value) if key in ("schema", "itemSchema") else _normalize_schema_keys(value)
         for key, value in node.items()
     }
 
@@ -234,6 +238,16 @@ def schema_to_dict(schema) -> dict:
     return result
 
 
+def component_schemas(spec: typing.Any) -> dict[str, dict]:
+    """
+    The component schemas with every keyword that the normalized document has.
+
+    `schema_to_dict` drops `contentMediaType`, `contentSchema`, and the keywords next to a `$ref`.
+    The items of a stream need them.
+    """
+    return {name: spec.raw["components"]["schemas"][name] for name in spec.components.schemas}
+
+
 def parameter_to_dict(param) -> dict:
     """
     Convert a cicerone Parameter object to a dict representation.
@@ -264,6 +278,18 @@ def parameter_to_dict(param) -> dict:
     return result
 
 
+def _content_to_dict(content: typing.Mapping[str, typing.Any]) -> dict:
+    result: dict[str, typing.Any] = {}
+    for media_type, media_type_obj in content.items():
+        result[media_type] = {}
+        if hasattr(media_type_obj, "schema_") and media_type_obj.schema_:
+            result[media_type]["schema"] = schema_to_dict(media_type_obj.schema_)
+        for keyword in STREAM_KEYWORDS:
+            if (value := get_pydantic_extra(media_type_obj, keyword)) is not None:
+                result[media_type][keyword] = value
+    return result
+
+
 def request_body_to_dict(request_body) -> dict:
     """
     Convert a cicerone RequestBody object to a dict representation.
@@ -281,11 +307,7 @@ def request_body_to_dict(request_body) -> dict:
     result: dict[str, typing.Any] = {}
 
     if hasattr(request_body, "content") and request_body.content:
-        result["content"] = {}
-        for media_type, media_type_obj in request_body.content.items():
-            result["content"][media_type] = {}
-            if hasattr(media_type_obj, "schema_") and media_type_obj.schema_:
-                result["content"][media_type]["schema"] = schema_to_dict(media_type_obj.schema_)
+        result["content"] = _content_to_dict(request_body.content)
 
     return result
 
@@ -310,11 +332,7 @@ def response_to_dict(response) -> dict:
         result["description"] = response.description
 
     if hasattr(response, "content") and response.content:
-        result["content"] = {}
-        for media_type, media_type_obj in response.content.items():
-            result["content"][media_type] = {}
-            if hasattr(media_type_obj, "schema_") and media_type_obj.schema_:
-                result["content"][media_type]["schema"] = schema_to_dict(media_type_obj.schema_)
+        result["content"] = _content_to_dict(response.content)
 
     return result
 

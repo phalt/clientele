@@ -1,3 +1,4 @@
+import dataclasses
 import heapq
 import re
 import typing
@@ -166,6 +167,15 @@ def _admits_null(schema: dict) -> bool:
     return any(member.get("type") == "null" for member in members)
 
 
+@dataclasses.dataclass(frozen=True)
+class ComponentWriter:
+    """Writes a component that gets another class than its schema usually does."""
+
+    write: typing.Callable[[], None]
+    # The components that must be defined before this one
+    refers_to: set[str]
+
+
 class SchemasGenerator:
     """
     Handles all the content generated in the schemas.py file.
@@ -194,51 +204,54 @@ class SchemasGenerator:
         self.base_class = base_class
         # Class names that aren't models: enums, and aliases of a plain type (see `value_type`)
         self.plain_types: set[str] = set()
-        self._discriminator_tags = self._collect_discriminator_tags()
+        # The schema of each component and each inline class, by class name
+        self.sources: dict[str, typing.Any] = {
+            utils.class_name_titled(name): schema for name, schema in cicerone_compat.component_schemas(spec).items()
+        }
+        # The components that `make_schema_class` doesn't write, by name
+        self.component_writers: dict[str, ComponentWriter] = {}
+        self.discriminator_tags: dict[str, dict[str, list[str]]] = {}
+        self._collect_discriminator_tags()
 
-    def _collect_discriminator_tags(self) -> dict[str, dict[str, list[str]]]:
+    def add_discriminator_tags(self, node: typing.Any) -> None:
         """
-        Find the discriminator values of each component used in a discriminated union, as
+        Find the discriminator values of each component used in a discriminated union, at any depth
+        of a part of the document. They go in `discriminator_tags`, as
         `{class name: {property name: [values]}}`.
 
         In OpenAPI the values can be in the union's `mapping`, or be the component names, while the
         component itself only says `type: string`. pydantic needs a `Literal` there, so the
         component's class is generated with these values.
         """
-        tags: dict[str, dict[str, list[str]]] = {}
+        if isinstance(node, list):
+            for item in node:
+                self.add_discriminator_tags(item)
+        if not isinstance(node, dict):
+            return
+        discriminator, members = node.get("discriminator"), node.get("oneOf")
+        if isinstance(discriminator, dict) and discriminator.get("propertyName") and isinstance(members, list):
+            mapping = {tag: utils.schema_ref(target) for tag, target in (discriminator.get("mapping") or {}).items()}
+            for component in utils.discriminated_components(members):
+                values = [str(tag) for tag, target in mapping.items() if target == component] or [component]
+                properties = self.discriminator_tags.setdefault(utils.class_name_titled(component), {})
+                known = properties.setdefault(discriminator["propertyName"], [])
+                known.extend(value for value in values if value not in known)
+        for value in node.values():
+            self.add_discriminator_tags(value)
 
-        def walk(node: typing.Any) -> None:
-            if isinstance(node, list):
-                for item in node:
-                    walk(item)
-            if not isinstance(node, dict):
-                return
-            discriminator, members = node.get("discriminator"), node.get("oneOf")
-            if isinstance(discriminator, dict) and discriminator.get("propertyName") and isinstance(members, list):
-                mapping = {
-                    tag: utils.schema_ref(target) for tag, target in (discriminator.get("mapping") or {}).items()
-                }
-                for component in utils.discriminated_components(members):
-                    values = [str(tag) for tag, target in mapping.items() if target == component] or [component]
-                    known = tags.setdefault(utils.class_name_titled(component), {})
-                    known = known.setdefault(discriminator["propertyName"], [])
-                    known.extend(value for value in values if value not in known)
-            for value in node.values():
-                walk(value)
-
+    def _collect_discriminator_tags(self) -> None:
         if self.spec.components:
             for schema in self.spec.components.schemas.values():
-                walk(cicerone_compat.schema_to_dict(schema))
+                self.add_discriminator_tags(cicerone_compat.schema_to_dict(schema))
             for response in self.spec.components.responses.values():
-                walk(cicerone_compat.response_to_dict(response))
+                self.add_discriminator_tags(cicerone_compat.response_to_dict(response))
         if self.spec.paths:
             for path_item in self.spec.paths.items.values():
-                walk(cicerone_compat.path_item_to_operations_dict(path_item))
-        return tags
+                self.add_discriminator_tags(cicerone_compat.path_item_to_operations_dict(path_item))
 
     def _with_discriminators(self, class_name: str, properties: dict, required: list) -> tuple[dict, list]:
         """Make a union member's discriminator property a required `Literal`, as pydantic needs."""
-        for name, values in self._discriminator_tags.get(class_name, {}).items():
+        for name, values in self.discriminator_tags.get(class_name, {}).items():
             definition = {k: v for k, v in properties.get(name, {}).items() if k != "nullable"}
             if "$ref" in definition or not ("const" in definition or "enum" in definition):
                 definition = {"type": "string", "enum": values}
@@ -277,21 +290,28 @@ class SchemasGenerator:
         properties = self.generate_enum_properties(
             {str(v): utils.string_literal(v) if isinstance(v, str) else repr(v) for v in values}
         )
-        self._write_class(class_name, properties, base=base)
+        self.write_class(class_name, properties, base=base)
         self.plain_types.add(class_name)
 
     def write_root_model(self, class_name: str, root_type: str) -> None:
-        self._write_class(class_name, "", base=f"pydantic.RootModel[{root_type}]")
+        self.write_class(class_name, "", base=f"pydantic.RootModel[{root_type}]")
 
-    def _write_class(self, class_name: str, properties: str, base: str) -> None:
+    def write_class(self, class_name: str, properties: str, base: str) -> None:
         self.schemas[class_name] = properties
         template = self.writer.templates.get_template("schema_class.jinja2")
         content = template.render(class_name=class_name, properties=properties, base=base)
         self.writer.write_to_schemas(content, output_dir=self.output_dir)
 
+    def write_type_alias(self, class_name: str, aliased_type: str) -> None:
+        self.schemas[class_name] = ""
+        template = self.writer.templates.get_template("schema_type_alias.jinja2")
+        content = template.render(class_name=class_name, union_type=aliased_type)
+        self.writer.write_to_schemas(content, output_dir=self.output_dir)
+
     def generate_headers_class(self, properties: dict, func_name: str) -> str:
         template = self.writer.templates.get_template("schema_class.jinja2")
         class_name = f"{utils.class_name_titled(func_name)}Headers"
+        self.sources[class_name] = properties
         string_props = "\n".join(
             f"    {utils.model_field_name(k)}: {v} = pydantic.Field(serialization_alias={utils.string_literal(k)})"
             for k, v in properties.items()
@@ -401,11 +421,7 @@ class SchemasGenerator:
         schema_options: list[dict],
         discriminator: typing.Optional[str] = None,
     ) -> None:
-        union_type = build_union_type_string(schema_options, discriminator=discriminator)
-        template = self.writer.templates.get_template("schema_type_alias.jinja2")
-        content = template.render(class_name=schema_key, union_type=union_type)
-        self.writer.write_to_schemas(content, output_dir=self.output_dir)
-        self.schemas[schema_key] = ""
+        self.write_type_alias(schema_key, build_union_type_string(schema_options, discriminator=discriminator))
 
     def make_schema_class(self, schema_key: str, schema: dict, inline: bool = False) -> None:
         """
@@ -414,7 +430,12 @@ class SchemasGenerator:
         `inline` marks the body of a request or response rather than a component. It always gets a
         class, never a plain type, because `response_map` and `data` are matched by class.
         """
-        schema_key = utils.class_name_titled(schema_key)
+        self.write_schema(utils.class_name_titled(schema_key), schema, inline=inline)
+
+    def write_schema(self, schema_key: str, schema: dict, inline: bool = False) -> None:
+        """`make_schema_class` for a name that is already the name of a class."""
+        if inline:
+            self.sources[schema_key] = schema
 
         if one_of := schema.get("oneOf"):
             discriminator = None
@@ -445,10 +466,7 @@ class SchemasGenerator:
             if inline:
                 self.write_root_model(schema_key, plain_type)
                 return
-            template = self.writer.templates.get_template("schema_type_alias.jinja2")
-            content = template.render(class_name=schema_key, union_type=plain_type)
-            self.writer.write_to_schemas(content, output_dir=self.output_dir)
-            self.schemas[schema_key] = ""
+            self.write_type_alias(schema_key, plain_type)
             self.plain_types.add(schema_key)
             return
 
@@ -457,7 +475,7 @@ class SchemasGenerator:
             return
 
         properties, required = self._with_discriminators(schema_key, *self._object_properties(schema))
-        self._write_class(
+        self.write_class(
             schema_key, self.generate_class_properties(properties, required=required), base=self.model_base
         )
 
@@ -479,7 +497,12 @@ class SchemasGenerator:
             schema_key: cicerone_compat.schema_to_dict(schema)
             for schema_key, schema in self.spec.components.schemas.items()
         }
+        for schema_key, component_writer in self.component_writers.items():
+            schema_dicts[schema_key] = {"oneOf": [{"$ref": name} for name in component_writer.refers_to]}
         # Aliases and array models are evaluated at import time, so define what they reference first
         for schema_key in order_by_eager_refs(schema_dicts):
-            self.make_schema_class(schema_key=schema_key, schema=schema_dicts[schema_key])
+            if schema_key in self.component_writers:
+                self.component_writers[schema_key].write()
+            else:
+                self.make_schema_class(schema_key=schema_key, schema=schema_dicts[schema_key])
         console.log(f"Generated {len(self.schemas.items())} schemas...")

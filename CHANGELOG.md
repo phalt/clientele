@@ -1,5 +1,18 @@
 # Change log
 
+## 4.1.0 UNRELEASED
+
+### New features
+
+- **Typed streams in generated clients:** `clientele start-api` reads `itemSchema` in an OpenAPI document, and writes a function that returns `Stream[T]`, or `AsyncStream[T]` with `--asyncio`. It supports server-sent events and JSON Lines. FastAPI writes `itemSchema` for the endpoints that yield their items. See [Streams](https://docs.clientele.dev/openapi-cli/#streams).
+    - If you generate a client again, the functions for these streams have a new return type. In 4.0.0 they raised a `ValidationError` or returned an empty model.
+    - An operation that answers with JSON or a stream gets a second function, such as `chat_stream`. The function for the JSON keeps its name.
+    - `x-speakeasy-sse-sentinel` in the document sets the event that ends the stream.
+
+### Fixes
+
+- `clientele start-api` no longer stops with a `KeyError` if a request body has `itemSchema` and no `schema`. The function takes `str | bytes`.
+
 ## 4.0.0
 
 **Upgrade, and generate your clients again.** In versions 0.2.0 to 3.0.0, an OpenAPI document could put Python code in a generated client, and the code ran when the client was imported. An upgrade doesn't change the clients that you have:
