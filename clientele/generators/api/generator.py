@@ -113,6 +113,7 @@ class APIGenerator(generators.Generator):
                 base_url=utils.string_literal(base_url),
                 env_prefix=self.env_prefix,
                 base_class=self.base_class,
+                has_event_classes=self.clients_generator.item_types.has_event_classes,
             )
             write_func(content, output_dir=self.output_dir)
         # Manifest file

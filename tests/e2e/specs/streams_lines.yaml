@@ -1,0 +1,53 @@
+openapi: 3.2.0
+info: {title: Streams of JSON lines, version: "1"}
+paths:
+  /models:
+    get:
+      operationId: models
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {$ref: "#/components/schemas/Entry"}}}}}
+  /unions:
+    get:
+      operationId: unions
+      responses: {"200": {description: OK, content: {application/x-ndjson: {itemSchema: {oneOf: [{$ref: "#/components/schemas/Entry"}, {type: integer}]}}}}}
+  /colors:
+    get:
+      operationId: colors
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {$ref: "#/components/schemas/Color"}}}}}
+  /words:
+    get:
+      operationId: words
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {type: string}}}}}
+  /numbers:
+    get:
+      operationId: numbers
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {type: [integer, "null"]}}}}}
+  /batches:
+    get:
+      operationId: batches
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {type: array, items: {$ref: "#/components/schemas/Entry"}}}}}}
+  /counts:
+    get:
+      operationId: counts
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {type: object, additionalProperties: {type: integer}}}}}}
+  /anything:
+    get:
+      operationId: anything
+      responses: {"200": {description: OK, content: {application/jsonl: {itemSchema: {}}}}}
+  /export:
+    get:
+      operationId: export
+      parameters: [{name: limit, in: query, schema: {type: integer}}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Entry"}}}
+            application/jsonl: {itemSchema: {$ref: "#/components/schemas/Entry"}}
+  /exportStream:
+    get:
+      operationId: exportStream
+      responses: {"200": {description: Its name must not change, content: {application/json: {schema: {$ref: "#/components/schemas/Entry"}}}}}
+components:
+  schemas:
+    Entry: {type: object, required: [message], properties: {message: {type: string}, at: {type: string, format: date-time}}}
+    Color: {type: string, enum: [red, blue]}

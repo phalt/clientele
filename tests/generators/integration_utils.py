@@ -54,4 +54,4 @@ def document(definition: dict, version: str = "3.1.0") -> cicerone.OpenAPI:
 
 
 def python_type(definition: dict) -> str:
-    return utils.get_type(schema(definition), document({}))
+    return utils.get_type(schema(definition), document({"components": {"schemas": {"Pet": {"type": "object"}}}}))

@@ -203,9 +203,11 @@ def follow(node: Node, spec: cicerone.OpenAPI) -> Node:
 
 
 def component_class(ref: str | None, spec: cicerone.OpenAPI) -> str | None:
-    """The class name for a reference to a schema component, or None if it points to anything else."""
+    """The class name for a reference to a schema component, or None if it points to anything else, or to nothing."""
     component = spec.component_name(ref) if ref else None
-    return class_name_titled(component[1]) if component and component[0] == "schemas" else None
+    if component is None or component[0] != "schemas" or component[1] not in spec.components.schemas:
+        return None
+    return class_name_titled(component[1])
 
 
 def usable_schema(schema: AnySchema | None, spec: cicerone.OpenAPI) -> cicerone.Schema:
@@ -329,7 +331,7 @@ def get_type(schema: AnySchema | None, spec: cicerone.OpenAPI, inside: frozenset
         inside |= {schema.ref}
     schema = usable_schema(schema, spec)
 
-    if schema.has_const:
+    if schema.has_const and isinstance(schema.const, (str, int, type(None))):
         return f"typing.Literal[{schema.const!r}]"
 
     # An inline enum (e.g. a property) becomes a Literal, like `const`, so it can be a

@@ -214,6 +214,9 @@ def test_a_component_can_have_any_schema_keyword_as_its_name(generate):
         ({"const": None}, "typing.Literal[None]"),
         ({"type": "made-up"}, "typing.Any"),
         ({"$ref": "#/components/schemas/Pet"}, '"Pet"'),
+        ({"$ref": "#/components/schemas/Missing"}, "typing.Any"),
+        ({"const": 1.5}, "typing.Any"),
+        ({"const": {"a": 1}}, "typing.Any"),
         ({"$ref": "#/nowhere"}, "typing.Any"),
     ],
 )

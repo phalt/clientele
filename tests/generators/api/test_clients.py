@@ -48,7 +48,7 @@ def test_clients_generator_resolves_schema_refs_in_parameters(tmp_path):
             "required": False,
             "schema": {
                 "anyOf": [
-                    {"$ref": "#/components/schemas/ActionStatus"},
+                    {"$ref": "#/components/schemas/ValidationError"},
                     {"type": "null"},
                 ],
             },
@@ -59,7 +59,7 @@ def test_clients_generator_resolves_schema_refs_in_parameters(tmp_path):
 
     assert "status" in result.query_args
     param_type = result.query_args["status"]
-    assert "schemas.ActionStatus" in param_type
+    assert "schemas.ValidationError" in param_type
     assert param_type.count("None") <= 1
 
 

@@ -1,0 +1,89 @@
+openapi: 3.2.0
+info: {title: Server-sent events, version: "1"}
+paths:
+  /openapi-example:
+    get:
+      operationId: openapi_example
+      responses: {"200": {description: The example in OpenAPI 3.2.0, content: {text/event-stream: {itemSchema: {$ref: "#/components/schemas/ExampleEvent"}}}}}
+  /openapi-example/inline:
+    get:
+      operationId: openapi_example_inline
+      responses:
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              itemSchema:
+                $ref: "#/components/schemas/Event"
+                required: [event]
+                oneOf:
+                  - {properties: {event: {const: addString}}}
+                  - {properties: {event: {const: addJson}, data: {contentMediaType: application/json, contentSchema: {type: object, required: [foo], properties: {foo: {type: integer}}}}}}
+  /builds/{build_id}/events:
+    get:
+      operationId: build_events
+      parameters: [{name: build_id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "200": {description: OK, content: {text/event-stream: {itemSchema: {$ref: "#/components/schemas/BuildEvent"}}}}
+        "404": {description: Missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /all:
+    get:
+      operationId: all_events
+      responses: {"200": {description: A union in a union, content: {text/event-stream: {itemSchema: {$ref: "#/components/schemas/AnyEvent"}}}}}
+  /items:
+    get:
+      operationId: items
+      responses: {"200": {$ref: "#/components/responses/Items"}, "204": {description: Nothing}}
+  /text:
+    get:
+      operationId: text
+      responses: {"200": {description: OK, content: {text/event-stream: {itemSchema: {$ref: "#/components/schemas/Event"}}}}}
+  /words:
+    get:
+      operationId: words
+      responses:
+        "200":
+          description: JSON text has quotes
+          content: {text/event-stream: {itemSchema: {type: object, properties: {data: {type: string, contentMediaType: application/json, contentSchema: {type: string}}}}}}
+  /chat:
+    post:
+      operationId: chat
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Question"}}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Token"}}
+            text/event-stream:
+              x-speakeasy-sse-sentinel: "[DONE]"
+              itemSchema: {type: object, properties: {data: {type: string, contentMediaType: application/json, contentSchema: {$ref: "#/components/schemas/Token"}}}}
+components:
+  responses:
+    Items:
+      description: OK
+      content:
+        text/event-stream:
+          itemSchema: {type: object, properties: {data: {type: string, contentMediaType: application/json, contentSchema: {$ref: "#/components/schemas/Token"}}, id: {type: string}}}
+  schemas:
+    Event:
+      type: object
+      required: [data]
+      properties: {data: {type: string}, event: {type: string}, id: {type: string}, retry: {type: integer, minimum: 0}}
+    ExampleEvent:
+      $ref: "#/components/schemas/Event"
+      required: [event]
+      oneOf:
+        - {properties: {event: {const: addString}}}
+        - {properties: {event: {const: addInt64}, data: {format: int64}}}
+        - {properties: {event: {const: addJson}, data: {contentMediaType: application/json, contentSchema: {type: object, required: [foo], properties: {foo: {type: integer}}}}}}
+    TokenEvent:
+      type: object
+      required: [event, data]
+      properties: {event: {const: token}, data: {type: string, contentMediaType: application/json, contentSchema: {$ref: "#/components/schemas/Token"}}}
+    DoneEvent: {type: object, required: [event], properties: {event: {const: done}, data: {type: string}}}
+    PingEvent: {type: object, properties: {event: {type: string, enum: [ping]}, data: {type: string}}}
+    BuildEvent: {oneOf: [{$ref: "#/components/schemas/TokenEvent"}, {$ref: "#/components/schemas/DoneEvent"}]}
+    AnyEvent: {anyOf: [{$ref: "#/components/schemas/BuildEvent"}, {$ref: "#/components/schemas/PingEvent"}]}
+    Token: {type: object, required: [text], properties: {text: {type: [string, "null"]}, index: {type: integer}}}
+    Question: {type: object, required: [prompt], properties: {prompt: {type: string}, stream: {type: boolean}}}
+    Error: {type: object, required: [message], properties: {message: {type: string}}}
