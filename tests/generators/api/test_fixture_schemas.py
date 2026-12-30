@@ -3,8 +3,8 @@
 import tempfile
 from pathlib import Path
 
+import cicerone
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
 
@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).parents[3]
 
 def load_fixture_spec(spec_path: Path):
     """Load an OpenAPI spec from a fixture file."""
-    return cicerone_parse.parse_spec_from_file(str(spec_path))
+    return cicerone.parse_file(str(spec_path))
 
 
 def get_regression_schemas() -> list[str]:

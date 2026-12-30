@@ -253,3 +253,38 @@ def test_a_sentinel_never_becomes_code(generate, monkeypatch, text: str) -> None
     generate(document(ref("Event"), {"x-speakeasy-sse-sentinel": text}))
 
     assert used == [{"sentinel": text}]
+
+
+ITEM_SCHEMA = "#/paths/~1builds/get/responses/200/content/text~1event-stream/itemSchema"
+
+
+@pytest.mark.parametrize(
+    "item_schema",
+    [
+        event(data=as_json({"$ref": "#/components/schemas/Batch/properties/first"})),
+        {"$ref": "#/components/schemas/Batch/properties/event"},
+        {"allOf": [{"$ref": "#/components/schemas/Batch/properties/event"}]},
+        event(data={"$ref": "#/components/schemas/Batch/properties/data"}),
+    ],
+)
+def test_a_reference_can_point_to_part_of_a_component(generate, item_schema: dict) -> None:
+    batch = event(first=ref("Token"), event=event(data=as_json(ref("Token"))), data=as_json(ref("Token")))
+    client = generate(document(item_schema, components={"Batch": batch}))
+
+    assert item_type(client) is client.schemas.Token
+    assert read(client, {"data": {"text": "a"}}) == [client.schemas.Token(text="a")]
+
+
+@pytest.mark.parametrize(
+    "item_schema",
+    [
+        {"$ref": ITEM_SCHEMA},
+        {"allOf": [{"$ref": ITEM_SCHEMA}]},
+        {"oneOf": [{"$ref": ITEM_SCHEMA}, event(data={"type": "string"}, event={"const": "a"})]},
+        event(data=as_json({"$ref": f"{ITEM_SCHEMA}/properties/data"})),
+        event(data=as_json({"$ref": ITEM_SCHEMA}), event={"const": "a"}),
+        event(data={"$ref": f"{ITEM_SCHEMA}/properties/data"}, event={"const": "a"}),
+    ],
+)
+def test_a_schema_that_contains_itself_does_not_stop_the_generator(generate, item_schema: dict) -> None:
+    assert item_type(generate(document(item_schema))) is not None

@@ -1,7 +1,7 @@
 import pytest
 
 from clientele.generators.shared import utils
-from tests.generators.integration_utils import load_spec
+from tests.generators.integration_utils import python_type
 
 
 @pytest.mark.parametrize(
@@ -50,7 +50,7 @@ def test_snake_case_prop(input, expected_output):
     ],
 )
 def test_get_type(type_spec, expected_output):
-    assert utils.get_type(type_spec) == expected_output
+    assert python_type(type_spec) == expected_output
 
 
 @pytest.mark.parametrize(
@@ -82,14 +82,14 @@ def test_class_name_titled_removes_special_chars():
 def test_get_type_with_array_of_objects():
     """Test type conversion for arrays of objects."""
     type_spec = {"type": "array", "items": {"type": "object"}}
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     assert "list" in result and "dict" in result
 
 
 def test_get_type_with_nested_arrays():
     """Test type conversion for nested arrays."""
     type_spec = {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # Should handle nested structure
     assert "list" in result
 
@@ -97,7 +97,7 @@ def test_get_type_with_nested_arrays():
 def test_get_type_with_enum():
     """An inline enum becomes a Literal of its values (#278)."""
     type_spec = {"type": "string", "enum": ["ONE", "TWO", "THREE"]}
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     assert result == "typing.Literal['ONE', 'TWO', 'THREE']"
 
 
@@ -109,7 +109,7 @@ def test_get_type_with_oneof():
             {"type": "integer"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # Should create a union type
     assert "str" in result
     assert "int" in result
@@ -125,7 +125,7 @@ def test_get_type_with_oneof_and_nullable():
         ],
         "nullable": True,
     }
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # Should wrap union in Optional
     assert "Optional" in result or "None" in result
 
@@ -138,7 +138,7 @@ def test_get_type_with_anyof():
             {"type": "boolean"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # Should create a union type
     assert "str" in result
     assert "bool" in result
@@ -154,7 +154,7 @@ def test_get_type_with_anyof_and_nullable():
         ],
         "nullable": True,
     }
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # Should wrap union in Optional
     assert "Optional" in result or "None" in result
 
@@ -166,46 +166,9 @@ def test_get_type_with_allof():
             {"type": "string"},
         ]
     }
-    result = utils.get_type(type_spec)
+    result = python_type(type_spec)
     # allOf should be handled, returning a type
     assert result is not None
-
-
-def test_get_schema_from_ref_basic():
-    """Test get_schema_from_ref retrieves schema from components/schemas."""
-    spec = load_spec("best.json")
-
-    # This spec should have some schemas we can reference
-    if spec.components and spec.components.schemas:
-        # Get first available schema key
-        schema_keys = list(spec.components.schemas.keys())
-        if schema_keys:
-            first_key = schema_keys[0]
-            ref = f"#/components/schemas/{first_key}"
-            result = utils.get_schema_from_ref(spec=spec, ref=ref)
-
-            # Should return a dict
-            assert result is not None
-            assert isinstance(result, dict)
-
-
-def test_get_schema_from_ref_missing():
-    """Test get_schema_from_ref with non-existent schema."""
-    spec = load_spec("simple.json")
-
-    result = utils.get_schema_from_ref(spec, "#/components/schemas/NonExistentSchema")
-
-    assert result == {}
-
-
-def test_get_param_from_ref_missing():
-    """Test get_param_from_ref with non-existent parameter."""
-    spec = load_spec("simple.json")
-
-    param = {"$ref": "#/components/parameters/NonExistentParam"}
-    result = utils.get_param_from_ref(spec, param)
-
-    assert result == {}
 
 
 def test_resolve_forward_refs_for_client():

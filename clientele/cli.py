@@ -23,96 +23,37 @@ CLIENTELE_HEADER = r"""
 
 
 def _load_openapi_spec(url: str | None = None, file: str | None = None):
-    """
-    Load OpenAPI spec from URL or file using cicerone's parsers, normalizing
-    OpenAPI 3.1 schemas for cicerone compatibility when needed.
-
-    Normalization must happen BEFORE parsing with cicerone to avoid validation errors
-    on OpenAPI 3.1 features like type arrays (e.g., type: ['string', 'null']).
-
-    Note: This function only normalizes OpenAPI 3.x specs. Swagger 2.x specs are
-    parsed as-is, and _prepare_spec rejects them.
-    """
-    import json
-    import pathlib
-
-    import yaml
-    from cicerone import parse as cicerone_parse
-
-    from clientele.generators.cicerone_compat import normalize_openapi_31_spec
-
-    def with_string_keys(node):
-        # YAML reads an unquoted response code (`200:`) as a number, but OpenAPI keys are strings
-        if isinstance(node, dict):
-            return {str(key): with_string_keys(value) for key, value in node.items()}
-        if isinstance(node, list):
-            return [with_string_keys(item) for item in node]
-        return node
-
-    assert url or file, "Must pass either a URL or a file"
+    import cicerone
 
     if url is not None:
-        # For URLs, we need to fetch and parse the content first
-        import urllib.request
-
-        with urllib.request.urlopen(url) as response:
-            content = response.read().decode("utf-8")
-
-        # Try to determine format from URL or content
-        if url.endswith((".yaml", ".yml")):
-            spec_dict = yaml.safe_load(content)
-        else:
-            # Try JSON first, fall back to YAML
-            try:
-                spec_dict = json.loads(content)
-            except json.JSONDecodeError:
-                spec_dict = yaml.safe_load(content)
-    elif file is not None:
-        # Read file content
-        file_path = pathlib.Path(file)
-        content = file_path.read_text(encoding="utf-8")
-
-        # Parse based on file extension
-        if file_path.suffix.lower() in [".yaml", ".yml"]:
-            spec_dict = yaml.safe_load(content)
-        else:
-            spec_dict = json.loads(content)
-    else:  # pragma: no cover - guarded by the assert above
-        raise AssertionError("Must pass either a URL or a file")
-
-    spec_dict = with_string_keys(spec_dict)
-    if isinstance(info := spec_dict.get("info"), dict) and "version" in info:
-        # YAML also reads an unquoted `version: 1.0` as a number
-        info["version"] = str(info["version"])
-
-    # Only normalize if this is OpenAPI 3.x (not Swagger 2.x)
-    # Check for 'openapi' field to identify OpenAPI 3.x specs
-    if "openapi" in spec_dict:
-        # Normalize OpenAPI 3.1 features before parsing with cicerone
-        normalized_spec_dict = normalize_openapi_31_spec(spec_dict)
-    else:
-        # Swagger 2.x or other format - parse as-is
-        normalized_spec_dict = spec_dict
-
-    # Parse with cicerone
-    return cicerone_parse.parse_spec_from_dict(normalized_spec_dict)
+        return cicerone.parse_url(url)
+    if file is not None:
+        return cicerone.parse_file(file)
+    raise AssertionError("Must pass either a URL or a file")
 
 
 def _prepare_spec(console, url: str | None = None, file: str | None = None):
+    """The document, or None after printing why it can't be used."""
+    import cicerone
+
     from clientele.generators.shared import utils
 
-    spec = _load_openapi_spec(url=url, file=file)
+    try:
+        spec = _load_openapi_spec(url=url, file=file)
+    except (cicerone.CiceroneError, ValueError) as error:
+        console.log(f"[red]Can't read this document: {utils.terminal_text(str(error))}")
+        return None
     title, api_version = utils.terminal_text(spec.info.title), utils.terminal_text(spec.info.version)
     console.log(f"Found API specification: {title} | version {api_version}")
-    major, _, _ = str(spec.version).partition(".")
-    if "swagger" in spec.raw and "openapi" not in spec.raw:
-        # cicerone gives a document without `openapi` the version 3.0.0, but it doesn't convert Swagger 2.0
-        console.log("[red]Clientele only supports OpenAPI version 3.0.0 and up, and this is a Swagger 2.0 document")
-        return None
-    if major and int(major) < 3:
-        console.log(f"[red]Clientele only supports OpenAPI version 3.0.0 and up, and you have {spec.version}")
-        return None
+    for problem in spec.problems[:MAX_PROBLEMS]:
+        console.log(f"[yellow]Warning: {utils.terminal_text(str(problem))}")
+    if len(spec.problems) > MAX_PROBLEMS:
+        console.log(f"[yellow]Warning: {len(spec.problems) - MAX_PROBLEMS} more problems in this document")
     return spec
+
+
+# How many mistakes in a document to print
+MAX_PROBLEMS = 10
 
 
 @click.group()

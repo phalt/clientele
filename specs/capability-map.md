@@ -5,7 +5,7 @@ Four independently testable capabilities, specified and built separately. Module
 | Module id | Responsibility | Repo | Depends on |
 |---|---|---|---|
 | `sse-runtime` | Byte-chunk backend stream contract, core line splitter, vendored SSE decoder, `SSE()` API, `Stream`/`AsyncStream`, testing helpers, docs | phalt/clientele | None |
-| `cicerone-oas32` | Typed `itemSchema` on `MediaType`, `contentMediaType`/`contentSchema` on `Schema`, sequential media types; Clientele moves off the `cicerone==0.3.0` pin. Not needed for `sse-generator` | phalt/cicerone | None |
+| `cicerone-oas32` | Typed `itemSchema` on `MediaType`, `contentMediaType`/`contentSchema` on `Schema`, sequential media types; Clientele moves off the `cicerone==0.3.0` pin. Part of Cicerone 1.0. Not needed for `sse-generator` | phalt/cicerone | None |
 | `sse-generator` | `itemSchema` to typed streams in generated clients: server-sent events and JSON Lines, `x-speakeasy-sse-sentinel` | phalt/clientele | `sse-runtime` |
 | `websocket-runtime` | `@client.websocket`, `WebSocket`/`AsyncWebSocket`, backend contract for WebSockets, testing helpers, docs | phalt/clientele | `sse-runtime` |
 

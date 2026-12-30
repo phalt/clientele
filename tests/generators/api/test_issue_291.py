@@ -14,13 +14,11 @@ import importlib
 import json
 import sys
 
+import cicerone
 import pydantic
 import pytest
-from cicerone import parse as cicerone_parse
 
-from clientele.generators import cicerone_compat
 from clientele.generators.api.generator import APIGenerator
-from clientele.generators.cicerone_compat import normalize_openapi_31_spec
 from clientele.generators.shared import schemas as schemas_module
 
 
@@ -60,7 +58,7 @@ def _generate(tmp_path, name: str, components: dict) -> str:
     spec_path = tmp_path / f"{name}.json"
     spec_path.write_text(json.dumps(spec))
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(spec)),
+        spec=cicerone.parse_dict(spec),
         output_dir=str(tmp_path / name),
         asyncio=False,
         regen=True,
@@ -73,7 +71,7 @@ def _generate(tmp_path, name: str, components: dict) -> str:
 def _spec_order_generate_schema_classes(self) -> None:
     """The generator's loop before #291: components in spec order."""
     for schema_key, schema in self.spec.components.schemas.items():
-        self.make_schema_class(schema_key=schema_key, schema=cicerone_compat.schema_to_dict(schema))
+        self.make_schema_class(schema_key=schema_key, schema=schema)
 
 
 def _generate_in_spec_order(tmp_path, monkeypatch, name: str, components: dict) -> str:

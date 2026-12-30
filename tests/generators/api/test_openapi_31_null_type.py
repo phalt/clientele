@@ -1,8 +1,8 @@
 import tempfile
 from pathlib import Path
 
+import cicerone
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
 
@@ -51,7 +51,7 @@ components:
         spec_file.write_text(openapi_spec)
 
         # Parse the spec
-        spec = cicerone_parse.parse_spec_from_file(str(spec_file))
+        spec = cicerone.parse_file(str(spec_file))
 
         # Generate the client
         output_dir = Path(tmpdir) / "generated_client"
@@ -119,7 +119,7 @@ components:
         spec_file = Path(tmpdir) / "spec.yaml"
         spec_file.write_text(openapi_spec)
 
-        spec = cicerone_parse.parse_spec_from_file(str(spec_file))
+        spec = cicerone.parse_file(str(spec_file))
 
         output_dir = Path(tmpdir) / "generated_client"
         generator = generator_class(

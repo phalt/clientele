@@ -5,7 +5,7 @@ import subprocess
 import typing
 from os import path
 
-from cicerone.spec import openapi_spec as cicerone_openapi_spec
+import cicerone
 from rich import console as rich_console
 
 from clientele import generators, settings
@@ -35,7 +35,7 @@ class APIGenerator(generators.Generator):
     Produces a decorator-based Python HTTP Client library using the clientele runtime.
     """
 
-    spec: cicerone_openapi_spec.OpenAPISpec
+    spec: cicerone.OpenAPI
     asyncio: bool
     regen: bool
     schemas_generator: schemas.SchemasGenerator
@@ -46,7 +46,7 @@ class APIGenerator(generators.Generator):
 
     def __init__(
         self,
-        spec: cicerone_openapi_spec.OpenAPISpec,
+        spec: cicerone.OpenAPI,
         output_dir: str,
         asyncio: bool,
         regen: bool,
@@ -125,7 +125,7 @@ class APIGenerator(generators.Generator):
         content = (
             template.render(
                 api_version=utils.one_line(self.spec.info.version) if self.spec.info else "N/A",
-                openapi_version=utils.one_line(str(self.spec.version)),
+                openapi_version=utils.one_line(self.spec.openapi),
                 clientele_version=settings.VERSION,
                 command=generate_command,
             )

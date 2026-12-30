@@ -1,6 +1,6 @@
 """Tests for the ClientsGenerator (clientele/generators/api/clients.py)."""
 
-from unittest.mock import patch
+import cicerone
 
 from clientele.generators.api import clients as api_clients
 from clientele.generators.api import writer as api_writer
@@ -31,7 +31,7 @@ def test_clients_generator_handles_optional_path_parameters(tmp_path):
         }
     ]
 
-    result = generator.generate_parameters(parameters, [])
+    result = generator.generate_parameters([cicerone.Parameter.model_validate(each) for each in parameters])
 
     assert "filter" in result.query_args
     assert "Optional" in result.query_args["filter"]
@@ -48,18 +48,18 @@ def test_clients_generator_resolves_schema_refs_in_parameters(tmp_path):
             "required": False,
             "schema": {
                 "anyOf": [
-                    {"$ref": "#/components/schemas/ActionStatus"},
+                    {"$ref": "#/components/schemas/ValidationError"},
                     {"type": "null"},
                 ],
             },
         }
     ]
 
-    result = generator.generate_parameters(parameters, [])
+    result = generator.generate_parameters([cicerone.Parameter.model_validate(each) for each in parameters])
 
     assert "status" in result.query_args
     param_type = result.query_args["status"]
-    assert "schemas.ActionStatus" in param_type
+    assert "schemas.ValidationError" in param_type
     assert param_type.count("None") <= 1
 
 
@@ -76,7 +76,7 @@ def test_clients_generator_adds_query_alias_for_camel_case_names(tmp_path):
         }
     ]
 
-    result = generator.generate_parameters(parameters, [])
+    result = generator.generate_parameters([cicerone.Parameter.model_validate(each) for each in parameters])
 
     assert "order_by" in result.query_args
     assert "order_by" not in result.optional_keys
@@ -96,7 +96,7 @@ def test_clients_generator_skips_query_alias_for_already_snake_case_names(tmp_pa
         }
     ]
 
-    result = generator.generate_parameters(parameters, [])
+    result = generator.generate_parameters([cicerone.Parameter.model_validate(each) for each in parameters])
 
     assert result.query_args["limit"] == "int"
 
@@ -105,14 +105,11 @@ def test_clients_generator_handles_multiple_input_classes(tmp_path):
     """Test that clients generator handles multiple input classes."""
     generator = _make_clients_generator(load_spec("simple.json"), tmp_path)
 
-    request_body = {
-        "content": {
-            "application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}}}},
-            "application/xml": {"schema": {"type": "object", "properties": {"name": {"type": "string"}}}},
-        }
-    }
+    schema = {"type": "object", "properties": {"name": {"type": "string"}}}
+    request_body = cicerone.RequestBody.model_validate(
+        {"content": {"application/json": {"schema": schema}, "application/xml": {"schema": schema}}}
+    )
 
-    with patch.object(generator, "get_input_class_names", return_value=["InputClass1", "InputClass2"]):
-        result = generator.generate_input_types(request_body, "test_func")
-
-        assert "Union" in result or "|" in result
+    assert generator.generate_input_types(request_body, "test_func") == (
+        "schemas.TestFuncApplicationJson | schemas.TestFuncApplicationXml"
+    )

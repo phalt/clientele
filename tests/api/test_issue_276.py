@@ -15,15 +15,14 @@ import sys
 import typing
 from contextlib import contextmanager
 
+import cicerone
 import pydantic
 import pytest
 import respx
-from cicerone import parse as cicerone_parse
 
 from clientele.api import client as api_client
 from clientele.api import config as api_config
 from clientele.generators.api.generator import APIGenerator
-from clientele.generators.cicerone_compat import normalize_openapi_31_spec
 
 BASE_URL = "https://api.example.com"
 CLIENT_NAME = "issue_276_client"
@@ -324,7 +323,7 @@ def generated(tmp_path):
     spec_path = tmp_path / "issue_276.json"
     spec_path.write_text(json.dumps(SPEC))
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(SPEC)),
+        spec=cicerone.parse_dict(SPEC),
         output_dir=str(tmp_path / CLIENT_NAME),
         asyncio=False,
         regen=True,

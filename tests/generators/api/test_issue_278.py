@@ -12,12 +12,11 @@ import json
 import sys
 from contextlib import contextmanager
 
+import cicerone
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
-from clientele.generators.cicerone_compat import normalize_openapi_31_spec
-from clientele.generators.shared import utils
+from tests.generators.integration_utils import python_type
 
 CLIENT_NAME = "issue_278_client"
 
@@ -104,7 +103,7 @@ def generated(tmp_path):
     spec_path = tmp_path / "issue_278.json"
     spec_path.write_text(json.dumps(SPEC))
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_dict(normalize_openapi_31_spec(SPEC)),
+        spec=cicerone.parse_dict(SPEC),
         output_dir=str(tmp_path / CLIENT_NAME),
         asyncio=False,
         regen=True,
@@ -185,4 +184,4 @@ def test_top_level_enum_component_is_unchanged(source, schemas):
     ],
 )
 def test_get_type_inline_enum(schema, expected):
-    assert utils.get_type(schema) == expected
+    assert python_type(schema) == expected

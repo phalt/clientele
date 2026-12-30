@@ -314,3 +314,4 @@ Made while building. Where these differ from the text above, these win.
 - An inline schema of an error response gives no class, if the operation has only a stream function.
 - A payload of a stream that is itself an event class of another stream gets a `RootModel`, because the runtime refuses such a union.
 - Known limit: the runtime (`clientele/http/body.py`) treats each content type with "json" in its name as JSON. So a request body of `application/jsonl` text is sent as one JSON string. Two strict `xfail` tests show it. This is in the runtime, which this spec does not change.
+- Clientele now uses Cicerone 1.0, which has typed `itemSchema` and `contentSchema`. `cicerone_compat.py` and its tests are gone, and `streams.py` reads the typed objects. The rules for the types stay the same.

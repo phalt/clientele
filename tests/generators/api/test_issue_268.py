@@ -10,9 +10,9 @@ import json
 import sys
 from contextlib import contextmanager
 
+import cicerone
 import pydantic
 import pytest
-from cicerone import parse as cicerone_parse
 
 from clientele.generators.api.generator import APIGenerator
 
@@ -91,7 +91,7 @@ def schemas(tmp_path):
     spec_path.write_text(json.dumps(SPEC))
     output_dir = tmp_path / "issue_268_client"
     APIGenerator(
-        spec=cicerone_parse.parse_spec_from_file(str(spec_path)),
+        spec=cicerone.parse_file(str(spec_path)),
         output_dir=str(output_dir),
         asyncio=False,
         regen=True,

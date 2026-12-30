@@ -5,7 +5,7 @@ Clientele has these installation options:
 | Extra | What's included | Use when |
 |---|---|---|
 | `clientele` or `clientele[core]` | `httpx2`, `pydantic`, `pydantic-settings`, `stamina` | Writing API clients in your own code |
-| `clientele[cli]` | Everything above, and `click`, `rich`, `cicerone`, `jinja2`, `ruff`, `pyyaml` | Generating clients from OpenAPI schemas |
+| `clientele[cli]` | Everything above, and `click`, `rich`, `cicerone[yaml]`, `jinja2`, `ruff` | Generating clients from OpenAPI schemas |
 | `clientele[ws]` | The core install, and `wsproto` | Using [WebSockets](api-websocket.md) with the default HTTP backend |
 
 ## Core install (default)
